@@ -3536,6 +3536,59 @@
     .mq-lock { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding-top: 10px;
       border-top: 1px solid rgba(255,255,255,.08); font-size: 14.5px; color: #e8d2b8; text-align: center; }
     .mq-extra { position: relative; margin-top: 12px; border-top: 1px solid rgba(255,255,255,.1); animation: fadeUp .3s ease; }
+    /* "Lock winnings until finished": a quiet button at the foot of the card, and once it's
+       pressed, a lit line and the whole card powered up until the goal is done. */
+    .mq-wl { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 12px; padding: 8px 14px;
+      border-radius: 14px; border: 1.5px solid rgba(255,190,90,.62); background: rgba(0,0,0,.42); color: #ffe2b8;
+      font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+    button.mq-wl:active { transform: scale(.985); }
+    .mq-wl-i { flex: 0 0 auto; font-size: 18px; line-height: 1; }
+    .mq-wl-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; line-height: 1.3; }
+    .mq-wl-t b { font-weight: 800; }
+    .mq-wl .mq-pay { color: var(--gold); white-space: nowrap; }
+    .mq-wl small { font-size: 12.5px; line-height: 1.35; color: #f3dcbd; }
+    .mq-wl.on { cursor: default; border-color: #ffd27a; color: #fff3df;
+      background: linear-gradient(180deg, rgba(255,198,92,.26), rgba(255,138,31,.14));
+      box-shadow: 0 0 16px rgba(255,170,60,.38), inset 0 1px 0 rgba(255,236,190,.3); }
+    /* Powered up: the same dark card with its glow turned up and its colours driven harder
+       (a lighter base read as faded brown, not lit — tried and dropped 2026-11-29), a gold
+       ring, and a slow pulse. */
+    .mq-card.powered {
+      border-color: #ffd884;
+      background: radial-gradient(130% 80% at 88% 0%, rgba(255,150,30,.75), transparent 64%),
+                  radial-gradient(100% 55% at 4% 100%, rgba(255,110,15,.4), transparent 72%),
+                  linear-gradient(180deg, #2b1306 0%, #170a03 58%, #0f0702 100%);
+      filter: saturate(1.45) brightness(1.12);
+      box-shadow: 0 0 0 1px rgba(255,214,130,.55), 0 0 22px rgba(255,170,40,.55), 0 0 54px rgba(255,120,20,.22),
+                  inset 0 0 0 1px rgba(255,226,150,.28), inset 0 1px 0 rgba(255,240,200,.55);
+      animation: mqPower 2.6s ease-in-out infinite;
+    }
+    .mq-card.powered .mq-scene { filter: brightness(1.4) saturate(1.3); }
+    .mq-card.powered .mq-k > span, .mq-card.powered .mq-lv { color: #ffe6b0; }
+    .mq-card.powered .mq-lv { border-color: rgba(255,214,130,.7); }
+    .mq-card.powered .mq-title { color: #fff; text-shadow: 0 0 16px rgba(255,196,96,.8), 0 2px 12px rgba(0,0,0,.5); }
+    .mq-card.powered .mq-row { border-color: rgba(255,206,128,.34); background: rgba(34,15,4,.72); }
+    .mq-card.powered .mq-bar { border-color: rgba(255,214,140,.66); box-shadow: 0 0 18px rgba(255,166,44,.5); }
+    .mq-card.powered .mq-bar > i { background: linear-gradient(180deg, #ffdb8a, #ff9a2a); box-shadow: 0 0 14px rgba(255,186,70,.85); }
+    .mq-card.powered .mq-lock { color: #fff0d8; }
+    /* A sheen sweeping across, like charge running through it. Above the content, but faint
+       and never in the way of a tap. */
+    .mq-card.powered::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+      background: linear-gradient(105deg, transparent 38%, rgba(255,232,178,.13) 48%, rgba(255,246,220,.2) 50%, rgba(255,232,178,.13) 52%, transparent 62%) -160% 0 / 250% 100% no-repeat;
+      animation: mqSheen 3.4s ease-in-out infinite; }
+    .mq-card.surge { animation: mqSurge 1.1s ease-out, mqPower 2.6s ease-in-out 1.1s infinite; }
+    @keyframes mqPower {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(255,214,130,.55), 0 0 22px rgba(255,170,40,.55), 0 0 54px rgba(255,120,20,.22), inset 0 0 0 1px rgba(255,226,150,.28), inset 0 1px 0 rgba(255,240,200,.55); }
+      50%      { box-shadow: 0 0 0 1px rgba(255,230,160,.85), 0 0 34px rgba(255,180,50,.8), 0 0 70px rgba(255,130,20,.34), inset 0 0 0 1px rgba(255,232,170,.45), inset 0 1px 0 rgba(255,246,214,.7); }
+    }
+    @keyframes mqSheen { 0% { background-position: -160% 0; } 60%, 100% { background-position: 160% 0; } }
+    @keyframes mqSurge { 0% { filter: saturate(1.8) brightness(2); transform: scale(1.015); } 100% { filter: saturate(1.45) brightness(1.12); transform: none; } }
+    body.reduced .mq-card.powered, body.reduced .mq-card.surge { animation: none; }
+    body.reduced .mq-card.powered::after { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .mq-card.powered, .mq-card.surge { animation: none; }
+      .mq-card.powered::after { display: none; }
+    }
     .mq-extra-h { display: flex; align-items: center; width: 100%; min-height: 42px; padding: 4px 2px; border: 0; background: transparent; cursor: pointer;
       font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13.5px; letter-spacing: 2px; text-transform: uppercase; color: #e8d2b8; }
     .mq-extra-h span:first-child { flex: 1; text-align: left; }
@@ -6061,6 +6114,8 @@ function fmtHMshort(s) { const t = parseHM(s); let h = Math.floor(t / 60), m = t
 function fmtMins(n) { const h = Math.floor(n / 60), m = n % 60; return h ? (m ? `${h}h ${m}m` : `${h}h`) : `${m}m`; }
 // Is the reward-redemption window open right now? Returns {open, reason}.
 function redeemWindow() {
+  // Locked from Today's Goal until it's done. Ahead of the windows: it holds when one is open.
+  if (winningsLocked()) return { open: false, reason: 'Locked until today\'s goal is done', goal: true };
   const r = state.settings.redeem || { mode: 'always' };
   if (r.mode === 'allDaily') {
     const open = sectionStats('daily').allComplete;
@@ -6140,6 +6195,7 @@ const SFX = {
   spin:  () => { for (let i = 0; i < 8; i++) tone(300 + i * 40, 0.05, 'sawtooth', 0.05, i * 0.05); },
   near:  () => { tone(700, 0.12, 'sine', 0.14); tone(520, 0.18, 'sine', 0.14, 0.12); },
   lose:  () => tone(180, 0.25, 'sine', 0.12),
+  power: () => { [262, 330, 392, 523, 659, 784].forEach((f, i) => tone(f, 0.12, 'sawtooth', 0.06, i * 0.05)); tone(1047, 0.4, 'triangle', 0.14, 0.32); },
   win:   () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.18, 'triangle', 0.16, i * 0.08)),
   jackpot: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.22, 'square', 0.16, i * 0.09)); [392, 523, 659].forEach((f, i) => tone(f, 0.5, 'sawtooth', 0.08, 0.2 + i * 0.05)); },
 };
@@ -13149,15 +13205,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && gmSheet) c
 
      · state.metaQuota { level, min, max, up: { n, of }, down: { n, of }, since, curve }
      · state.metaDays  { 'YYYY-MM-DD': { level, show, need, picks: [{ hid, tier, why, own }],
-                                         extras, subbed, metAt, result, done, newLevel } }
+                                         extras, subbed, metAt, result, done, newLevel, bonus,
+                                         lock: { at, bonus, paid } } }
      · state.metaDone  the last day judged
 
    Goal Speedrun is this list as a stack: speedrunStack() makes it on demand and
    stackById finds it. It is never saved into state.stacks, so nothing can edit it.
    ================================================================= */
 function defaultMetaQuota() {
-  // bonus: tokens paid for each task the day asks for, when today's goal is finished.
-  return { level: 2, min: 1, max: 4, up: { n: 5, of: 7 }, down: { n: 2, of: 3 }, since: '', curve: null, bonus: 10 };
+  // bonus: ONE amount paid when today's goal is finished (see metaBonusFor).
+  // lockBonus: paid on top of it when the winnings were locked from the card until then.
+  return { level: 2, min: 1, max: 4, up: { n: 5, of: 7 }, down: { n: 2, of: 3 }, since: '', curve: null, bonus: 10, lockBonus: 10 };
 }
 // Level L → [how many it shows, how many it asks for]. The same: no spare on the card,
 // so the day never looks bigger than it is (the user's call, 2026-11-08).
@@ -13175,7 +13233,7 @@ function sanitizeMetaQuota(src) {
   return { level: int(s.level, min, max, Math.max(min, Math.min(d.level, max))), min, max,
            up: rule(s.up, d.up), down: rule(s.down, d.down),
            since: /^\d{4}-\d{2}-\d{2}$/.test(String(s.since || '')) ? s.since : '', curve,
-           bonus: int(s.bonus, 0, 999, d.bonus) };
+           bonus: int(s.bonus, 0, 999, d.bonus), lockBonus: int(s.lockBonus, 0, 999, d.lockBonus) };
 }
 function sanitizeMetaDays(src, st) {
   const known = new Set((st.habits || []).map(h => h.id)), out = {};
@@ -13198,6 +13256,11 @@ function sanitizeMetaDays(src, st) {
     if (Number.isInteger(r.done)) rec.done = r.done;
     if (Number.isInteger(r.newLevel)) rec.newLevel = r.newLevel;
     if (Number.isInteger(r.bonus) && r.bonus > 0) rec.bonus = r.bonus;    // what finishing it paid
+    // Winnings locked until it was done: when, what the button promised, and what it paid.
+    if (r.lock && typeof r.lock === 'object' && Number.isFinite(r.lock.at)) {
+      rec.lock = { at: r.lock.at, bonus: Number.isInteger(r.lock.bonus) ? Math.max(0, Math.min(999, r.lock.bonus)) : 0 };
+      if (Number.isInteger(r.lock.paid) && r.lock.paid > 0) rec.lock.paid = r.lock.paid;
+    }
     out[d] = rec;
   });
   return out;
@@ -13213,6 +13276,12 @@ function metaCurve() { const c = metaCfg().curve; return Array.isArray(c) && c.l
 // 2026-11-19 it was so many tokens per task asked, which read as a payment per task; the
 // user asked for a single amount for finishing them all.
 function metaBonusFor(need) { return (need | 0) > 0 ? Math.max(0, metaCfg().bonus | 0) : 0; }
+// What the card's "Lock winnings until finished" button promises, on top of that: also one
+// amount, fixed on the day's record when it's pressed. 0 = no bonus; the lock still works.
+function metaLockBonusFor(need) { return (need | 0) > 0 ? Math.max(0, metaCfg().lockBonus | 0) : 0; }
+// The winnings are locked from Today's Goal: pressed today, and today not met yet. It lives
+// on today's record, so a day that ends unmet takes the lock with it, unpaid.
+function winningsLocked() { const rec = metaToday(); return !!(rec && rec.lock && !rec.metAt); }
 function metaSize(level) { const c = metaCurve(), r = c[clamp(level, 1, c.length) - 1]; return { show: r[0], need: r[1] }; }
 function metaDays() {
   if (!state.metaDays || typeof state.metaDays !== 'object' || Array.isArray(state.metaDays)) state.metaDays = {};
@@ -13374,7 +13443,11 @@ function metaSync() {
     // balance (renderHomeMeta); `rec.bonus` remembers what this day paid.
     const bonus = metaBonusFor(rec.need);
     if (bonus > 0) { rec.bonus = bonus; state.tokens = (state.tokens || 0) + bonus; }
-    logEvent('meta_quota_met', { date: today, level: rec.level, need: rec.need, shown: rec.picks.length, bonus });
+    // The winnings were locked until now: what the button promised, on top, and the lock
+    // lifts with it (winningsLocked reads metAt).
+    const lockPay = rec.lock ? Math.max(0, rec.lock.bonus | 0) : 0;
+    if (lockPay > 0) { rec.lock.paid = lockPay; state.tokens = (state.tokens || 0) + lockPay; }
+    logEvent('meta_quota_met', { date: today, level: rec.level, need: rec.need, shown: rec.picks.length, bonus, ...(rec.lock ? { lockBonus: lockPay } : {}) });
   }
   // Extra: unlocked once the day is met. The same kind of list — kept, and only topped
   // up when something on it stops being possible today.
@@ -13498,6 +13571,7 @@ function editMeta(field, v) {
   else if (field === 'downN') cfg.down.n = clamp(v, 1, cfg.down.of);
   else if (field === 'downOf') { cfg.down.of = clamp(v, 1, 14); cfg.down.n = Math.min(cfg.down.n, cfg.down.of); }
   else if (field === 'bonus') cfg.bonus = clamp(v, 0, 999);
+  else if (field === 'lockBonus') cfg.lockBonus = clamp(v, 0, 999);
   else return false;
   cfg.level = clamp(cfg.level, cfg.min, cfg.max);
   if (cfg.level !== was) cfg.since = addDays(todayStr(), -1);
@@ -13536,6 +13610,7 @@ function speedrunRunSub() {
 /* ---- the card ---- */
 let metaExtrasOpen = true;
 let metaCheered = '';         // the day the celebration last played, so a repaint can't replay it
+let metaPoweredAt = 0;        // when the winnings were just locked: the card's one-off surge
 function metaMins(m) { return m < 60 ? `${m} min` : fmtMins(m); }
 // What a pick is called: the tier its quota asks for, so the card names what counts.
 function metaName(p, h) {
@@ -13651,9 +13726,12 @@ function renderHomeMeta() {
   }
   const today = todayStr(), n = rec.picks.length, need = rec.need, met = !!rec.metAt;
   const done = rec.picks.filter(p => metaPickDone(p, today)).length, shown = Math.min(done, need);
+  // What finishing paid: the bonus, and the lock's on top when the winnings were locked.
+  const lockPaid = (rec.lock && rec.lock.paid) | 0, paid = (rec.bonus | 0) + lockPaid;
+  const locked = !!rec.lock && !met;
   const title = need === n ? `Complete ${n} task${n === 1 ? '' : 's'}` : `Complete ${need} of ${n} tasks`;
   const bar = `<div class="mq-bar${met ? ' met' : ''}" role="progressbar" aria-label="Today's goal" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${shown}">
-      <i style="width:${need ? Math.round(shown / need * 100) : 0}%"></i><b>${shown} / ${need}${met ? ' ✓' : ''}${met && rec.bonus ? ` · +${rec.bonus} ${TOK_ICON}` : ''}</b></div>`;
+      <i style="width:${need ? Math.round(shown / need * 100) : 0}%"></i><b>${shown} / ${need}${met ? ' ✓' : ''}${met && paid ? ` · +${paid} ${TOK_ICON}` : ''}</b></div>`;
   let after;
   const pay = metaBonusFor(need);
   // "Finish both for +10": the bonus comes for the whole card, so the line says so.
@@ -13665,21 +13743,33 @@ function renderHomeMeta() {
         <span>Extra progress (optional)</span><span class="mq-caret${metaExtrasOpen ? ' up' : ''}" aria-hidden="true">⌃</span></button>
       ${metaExtrasOpen ? rows || '<div class="mq-none">Nothing else is left for today. The rest of the day is yours.</div>' : ''}</div>`;
   }
-  box.innerHTML = `<div class="mq-card${met ? ' met' : ''}">${metaScene()}${head}<div class="mq-title">${title}</div>
-    <div class="mq-rows">${rec.picks.map(metaRowHTML).join('')}</div>${bar}${after}</div>`;
+  // The lock, at the bottom: a button until it's pressed, then a line saying what it holds,
+  // with the whole card lit up ("powered up") until the goal is done.
+  let wl = '';
+  if (!met) {
+    const lp = metaLockBonusFor(need);
+    wl = rec.lock
+      ? `<div class="mq-wl on" role="status"><span class="mq-wl-i" aria-hidden="true">🔒</span><span class="mq-wl-t"><span><b>Winnings locked until finished</b>${rec.lock.bonus ? ` <b class="mq-pay">+${rec.lock.bonus} ${TOK_ICON}</b>` : ''}</span><small>No claiming, resuming or using rewards until every task here is done.</small></span></div>`
+      : `<button class="mq-wl" data-mq="lockWins"><span class="mq-wl-i" aria-hidden="true">⚡</span><span class="mq-wl-t"><span><b>Lock winnings until finished</b>${lp ? ` <b class="mq-pay">+${lp} ${TOK_ICON}</b>` : ''}</span></span></button>`;
+  }
+  const surge = locked && Date.now() - metaPoweredAt < 1500;
+  box.innerHTML = `<div class="mq-card${met ? ' met' : ''}${locked ? ' powered' : ''}${surge ? ' surge' : ''}">${metaScene()}${head}<div class="mq-title">${title}</div>
+    <div class="mq-rows">${rec.picks.map(metaRowHTML).join('')}</div>${bar}${after}${wl}</div>`;
   const fresh = met && metaJustMet && Date.now() - metaJustMet < 4000;
   // metaSync already added the bonus; the balance shows it here. Outside the once-a-day
   // cheer below, because a goal met again after an Undo is paid again (the Undo took the
   // first payment back) and its balance has to move too.
-  if (fresh && rec.bonus) renderTopbar();
+  if (fresh && paid) renderTopbar();
   if (fresh && metaCheered !== today) {
     metaCheered = today;
     SFX.win();
     const r = box.querySelector('.mq-bar'), at = r && r.getBoundingClientRect();
     burst(at ? { x: at.left + at.width / 2, y: at.top + at.height / 2, count: 70 } : { count: 70 });
-    if (rec.bonus && !state.settings.reducedMotion) floatToken(`+${rec.bonus}`, r || null);
-    toast(rec.bonus ? `🎯 Today's goal complete — +${rec.bonus} 🪙 bonus, extra progress unlocked`
-                    : '🎯 Today\'s goal complete — extra progress unlocked', 'var(--cyan)');
+    if (paid && !state.settings.reducedMotion) floatToken(`+${paid}`, r || null);
+    const bits = [rec.bonus ? `+${rec.bonus} 🪙 bonus` : '', lockPaid ? `+${lockPaid} 🪙 for the lock` : ''].filter(Boolean).join(', ');
+    toast(rec.lock ? `🎯 Today's goal complete${bits ? ` — ${bits}` : ''}. Winnings unlocked`
+      : rec.bonus ? `🎯 Today's goal complete — +${rec.bonus} 🪙 bonus, extra progress unlocked`
+                  : '🎯 Today\'s goal complete — extra progress unlocked', 'var(--cyan)');
   }
 }
 // ▶ and ✓ do the rung the row shows (metaTierIdx): the tier its quota asks for, so a habit
@@ -13704,6 +13794,36 @@ function metaStart(hid, anchor) {
   const h = state.habits.find(x => x.id === hid); if (!h || h.timer || isComplete(h)) return;
   habitPlay(hid, anchor, 'meta');
 }
+/* ---- locking the winnings until it's done (2026-11-29, the user's request) ----
+   A promise made on the card: nothing won is claimed, resumed or counted off until every
+   task it asks for is done, and keeping it pays `lockBonus` on top of the finishing bonus
+   (metaSync, at metAt). It lives on today's record (rec.lock), so it lifts the moment the
+   day is met, and a day that ends unmet takes it with it, unpaid. A reward counting down
+   when it's pressed is paused where it is, its time banked like any pause, to be resumed
+   once the goal is done. Enforced where winnings are spent: redeemWindow (claiming),
+   resumeActiveWin and useOneRep; and the Lock Screen carries no reward cards meanwhile
+   (liveItems), so there's no ▶ there to get round it. The undo bar takes back a mis-tap. */
+function metaLockWinnings(anchor) {
+  metaSync();
+  const rec = metaToday();
+  if (!rec || !(rec.picks || []).length || !(rec.need > 0) || rec.metAt || rec.lock) return false;
+  const snap = undoSnapshot(), now = Date.now();
+  const at = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : null;
+  const running = activeWinnings().filter(w => !w.pausedAt && Number.isFinite(w.activeUntil) && w.activeUntil > now);
+  running.forEach(w => pauseActiveWin(w.id, now, true));
+  rec.lock = { at: now, bonus: metaLockBonusFor(rec.need) };
+  logEvent('meta_winnings_locked', { date: todayStr(), need: rec.need, bonus: rec.lock.bonus, paused: running.length });
+  save();
+  metaPoweredAt = now;
+  renderHomeMeta(); renderPrizes(); syncLive();
+  SFX.power();
+  burst(at ? { x: at.left + at.width / 2, y: at.top + at.height / 2, count: 46, colors: ['#ffd27a', '#ff9e2c', '#fff4e6'] }
+           : { count: 46, colors: ['#ffd27a', '#ff9e2c', '#fff4e6'] });
+  toast(`⚡ Powered up — winnings locked until today's goal is done${rec.lock.bonus ? `, then +${rec.lock.bonus} 🪙` : ''}`
+    + (running.length ? `. Paused: ${running.map(w => w.name).join(', ')}` : ''), 'var(--gold)');
+  offerUndo(snap, '🔒 Winnings locked');
+  return true;
+}
 // Home also runs the Habits tab's click handler, so everything with a data-mq stops here.
 $('#homeMeta').addEventListener('click', e => {
   if (Date.now() - lastSwipeAt < 400 && e.target.closest('.mq-swipe')) { e.stopPropagation(); return; }   // a tier swipe just ended
@@ -13720,6 +13840,7 @@ $('#homeMeta').addEventListener('click', e => {
       case 'finish': finishTimedHabit(hid); break;
       case 'row': SFX.click(); if (metaPickOpen(hid)) openGm('metaPick', hid); else openEditor('habit', hid); break;
       case 'extras': metaExtrasOpen = !metaExtrasOpen; SFX.click(); renderHomeMeta(); break;
+      case 'lockWins': metaLockWinnings(b); break;
     }
     return;
   }
@@ -13773,7 +13894,8 @@ function metaSheetHTML() {
       <div class="gm-next">${cfg.level <= cfg.min ? `At your lowest level — it won't go below Level ${cfg.min}.` : `${pr.down} of ${cfg.down.n} so far.`}</div>
       <div class="stk-ed-h">Bonus</div>
       <div class="mq-rule">${cfg.bonus | 0 ? `Finishing today's goal pays <b>+${cfg.bonus | 0} ${TOK_ICON}</b>, once, when every task on the card is done. Nothing extra is paid for each task along the way.` : 'Finishing today\'s goal pays no bonus. Set an amount to turn it on.'}</div>
-      <div class="mq-ctls">${ctl('bonus', cfg.bonus | 0, 0, 999, 'Tokens for finishing', true)}</div>
+      <div class="mq-rule">${cfg.lockBonus | 0 ? `Locking your winnings from the card pays <b>+${cfg.lockBonus | 0} ${TOK_ICON}</b> more when it's finished.` : 'Locking your winnings from the card pays nothing extra.'} Until it's finished, nothing you've won can be claimed, resumed or used.</div>
+      <div class="mq-ctls">${ctl('bonus', cfg.bonus | 0, 0, 999, 'Tokens for finishing', true)}${ctl('lockBonus', cfg.lockBonus | 0, 0, 999, 'Tokens for locking', true)}</div>
       <div class="stk-ed-h">Limits</div>
       <div class="mq-ctls">${ctl('min', cfg.min, 1, cfg.max, 'Lowest level')}${ctl('max', cfg.max, cfg.min, top, 'Highest level')}</div>
       ${why ? `<div class="stk-ed-h">Why today's picks</div><ul class="mq-why">${why}</ul>` : ''}
@@ -14634,7 +14756,7 @@ function isActiveWin(w) {
 // (pausedRemainingMs) and activeUntil is cleared so the expiry sweep leaves it alone
 // while paused — same shape the habit/quest stopwatch uses (pausedAt + a banked amount),
 // just banked in whole milliseconds instead of accumulated seconds.
-function pauseActiveWin(id, at) {
+function pauseActiveWin(id, at, quiet) {
   const item = state.inventory.find(x => x.id === id);
   if (!item || item.pausedAt || !Number.isFinite(item.activeUntil)) return;
   const now = Number.isFinite(at) ? at : Date.now();
@@ -14642,12 +14764,21 @@ function pauseActiveWin(id, at) {
   item.pausedRemainingMs = Math.max(0, item.activeUntil - now);
   item.pausedAt = now;
   item.activeUntil = null;
+  if (quiet) return;                              // the caller saves, says and repaints (metaLockWinnings)
   SFX.click(); toast(`⏸ ${item.name} paused`, 'var(--cyan)');
   save(); renderPrizes();
 }
 function resumeActiveWin(id, at) {
   const item = state.inventory.find(x => x.id === id);
   if (!item || !item.pausedAt) return;
+  // Locked from Today's Goal: it stays paused. A ▶ on the Lock Screen has already let it run
+  // there and lifted the Screen Time block, so the block, the card and the reminders are all
+  // sent again from what the page says.
+  if (winningsLocked()) {
+    if (Number.isFinite(at)) { lastShieldPush = null; lastLivePush = ''; reminderResend = true; }
+    SFX.lose(); toast(`🔒 ${item.name} stays paused until today's goal is done`, 'var(--pink)');
+    renderPrizes(); return;
+  }
   item.activeUntil = (Number.isFinite(at) ? Math.max(at, item.pausedAt) : Date.now()) + (item.pausedRemainingMs || 0);
   item.pausedAt = null; item.pausedRemainingMs = null;
   SFX.click(); toast(`▶ ${item.name} resumed`, 'var(--green)');
@@ -14916,7 +15047,9 @@ function liveItems() {
   const waiting = state.inventory.filter(x => !x.redeemed).length;
   const pool = waiting ? `${waiting} more prize${waiting === 1 ? '' : 's'} waiting` : '';
   const now = Date.now();
-  activeWinnings().forEach(w => {
+  // Winnings locked from Today's Goal: no reward cards at all, so the Lock Screen has no ▶
+  // or "use one" to get round the lock with. They come back when the goal is done.
+  (winningsLocked() ? [] : activeWinnings()).forEach(w => {
     const base = { key: `reward:${w.id}`, run: String(w.redeemedAt || w.actualStartedAt || w.id), kind: 'reward',
                    name: w.name, emoji: w.emoji || '🎁',
                    screenTime: !!(state.screenTime && state.screenTime.on && isScreenTimeWin(w)) };
@@ -15803,6 +15936,7 @@ function recycleFromPool(rewardId, qty) {
 // Tick one rep off an active counter; the last one closes it out.
 function useOneRep(id) {
   const item = state.inventory.find(x => x.id === id); if (!item || !item.remaining) return;
+  if (winningsLocked()) { SFX.lose(); toast(`🔒 ${item.name} waits until today's goal is done`, 'var(--pink)'); lastLivePush = ''; renderPrizes(); return; }
   item.remaining -= 1;
   logEvent('reward_unit_used', { entityType: 'reward', entityId: item.rewardId || item.id, inventoryId: item.id, name: item.name, remaining: item.remaining });
   if (item.remaining <= 0) { item.actualEndedAt = Date.now(); logEvent('reward_finished', { entityType: 'reward', entityId: item.rewardId || item.id, inventoryId: item.id, name: item.name, startedAt: item.actualStartedAt || null, endedAt: item.actualEndedAt, finishReason: 'all_units_used' }); SFX.win(); toast(`✅ ${item.name} — all used up`, 'var(--gold)'); }
@@ -15826,7 +15960,8 @@ function endActiveWin(id, at) {
 function renderActiveWins() {
   const panel = $('#activeWinsPanel'), box = $('#activeWins');
   if (!panel || !box) return;
-  const act = activeWinnings();
+  const act = activeWinnings(), wl = winningsLocked();
+  const lockedBtn = cls => `<button class="btn ${cls} sm" disabled title="Locked until today's goal is done" aria-label="Locked until today's goal is done">🔒</button>`;
   panel.style.display = act.length ? '' : 'none';
   if (!act.length) { box.innerHTML = ''; return; }
   box.innerHTML = act.map(w => {
@@ -15845,7 +15980,7 @@ function renderActiveWins() {
           <div class="aw-meta">${paused ? '⏸ paused ·' : '⏳'} <b${paused ? '' : ` data-win-timer="${w.id}"`}>${escapeHtml(fmtTimerSec(leftSec))}</b> left</div>
           <div class="aw-bar"><div class="aw-fill" ${paused ? '' : `data-win-fill="${w.id}"`} style="width:${pct}%${paused ? ';transition:none' : ''}"></div></div>
         </div>
-        <button class="btn ghost sm" data-act="${paused ? 'resumeWin' : 'pauseWin'}">${paused ? '▶' : '⏸'}</button>
+        ${paused && wl ? lockedBtn('ghost') : `<button class="btn ghost sm" data-act="${paused ? 'resumeWin' : 'pauseWin'}">${paused ? '▶' : '⏸'}</button>`}
         <button class="btn ghost sm" data-act="endWin">⏹ End</button>
       </div>`;
     }
@@ -15872,7 +16007,7 @@ function renderActiveWins() {
           <div class="aw-meta">⟳ <b>${w.remaining}</b> of ${w.countTotal || w.remaining} ${escapeHtml(unit)} left</div>
           <div class="aw-bar"><div class="aw-fill" style="width:${pct}%"></div></div>
         </div>
-        <button class="btn green sm" data-act="useRep">− Use one</button>
+        ${wl ? lockedBtn('green') : '<button class="btn green sm" data-act="useRep">− Use one</button>'}
         <button class="btn ghost sm" data-act="endWin">⏹</button>
       </div>`;
   }).join('');
@@ -15887,6 +16022,11 @@ function renderPrizes() {
   const lock = $('#redeemLock'), win = redeemWindow();
   if (lock) {
     if (win.open) lock.style.display = 'none';
+    else if (win.goal) {
+      const rec = metaToday(), done = Math.min(rec.need, rec.picks.filter(p => metaPickDone(p, todayStr())).length);
+      lock.style.display = '';
+      lock.innerHTML = `🔒 <b>Winnings are locked</b> until today's goal is done — ${done} of ${rec.need} finished${rec.lock.bonus ? `, then <b>+${rec.lock.bonus}</b><i class="tok"></i> for keeping them locked` : ''}. <span class="subtle">(You can still ♻ recycle.)</span>`;
+    }
     else { lock.style.display = ''; lock.innerHTML = `🔒 <b>Redeeming is locked</b> — ${win.reason}.${(state.settings.redeem.timeBonus > 0) ? ` Time rewards get <b>+${state.settings.redeem.timeBonus}%</b> when it opens.` : ''} <span class="subtle">(You can still ♻ recycle.)</span>`; }
   }
   // prize pool grouped by tier with live drop hints
