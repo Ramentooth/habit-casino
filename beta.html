@@ -3536,9 +3536,6 @@
     .ht-min { flex: 0 0 auto; font-size: 12.5px; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
     .ht-clock { flex: 0 0 auto; font-size: 13px; color: var(--h-live); font-variant-numeric: tabular-nums; }
     .ht-clock.held { color: var(--ink-dim); }
-    .ht-done { flex: 0 0 auto; width: 34px; height: 34px; padding: 0; border-radius: 9px; cursor: pointer;
-      border: 1px solid var(--gs-edge-hi); background: transparent; color: var(--ink-dim); font: inherit; font-size: 14px; font-weight: 900; }
-    .ht-done:active { transform: scale(.92); }
     .ht-plain { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; margin-top: 6px;
       border-radius: 12px; border: 1px solid var(--gs-edge-hi); background: var(--gs-ctl); color: var(--ink);
       font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -8455,9 +8452,9 @@ function htDropRowHTML(t, cur) {
   const right = t.timer
     ? `<span class="ht-clock${t.timer.pausedAt ? ' held' : ''}">${t.timer.pausedAt ? '⏸ ' : ''}${timerClockB('data-timer-elapsed-task', t.id, t.timer, set)}</span>`
     : set ? `<span class="ht-min">~${fmtMins(set)}</span>` : '';
+  // Picking only: the ✓ that completed a quest from here went (2026-12-01, the user's call).
   return `<div class="ht-row${on ? ' on' : ''}">
       <button class="ht-pick" data-ht="pick" data-tid="${t.id}" aria-pressed="${on}"><span class="ht-radio" aria-hidden="true"></span><span class="ht-name">${escapeHtml(t.name)}</span>${dueChipHTML(t)}${right}</button>
-      <button class="ht-done" data-ht="done" data-tid="${t.id}" aria-label="Complete ${escapeHtml(t.name)}">✓</button>
     </div>`;
 }
 function renderHtDrop() {
@@ -8496,8 +8493,6 @@ function onHtDropClick(e) {
   switch (b.dataset.ht) {
     case 'close': SFX.click(); closeHtDrop(); return;
     case 'pick': closeHtDrop(); habitPickTask(hid, tid, how); return;
-    // Done stays open: there may be a next one to pick.
-    case 'done': completeOneoff(tid, false); renderHabits(); renderHtDrop(); return;
     case 'plain': {
       const h = state.habits.find(x => x.id === hid);
       closeHtDrop();
@@ -11845,7 +11840,7 @@ function renderDueSoon() {
   // What's running is the board's first row, always — whatever follows is "next", not "now".
   let rows = inProgress.map(x => (x.h ? habitCardHTML(x.h) : oneoffCardHTML(x.t))).join('');
   let sub = inProgress.length
-    ? `\u23F1 In progress: ${escapeHtml(inProgress.map(x => (x.h ? x.h.name : x.t.name)).join(', '))}.`
+    ? `\u23F1 In progress: ${escapeHtml(inProgress.map(x => (x.h ? habitToday(x.h).name : x.t.name)).join(', '))}.`
     : '';
   if (next.basis !== 'sparse' && picks.length) {
     rows += picks.map(c => (c.kind === 'habit' ? habitCardHTML(c.h, c.startMin) : oneoffCardHTML(c.t))).join('');
@@ -15335,6 +15330,9 @@ function predictedMinutesFor(src, kind) {
 // otherwise, the quest's. The finish reminder (and its alarm) goes off at this. Until
 // 2026-11-19 it went off at the median of past runs, which rang before the time the user
 // had actually set. predictedMinutesFor is still what the Live Activity calls "usually".
+// What a running habit or quest is called while it runs: a habit by the tier being done
+// (its own name with no tiers), the way its row, the Schedule and the Lock Screen name it.
+function runName(src, kind) { return kind === 'habit' ? habitToday(src).name : src.name; }
 function setMinutesFor(src, kind) { return kind === 'task' ? (src.timedMinutes || 0) : habitCurrentMinutes(src); }
 // The instant a running stopwatch crosses `mins`, as a FIXED number. It used to be worked
 // out as now + (what's left), re-derived from a fresh Date.now() every second — and float
@@ -15371,8 +15369,10 @@ function reminderPlan() {
       const at = timerCrossesAt(src.timer, mins);
       if (at <= now) return;                                // already over — handled below
       // Only a habit or quest with its own alarm turned on rings; the rest just notify.
-      out['ov-' + src.id] = { at, title: `⏱ ${src.name}`, body: `Your ${fmtMins(mins)} is up.`,
-                              ...(ring && src.alarm === true ? { alarm: `${src.name} · ${fmtMins(mins)} is up` } : {}) };
+      // Named for the tier being done, like the Lock Screen card (2026-12-01).
+      const nm = runName(src, kind);
+      out['ov-' + src.id] = { at, title: `⏱ ${nm}`, body: `Your ${fmtMins(mins)} is up.`,
+                              ...(ring && src.alarm === true ? { alarm: `${nm} · ${fmtMins(mins)} is up` } : {}) };
     });
     // Each part of a habit or quest has its own stopwatch, and goes off at the minutes
     // typed on it.
@@ -15407,7 +15407,7 @@ function syncReminders() {
       if (timerElapsedSec(src.timer) >= mins * 60) {
         overrunToasted.add(key);
         if (overrunToasted.size > 40) overrunToasted.clear();
-        toast(`⏱ ${src.name} — your ${fmtMins(mins)} is up`, 'var(--h1)');
+        toast(`⏱ ${runName(src, kind)} — your ${fmtMins(mins)} is up`, 'var(--h1)');
       }
     });
     runningChildTimers().forEach(({ item, c }) => {
@@ -15480,23 +15480,45 @@ const LIVE_APPLIED_KEY = 'habitCasino.liveApplied';
    tier. Any other habit gets null, and its card stays exactly as it was. Only a paused clock
    sends its seconds: a running one's would change the list every second, and the card
    counts from `subStart` by itself. */
+// Seconds on a paused clock; a running one's would change the list every second.
+function liveHeldSec(t) { return t && t.pausedAt ? Math.round(timerElapsedSec(t)) : 0; }
+function livePartItem(c) { return { id: c.id, name: clip(c.name || 'Untitled', 40), sec: liveHeldSec(c.timer), done: childIsDone('habit', c) }; }
 function liveFolderFields(h) {
   const parts = requiredParts('habit', h), tasks = habitTasksOf(h.id);
   if (!parts.length && !tasks.length) return null;
-  const lv = habitLevels(h), q = habitTaskNow(h), p = q ? null : habitPartNow(h);
-  const held = t => (t && t.pausedAt ? Math.round(timerElapsedSec(t)) : 0);
+  const q = habitTaskNow(h), p = q ? null : habitPartNow(h);
   const on = q ? q.timer : p ? p.timer : null;
   return {
-    name: lv ? h.name : habitToday(h).name,
-    tier: lv ? `Tier ${curLevelIndex(h) + 1}` : '',
     body: q ? 'task' : p ? 'parts' : tasks.length ? 'choose' : 'parts',
     sub: q ? q.id : p ? p.id : '', subName: q ? clip(q.name, 60) : p ? clip(p.name, 60) : '',
     subStart: on ? Math.round(on.startedAt + (on.pausedTotalSec || 0) * 1000) : 0,
     subPausedAt: on && on.pausedAt ? on.pausedAt : 0,
-    parts: parts.slice(0, 8).map(c => ({ id: c.id, name: clip(c.name || 'Untitled', 40), sec: held(c.timer), done: childIsDone('habit', c) })),
-    tasks: tasks.slice(0, 8).map(t => ({ id: t.id, name: clip(t.name || 'Untitled', 40), sec: held(t.timer) })),
+    parts: parts.slice(0, 8).map(livePartItem),
+    tasks: tasks.slice(0, 8).map(t => ({ id: t.id, name: clip(t.name || 'Untitled', 40), sec: liveHeldSec(t.timer) })),
     partsDone: parts.filter(c => childIsDone('habit', c)).length, partsTotal: parts.length,
     bar: parts.length && (h.partTiers || !(setMinutesFor(h, 'habit') > 0)) ? 'parts' : 'time',
+  };
+}
+/* The tier above, for the question the card asks once the length set is up (2026-12-01,
+   the user's request): Finish, Continue, or ↑ Tier N. ↑ moves the habit up on the Lock
+   Screen at once, usually with this page asleep, so the card is told in advance what that
+   tier is called, how long it's set for and, on the fuller card, which parts it asks for.
+   The page catches up when it next runs (applyLiveCommand 'tierUp'). Only for a habit with
+   a length set, since without one there's nothing to run out, and a tier above it. */
+function liveUpFields(h) {
+  const lv = habitLevels(h);
+  if (!lv || !(setMinutesFor(h, 'habit') > 0)) return null;
+  const i = curLevelIndex(h); if (i >= lv.length - 1) return null;
+  const n = lv[i + 1], m = n.minutes || 0, q = habitTaskNow(h);
+  const folder = requiredParts('habit', h).length > 0 || habitTasksOf(h.id).length > 0;
+  const parts = folder ? requiredParts('habit', h, i + 1) : [];
+  const done = parts.filter(c => childIsDone('habit', c)).length;
+  return {
+    idx: i + 1, title: n.name || h.name, tier: `Tier ${i + 2}`, mins: m,
+    detail: [q ? q.name : '', m > 0 ? `Set for ${fmtMins(m)}` : '', parts.length ? `${done}/${parts.length} parts` : '']
+      .filter(Boolean).join(' · ') || 'Habit',
+    ...(folder ? { parts: parts.slice(0, 8).map(livePartItem), partsDone: done, partsTotal: parts.length,
+                   bar: parts.length && (h.partTiers || !(m > 0)) ? 'parts' : 'time' } : {}),
   };
 }
 function liveItems() {
@@ -15516,11 +15538,17 @@ function liveItems() {
                     usual > 0 && Math.round(usual) !== Math.round(set) ? `${set > 0 ? 'usually' : 'Usually'} ${fmtMins(usual)}` : '',
                     parts.total ? `${parts.done}/${parts.total} parts` : ''].filter(Boolean).join(' · ')
                    || (kind === 'task' ? 'Quest' : 'Habit');
-    // A habit's card is titled with the tier being done. The title is part of the card's
-    // fixed attributes, so a tier swiped mid-run ends this card and starts a fresh one.
-    out.push({ key: `${kind}:${src.id}`, run: String(t.startedAt), kind, name: kind === 'habit' ? habitToday(src).name : src.name,
-               // A habit with parts or filed quests: the fuller card, its base name in place of the tier's.
+    // A habit's card is titled with the tier being done: `title`, which changes in place.
+    // It used to be the card's fixed `name`, except on the fuller card, which showed the
+    // habit's own name beside "Tier 1" and read as the wrong tier (2026-12-01). `name` is now
+    // the habit's own on every card and never changes mid-run, so a new tier, swiped in the
+    // app or tapped on the Lock Screen, retitles the card instead of replacing it.
+    const lv = kind === 'habit' ? habitLevels(src) : null;
+    out.push({ key: `${kind}:${src.id}`, run: String(t.startedAt), kind, name: src.name,
+               ...(kind === 'habit' ? { title: habitToday(src).name, tier: lv ? `Tier ${curLevelIndex(src) + 1}` : '' } : null),
+               // A habit with parts or filed quests: the fuller card.
                ...(kind === 'habit' ? liveFolderFields(src) : null),
+               ...(kind === 'habit' && liveUpFields(src) ? { up: liveUpFields(src) } : null),
                emoji: src.emoji || (kind === 'task' ? '🎯' : '⚡'), screenTime: false,
                mode: 'stopwatch', start, end: set > 0 ? start + Math.round(set * 60000) : 0,
                pausedAt: t.pausedAt || 0, detail,
@@ -15601,6 +15629,15 @@ function applyLiveCommand(c) {
         return true;
       }
       if (c.action === 'choose') return habitPickTask(id, arg, 'plain', at);
+      // ↑ Tier N, from the question the card asks once the length set is up. The session
+      // carries on: same clock, now measured against the new tier's length. `arg` is the tier
+      // the card showed, so a tap that arrives after the habit already got there does nothing.
+      if (c.action === 'tierUp') {
+        const lv = habitLevels(it), to = parseInt(arg, 10);
+        if (!lv || !Number.isFinite(to) || to <= curLevelIndex(it) || to >= lv.length) return false;
+        setHabitTier(it, to); save();
+        return true;
+      }
     }
     return false;
   }
