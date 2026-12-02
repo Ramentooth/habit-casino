@@ -2414,6 +2414,13 @@
     }
     .kid-add-go { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 9px; border: 0; background: transparent; color: var(--ink-dim); font: inherit; font-size: 15px; cursor: pointer; }
     .kids-note { font-size: 11px; color: var(--ink-dim); padding-top: 4px; }
+    /* Tiers by subtasks: two plain switches under the list, and what a stacked tier inherits. */
+    .kids-opt { display: flex; align-items: flex-start; gap: 10px; padding: 10px 2px 2px; cursor: pointer; }
+    .kids-opt input { flex: 0 0 auto; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--cyan); }
+    .kids-opt b { display: block; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .kids-opt small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.35; color: var(--ink-dim); }
+    .kids-inherit { padding: 2px 2px 6px; font-size: 12px; line-height: 1.35; color: var(--ink-dim); }
+    .kids-inherit b { color: var(--ink); font-weight: 600; }
     .kid-timer { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .kid-runs { display: flex; flex-wrap: wrap; gap: 6px; }
     .kid-runs .tt-tray-t, .kid-runs .tt-tray-note { flex-basis: 100%; }
@@ -5311,6 +5318,11 @@ function normalizeHabit(h) {
     // (For a few hours the same day it was opt-out, as `noAlarm`; no save could have set
     // that — the switch needs an app build nobody had installed — so it is simply dropped.)
     alarm: h.alarm === true ? true : undefined,
+    // Tiers by subtasks (2026-11-30, see SUBTASKS): the tier is done when its parts are,
+    // and with partsStack each tier also asks for every easier tier's parts. partTiers is
+    // stored only when on; partsStack keeps false too, so an "off" once chosen stays off.
+    partTiers: h.partTiers === true ? true : undefined,
+    partsStack: typeof h.partsStack === 'boolean' ? h.partsStack : undefined,
     // Open stopwatch — no durationSec anymore (see startHabitTimer); still restores an
     // in-progress session across a reload as long as it has a start time.
     timer: (h.timer && Number.isFinite(h.timer.startedAt))
@@ -5324,7 +5336,9 @@ function normalizeHabit(h) {
           // The quest this session is on (HABIT FOLDERS). On the timer, not top-level, because
           // it belongs to the one session and has to end with it. Named here for the same
           // whitelist reason; a build from before drops it, and the quest just runs on its own.
-          ...(typeof h.timer.task === 'string' && h.timer.task ? { task: h.timer.task } : {}) }
+          ...(typeof h.timer.task === 'string' && h.timer.task ? { task: h.timer.task } : {}),
+          // The part this session is on (SUBTASKS). Same reasons as `task`.
+          ...(typeof h.timer.part === 'string' && h.timer.part ? { part: h.timer.part } : {}) }
       : null,
     baseIdx: Number.isFinite(h.baseIdx) ? h.baseIdx : null,
     curTier: Number.isFinite(h.curTier) ? h.curTier : null,
@@ -6446,6 +6460,9 @@ function setHabitTier(h, i) {
   const lo = currentLoadout(), ok = Number.isFinite(i);
   if (ok) h.tierByLoadout[lo] = i; else delete h.tierByLoadout[lo];
   h.curTier = ok ? i : null;
+  // A running session's part has to be one the new tier asks for (SUBTASKS). Guarded by
+  // typeof only for the test harnesses that lift this function without that section.
+  if (h.timer && typeof syncHabitPart === 'function') syncHabitPart(h);
 }
 // The ladder itself moved, so every remembered position now points at a different rung.
 function clearHabitTiers(h) { if (h) { h.tierByLoadout = {}; h.curTier = null; } }
@@ -6573,6 +6590,8 @@ function habitCardHTML(h, usualMin) {
     : [h.children, ...(h.tiers || []).map(t => t && t.children)].flatMap(l => l || []).find(c => c && c.timer);
   const kidChip = liveKid
     ? `<span class="row-chip live">⏱ ${escapeHtml(clip(liveKid.name, 14))} ${timerClockB('data-timer-elapsed-child', liveKid.id, liveKid.timer, liveKid.minutes || 0)}${liveKid.timer.pausedAt ? ' ⏸' : ''}</span>` : '';
+  // The part a running habit is on (SUBTASKS), named in its ☑ chip.
+  const onPart = h.timer && !h.timer.task ? habitPartNow(h) : null;
   // The pill is the only place a Focus shows on a row: orange for Focus, gold for Maintain.
   const role = habitRole(h), pillCls = role === 'other' ? '' : ` r-${role}`;
   const paneHTML = (name, reward, minutes, word) => {
@@ -6580,7 +6599,7 @@ function habitCardHTML(h, usualMin) {
     const kp = childProgress('habit', h, word ? word.idx : undefined);   // this tier's parts
     const chips = (timerChip || kidChip) + folderChip
       + (h.repeatable && !timerChip ? `<span class="row-chip">${dc}/${cap}</span>` : '')
-      + (kp.total && !kidChip ? `<span class="row-chip">☑${kp.done}/${kp.total}</span>` : '');
+      + (kp.total && !kidChip ? `<span class="row-chip">☑${kp.done}/${kp.total}${onPart && (!word || word.idx === curLevelIndex(h)) ? ` ${escapeHtml(clip(onPart.name, 12))}` : ''}</span>` : '');
     const chevs = word
       ? `<span class="lvl-chevs">${word.idx > 0 ? '<span class="lvl-chev">‹</span>' : ''}${word.idx < word.n - 1 ? '<span class="lvl-chev">›</span>' : ''}</span>`
       : '';
@@ -7350,7 +7369,7 @@ function completeOneoff(id, viaSpin, timing) {
   const t = state.oneoffs.find(x => x.id === id); if (!t) return;
   const undoSnap = undoSnapshot(), undoName = t.name;
   t.timer = null;                                    // a completion always ends any running timer
-  unlinkTaskRun(id);                                 // and any habit session it was part of
+  unlinkTaskRun(id, timing && timing.finishedAt);    // and any habit session it was part of
   t.progress = (t.progress || 0) + 1;
   SFX.coin();
   const hh = happyMult(t.category || 'Unsorted');
@@ -7459,6 +7478,7 @@ function completeHabit(id, timing) {
   // A quest it was on from its list (HABIT FOLDERS) pauses, keeping its time: the habit
   // being done for today doesn't mean the quest is.
   if (timerSnapshot && timerSnapshot.task) holdTaskTimer(state.oneoffs.find(q => q.id === timerSnapshot.task), finishedAt);
+  if (timerSnapshot) endPartClocks(h, timerSnapshot.startedAt, finishedAt);   // and its parts stop (SUBTASKS)
   const cap = capOf(h);
   const today = todayStr();
   if (h.dayDate !== today) { h.dayDate = today; h.dayCount = 0; } // new day resets the counter
@@ -7835,6 +7855,7 @@ function startHabitTimer(id) {
   const now = Date.now();
   h.timer = { startedAt: now, pausedAt: null, pausedTotalSec: 0, pauseCount: 0, segments: [{ s: now, e: null }] };
   logEvent('habit_started', { entityType: 'habit', entityId: h.id, name: h.name, category: h.category || 'Unsorted', scheduledStartMin: Number.isFinite(h.scheduledMin) ? h.scheduledMin : null });
+  syncHabitPart(h, now);                             // its first part not done starts with it (SUBTASKS)
   SFX.click(); save(); renderHabits();
 }
 // `at` (epoch ms) is for a Lock Screen tap the page is only now hearing about: the pause
@@ -7850,6 +7871,7 @@ function toggleHabitTimerPause(id, at) {
   // The quest the habit is on (HABIT FOLDERS) pauses and resumes with it, at the same moment.
   const lt = habitTaskNow(h);
   if (lt && lt.timer && !lt.timer.pausedAt !== !t.pausedAt) toggleOneoffTimerPause(lt.id, at);
+  syncHabitPart(h, now);                             // and so does the part it's on (SUBTASKS)
   SFX.click(); save(); renderHabits(); renderBlockSchedule();
 }
 /* ---- Undo Start: back out of a session you never meant to begin. ----------------------
@@ -7865,6 +7887,7 @@ function cancelHabitTimer(id) {
   // was already under way before just pauses. The undo bar puts both back.
   const lt = habitTaskNow(h), began = h.timer.startedAt;
   h.timer = null;
+  endPartClocks(h, began, Date.now());               // its parts (SUBTASKS) are un-started with it
   if (lt && lt.timer) {
     if (lt.timer.startedAt >= began) {
       logEvent('task_start_cancelled', { entityType: 'task', entityId: lt.id, name: lt.name, startedAt: lt.timer.startedAt, elapsedSecAtCancel: Math.round(timerElapsedSec(lt.timer)) });
@@ -7891,9 +7914,9 @@ function finishTimedHabit(id, at) {
 
 /* ---- Quest stopwatches. Same three verbs as habits, so a one-off can be timed and
    therefore drawn on the Block Schedule as a real span rather than a moment mark. ---- */
-function startOneoffTimer(id) {
+function startOneoffTimer(id, at) {
   const t = state.oneoffs.find(x => x.id === id); if (!t || t.timer) return;
-  const now = Date.now();
+  const now = Number.isFinite(at) ? at : Date.now();
   t.timer = { startedAt: now, pausedAt: null, pausedTotalSec: 0, pauseCount: 0, segments: [{ s: now, e: null }] };
   logEvent('task_started', { entityType: 'task', entityId: t.id, name: t.name, category: t.category || 'Unsorted' });
   SFX.click(); save(); renderOneoffs(); renderHabits(); renderBlockSchedule();
@@ -8044,8 +8067,9 @@ function taskRidesHabit(q) {
   return !!(q.timer && q.timer.pausedAt) && !!taskHabit(q.id);
 }
 // A quest's session stops being a habit's the moment it's finished or un-started.
-function unlinkTaskRun(tid) {
-  (state.habits || []).forEach(h => { if (h.timer && h.timer.task === tid) h.timer.task = null; });
+// The habit carries on, back on the part it was on if it has parts (SUBTASKS).
+function unlinkTaskRun(tid, at) {
+  (state.habits || []).forEach(h => { if (h.timer && h.timer.task === tid) { h.timer.task = null; syncHabitPart(h, at); } });
 }
 // Pause a quest's clock with no sound or repaint — for when the habit's own action repaints.
 function holdTaskTimer(q, now) {
@@ -8055,10 +8079,10 @@ function holdTaskTimer(q, now) {
   return true;
 }
 // Start a quest's clock, or carry on with it if it was paused.
-function runTask(q) {
+function runTask(q, at) {
   if (!q) return;
-  if (!q.timer) startOneoffTimer(q.id);
-  else if (q.timer.pausedAt) toggleOneoffTimerPause(q.id);
+  if (!q.timer) startOneoffTimer(q.id, at);
+  else if (q.timer.pausedAt) toggleOneoffTimerPause(q.id, at);
 }
 // ▶ on a habit, from anywhere it has one. With quests filed in it, the list opens first and
 // nothing starts until one is picked. `how` is where it was tapped: 'meta' (Today's Goal)
@@ -8074,7 +8098,8 @@ function startHabitFrom(h, how) {
 }
 // A quest picked from the habit's list: the habit starts (or carries on) and so does the
 // quest. Switching mid-session pauses the one it was on; its time is kept for next time.
-function habitPickTask(hid, tid, how) {
+// `at`: Choose on the Lock Screen, landing when it was tapped.
+function habitPickTask(hid, tid, how, at) {
   const h = state.habits.find(x => x.id === hid), q = state.oneoffs.find(t => t.id === tid);
   if (!h || !q) return false;
   if (!h.timer) {
@@ -8083,12 +8108,13 @@ function habitPickTask(hid, tid, how) {
     if (!h.timer) return false;
   }
   const was = habitTaskNow(h);
-  if (was && was.id !== q.id && was.timer && !was.timer.pausedAt) toggleOneoffTimerPause(was.id);
+  if (was && was.id !== q.id && was.timer && !was.timer.pausedAt) toggleOneoffTimerPause(was.id, at);
   h.timer.task = q.id;
   // Picking something to work on is getting back to work: a paused habit resumes, and its
   // resume brings the quest back too if that was paused.
-  if (h.timer.pausedAt) toggleHabitTimerPause(h.id);
-  runTask(q);
+  if (h.timer.pausedAt) toggleHabitTimerPause(h.id, at);
+  runTask(q, at);
+  syncHabitPart(h, at);                              // a part it was on waits while the quest is on
   save(); renderHabits();
   return true;
 }
@@ -8098,6 +8124,7 @@ function habitDropTask(hid) {
   const q = habitTaskNow(h);
   if (q && q.timer && !q.timer.pausedAt) toggleOneoffTimerPause(q.id);
   h.timer.task = null;
+  syncHabitPart(h);                                  // back on its part, if it has parts
   save(); renderHabits();
   return true;
 }
@@ -8433,13 +8460,104 @@ function childPage(f) {
 // row's difficulty follows — otherwise finishing every part of "easy" while the card sat
 // on "hard" would complete nothing.
 function adoptChildTier(f) {
+  if (f.kind === 'habit' && f.item.partTiers) return;   // tiers by subtasks: only the user moves the tier
   const p = childPage(f);
   if (p >= 0 && p !== curLevelIndex(f.item)) setHabitTier(f.item, p);
 }
 // A habit's subtask is done for TODAY; a quest's stays done until the quest moves on.
 function childIsDone(kind, c) { return kind === 'habit' ? c.doneOn === todayStr() : !!c.doneOn; }
+
+/* ---- Tiers by subtasks (2026-11-30) ----
+   Off (the default), a tier's parts are a checklist: doing every one finishes the habit, as
+   it always has, and ticking a part on another tier moves the habit to that tier. On
+   (h.partTiers), the parts ARE the tier: the progress shown is how many are done, the tier
+   only ever changes when the user changes it, and with h.partsStack each tier also asks for
+   every easier tier's parts, so Tier 2 is Tier 1's drills plus its own. The habit's own
+   stopwatch keeps counting either way. */
+function partsStacked(h) { return !!(h && h.partTiers && h.partsStack && habitLevels(h)); }
+// The parts a tier asks for: its own list, and when stacked every easier tier's before it,
+// easiest first. A quest's are just its list.
+function requiredParts(kind, item, page) {
+  if (kind !== 'habit' || !partsStacked(item)) return childrenOf(kind, item, page);
+  const lvls = habitLevels(item);
+  const p = clamp(Number.isFinite(page) ? page : curLevelIndex(item), 0, lvls.length - 1);
+  const out = [];
+  for (let i = 0; i <= p; i++) out.push(...childrenOf('habit', item, i));
+  return out;
+}
+// Every part a habit has, on any tier.
+function habitPartsAll(h) { return [h.children, ...(h.tiers || []).map(t => t && t.children)].flatMap(l => Array.isArray(l) ? l.filter(Boolean) : []); }
+
+/* ---- The part a running habit is on (2026-11-30) ----
+   A habit with parts works through them while its stopwatch runs: the first one not done
+   starts with it, Finish moves on to the next, Skip leaves one for later and comes back to
+   it. Which one is h.timer.part, on the timer so it ends with the session. Each part keeps
+   its own clock (its child timer), which is what the Lock Screen shows beside the habit's,
+   and only the one it's on ever runs, paused and resumed with the habit. syncHabitPart
+   lines all of that up again after anything that could change it. A quest picked from the
+   habit's folder comes first: while one is on, the part waits, paused. */
+function habitPartNow(h) {
+  const id = h && h.timer && h.timer.part;
+  return id ? requiredParts('habit', h).find(c => c.id === id && !childIsDone('habit', c)) || null : null;
+}
+// The next part not done after `fromId`, in the tier's order and then round again from the
+// start (so a skipped one comes back), never `fromId` itself.
+function nextPart(h, fromId) {
+  const list = requiredParts('habit', h), i = list.findIndex(c => c.id === fromId);
+  const order = i < 0 ? list : list.slice(i + 1).concat(list.slice(0, i));
+  return order.find(c => !childIsDone('habit', c) && c.id !== fromId) || null;
+}
+// A part's clock started or carried on, or paused, quietly at `at`: the caller saves and paints.
+function runPart(h, c, at) {
+  if (c.timer && !c.timer.pausedAt) return;
+  if (!c.timer) {
+    c.timer = { startedAt: at, pausedAt: null, pausedTotalSec: 0, pauseCount: 0, segments: [{ s: at, e: null }] };
+    logEvent('subtask_started', { entityType: 'habit', entityId: h.id, name: h.name, childId: c.id, childName: c.name });
+    return;
+  }
+  const t = c.timer;
+  t.pausedTotalSec = (t.pausedTotalSec || 0) + Math.max(0, at - t.pausedAt) / 1000; t.pausedAt = null;
+  timerSegments(t).push({ s: at, e: null });
+}
+function holdPart(c, at) {
+  const t = c && c.timer; if (!t || t.pausedAt) return;
+  t.pausedAt = Math.max(at, openSegment(t) ? openSegment(t).s : at); t.pauseCount = (t.pauseCount || 0) + 1; closeSegment(t, t.pausedAt);
+}
+// A session over, finished or un-started: a part clock it started is the session's time,
+// recorded (or dropped) with it, so it goes; one already running before the session pauses.
+function endPartClocks(h, since, at) {
+  habitPartsAll(h).forEach(c => { if (c.timer) { if (c.timer.startedAt >= since) c.timer = null; else holdPart(c, at); } });
+}
+function syncHabitPart(h, at) {
+  if (!h || !h.timer) return;
+  const now = Number.isFinite(at) ? at : Date.now();
+  const open = requiredParts('habit', h).filter(c => !childIsDone('habit', c));
+  const cur = open.find(c => c.id === h.timer.part) || open.find(c => c.timer && !c.timer.pausedAt) || open[0] || null;
+  h.timer.part = cur ? cur.id : null;
+  habitPartsAll(h).forEach(c => { if (c !== cur) holdPart(c, now); });
+  if (cur) { if (!h.timer.task && !h.timer.pausedAt) runPart(h, cur, now); else holdPart(cur, now); }
+}
+// Finish on the Lock Screen: the part it's on is done, and the next one starts.
+function habitPartFinish(hid, pid, at) {
+  const h = state.habits.find(x => x.id === hid), c = h && habitPartNow(h);
+  if (!c || h.timer.task || (pid && c.id !== pid)) return false;
+  if (c.timer) finishChildTimer(c.id, at);
+  else toggleChildDone(c.id);
+  return true;
+}
+// Skip: on to the next part, this one left not done with its time kept, to come back to.
+function habitPartSkip(hid, pid, at) {
+  const h = state.habits.find(x => x.id === hid), c = h && habitPartNow(h);
+  if (!c || h.timer.task || (pid && c.id !== pid)) return false;
+  const next = nextPart(h, c.id); if (!next) return false;
+  h.timer.part = next.id;
+  syncHabitPart(h, at);
+  logEvent('subtask_skipped', { entityType: 'habit', entityId: h.id, name: h.name, childId: c.id, childName: c.name });
+  SFX.click(); save(); refreshAfterChild();
+  return true;
+}
 function childProgress(kind, item, page) {
-  const list = childrenOf(kind, item, page);
+  const list = requiredParts(kind, item, page);
   return { done: list.filter(c => childIsDone(kind, c)).length, total: list.length };
 }
 // How long this part usually takes: its own timed sittings once there are two, the number
@@ -8491,7 +8609,11 @@ function refreshAfterChild() { renderHabits(); renderOneoffs(); }
 function toggleChildDone(id) {
   const f = findChild(id); if (!f) return;
   const { kind, item, child: c } = f;
-  if (childIsDone(kind, c)) { c.doneOn = null; SFX.click(); save(); refreshAfterChild(); return; }
+  if (childIsDone(kind, c)) {
+    c.doneOn = null;
+    if (kind === 'habit' && item.timer) syncHabitPart(item);   // with nothing left to be on, it is again
+    SFX.click(); save(); refreshAfterChild(); return;
+  }
   if (c.timer) { finishChildTimer(id); return; }   // ticking a running part = "done, and here's how long"
   adoptChildTier(f);
   c.doneOn = todayStr();
@@ -8500,13 +8622,17 @@ function toggleChildDone(id) {
   SFX.click();
   afterChildDone(f);
 }
-function afterChildDone(f) {
+function afterChildDone(f, at) {
   save();
-  const list = childrenOf(f.kind, f.item);          // the list that counts today
+  const h = f.kind === 'habit' ? f.item : null;
+  // The part a running habit was on is done: on to the next, in order.
+  if (h && h.timer && h.timer.part === f.child.id) { const n = nextPart(h, f.child.id); h.timer.part = n ? n.id : null; }
+  const list = requiredParts(f.kind, f.item);       // the list that counts today
   if (list.includes(f.child) && list.length && list.every(c => childIsDone(f.kind, c))) {
-    completeFromChildren(f.kind, f.item, list);
+    completeFromChildren(f.kind, f.item, list, at);
     return;
   }
+  if (h && h.timer) syncHabitPart(h, at);
   refreshAfterChild();
 }
 /* Every part is done, so the whole is. The parent's time is the SUM of its parts' timed
@@ -8514,7 +8640,7 @@ function afterChildDone(f) {
    would report a length the habit never actually had, and the Similar Day Engine would
    learn it. Each sitting pays into exactly one completion (`used`), so a repeatable
    habit's second round doesn't count the first round's minutes again. */
-function completeFromChildren(kind, item, list) {
+function completeFromChildren(kind, item, list, at) {
   const today = todayStr();
   const pending = c => (c.runs || []).filter(r => !r.used && (kind === 'task' || r.date === today));
   let timing;
@@ -8526,7 +8652,10 @@ function completeFromChildren(kind, item, list) {
   const spent = list.flatMap(pending);
   if (kind === 'habit') {
     if (isComplete(item)) { save(); refreshAfterChild(); return; }
-    completeHabit(item.id, timing);
+    // The last part done in the middle of the habit's own session: that session is the time
+    // it took, as Finish would have recorded it (2026-11-30). Without one, the parts' own.
+    if (item.timer) finishTimedHabit(item.id, at);
+    else completeHabit(item.id, timing);
     // A repeatable habit with reps left starts its next round with a clean list.
     if (!isComplete(item)) list.forEach(c => { c.doneOn = null; });
   } else {
@@ -8545,13 +8674,31 @@ function startChildTimer(id) {
   const c = f.child;
   if (c.timer || childIsDone(f.kind, c)) return;
   adoptChildTier(f);
+  // Under the habit's own session, starting a part is moving to it: the one it was on (or a
+  // quest from its folder) pauses with its time kept, and this one runs with the habit.
+  const h = f.kind === 'habit' ? f.item : null;
+  if (h && h.timer && requiredParts('habit', h).includes(c)) { habitMoveToPart(h, c); return; }
   const now = Date.now();
   c.timer = { startedAt: now, pausedAt: null, pausedTotalSec: 0, pauseCount: 0, segments: [{ s: now, e: null }] };
   logEvent('subtask_started', { entityType: f.kind, entityId: f.item.id, name: f.item.name, childId: c.id, childName: c.name });
   SFX.click(); save(); refreshAfterChild();
 }
+// Under a running habit: the part it's on pauses and resumes WITH the habit (both clocks,
+// as the Lock Screen's Pause does), and one waiting its turn becomes the one it's on.
+function habitMoveToPart(h, c) {
+  if (h.timer.task) habitDropTask(h.id);
+  h.timer.part = c.id;
+  if (h.timer.pausedAt) toggleHabitTimerPause(h.id); else syncHabitPart(h);
+  SFX.click(); save(); refreshAfterChild();
+}
 function toggleChildTimerPause(id) {
   const f = findChild(id); if (!f || !f.child.timer) return;
+  const h = f.kind === 'habit' ? f.item : null;
+  if (h && h.timer && requiredParts('habit', h).includes(f.child)) {
+    if (h.timer.part === f.child.id && !h.timer.task) { toggleHabitTimerPause(h.id); refreshAfterChild(); }
+    else habitMoveToPart(h, f.child);
+    return;
+  }
   const t = f.child.timer, now = Date.now();
   // Same segment rules as a habit's own stopwatch — resuming opens a new sitting.
   if (t.pausedAt) { t.pausedTotalSec = (t.pausedTotalSec || 0) + (now - t.pausedAt) / 1000; t.pausedAt = null; timerSegments(t).push({ s: now, e: null }); }
@@ -8563,15 +8710,17 @@ function cancelChildTimer(id) {
   const f = findChild(id); if (!f || !f.child.timer) return;
   const snap = undoSnapshot();
   f.child.timer = null;
+  if (f.kind === 'habit' && f.item.timer) syncHabitPart(f.item);   // the part it's on starts again from 0:00
   SFX.click(); save(); refreshAfterChild();
   offerUndo(snap, `↺ ${f.child.name || 'subtask'}`);
 }
-function finishChildTimer(id) {
+// `at`: a Lock Screen Finish, landing when it was tapped (see applyLiveCommand).
+function finishChildTimer(id, at) {
   const f = findChild(id); if (!f || !f.child.timer) return;
-  const c = f.child, t = c.timer, now = Date.now();
+  const c = f.child, t = c.timer, now = Number.isFinite(at) ? Math.max(at, t.pausedAt || 0) : Date.now();
   if (t.pausedAt) { t.pausedTotalSec = (t.pausedTotalSec || 0) + (now - t.pausedAt) / 1000; t.pausedAt = null; }
   closeSegment(t, now);
-  const sec = Math.round(timerElapsedSec(t));
+  const sec = Math.round(timerElapsedSec(t, now));
   c.runs = Array.isArray(c.runs) ? c.runs : [];
   c.runs.push({ date: todayStr(), sec, used: false,
                 segs: timerSegments(t).filter(s => Number.isFinite(s.e)).map(s => ({ s: s.s, e: s.e })) });
@@ -8583,7 +8732,7 @@ function finishChildTimer(id) {
     childId: c.id, childName: c.name, completionMethod: 'stopwatch', elapsedSec: sec, expectedMin: c.minutes || null });
   toast(`✓ ${c.name} — ${fmtMins(Math.max(1, Math.round(sec / 60)))}`, 'var(--green)');
   SFX.click();
-  afterChildDone(f);
+  afterChildDone(f, now);
 }
 function deleteChild(id) {
   const f = findChild(id); if (!f) return;
@@ -8620,14 +8769,29 @@ function childRowHTML(kind, c) {
       ${right}
     </div>`;
 }
+// The habit's say over how its parts and tiers work, under the list on every tier's page.
+function partTiersHTML(h, page) {
+  if (!habitPartsAll(h).length) return '';
+  const on = !!h.partTiers, lvls = habitLevels(h);
+  return `<label class="kids-opt"><input type="checkbox" data-f="partTiers" ${on ? 'checked' : ''}>
+      <span><b>Tier is done when its subtasks are</b><small>${on
+        ? 'The bar follows the subtasks, the stopwatch still keeps your time, and the tier only changes when you change it.'
+        : 'Off: subtasks are a checklist, and ticking one on another tier moves the habit to that tier.'}</small></span></label>
+    ${on && lvls ? `<label class="kids-opt"><input type="checkbox" data-f="partsStack" ${partsStacked(h) ? 'checked' : ''}>
+      <span><b>Higher tiers include easier tiers' subtasks</b><small>Tier 2 asks for Tier 1's subtasks as well as its own.</small></span></label>` : ''}`;
+}
 function childrenSectionHTML(kind, item, page) {
   const list = childrenOf(kind, item, page);
   const done = list.filter(c => childIsDone(kind, c)).length;
-  const head = list.length
-    ? `<div class="kids-head"><span>Subtasks</span><span class="kids-count">${done}/${list.length}</span></div>` : '';
+  // A stacked tier also asks for every easier tier's parts: named here, ticked on their own page.
+  const p = kind === 'habit' && partsStacked(item) ? clamp(Number.isFinite(page) ? page : curLevelIndex(item), 0, habitLevels(item).length - 1) : 0;
+  const below = p > 0 ? requiredParts('habit', item, p).filter(c => !list.includes(c)) : [];
+  const head = list.length || below.length
+    ? `<div class="kids-head"><span>Subtasks</span><span class="kids-count">${done + below.filter(c => childIsDone(kind, c)).length}/${list.length + below.length}</span></div>` : '';
   return `
     <div class="kids" data-kind="${kind}" data-page="${Number.isFinite(page) ? page : ''}">
       ${head}
+      ${below.length ? `<div class="kids-inherit">Also asks for the easier tiers' <b>${below.map(c => escapeHtml(c.name || 'Untitled')).join(' · ')}</b></div>` : ''}
       ${list.map(c => childRowHTML(kind, c)).join('')}
       <div class="kid-add">
         <span class="kid-plus">＋</span>
@@ -8635,6 +8799,7 @@ function childrenSectionHTML(kind, item, page) {
         <button class="kid-add-go" data-act="kidAdd" aria-label="Add subtask">↵</button>
       </div>
       ${list.length > 1 ? `<div class="kids-note">Finishing every part finishes the ${kind === 'task' ? 'quest' : 'habit'}.</div>` : ''}
+      ${kind === 'habit' ? partTiersHTML(item, page) : ''}
     </div>`;
 }
 // A subtask's own editor — the sheet swaps to it, and ‹ returns to the parent.
@@ -15010,6 +15175,32 @@ let alarmAuth = '';            // …and iOS's answer: 'authorized', 'denied' or
 let liveSystemOn = true;       // …and iOS hasn't had them switched off for it
 let lastLivePush = '';
 const LIVE_APPLIED_KEY = 'habitCasino.liveApplied';
+/* A habit with parts or quests filed in it gets the fuller Lock Screen card (2026-11-30):
+   its tier beside its name, the part or quest it's on with that one's own clock, the lists
+   the card moves through by itself when Finish, Skip or Choose is tapped (the app mirrors
+   the page's rules, see HCLive.apply), and a bar that follows the parts when they decide the
+   tier. Any other habit gets null, and its card stays exactly as it was. Only a paused clock
+   sends its seconds: a running one's would change the list every second, and the card
+   counts from `subStart` by itself. */
+function liveFolderFields(h) {
+  const parts = requiredParts('habit', h), tasks = habitTasksOf(h.id);
+  if (!parts.length && !tasks.length) return null;
+  const lv = habitLevels(h), q = habitTaskNow(h), p = q ? null : habitPartNow(h);
+  const held = t => (t && t.pausedAt ? Math.round(timerElapsedSec(t)) : 0);
+  const on = q ? q.timer : p ? p.timer : null;
+  return {
+    name: lv ? h.name : habitToday(h).name,
+    tier: lv ? `Tier ${curLevelIndex(h) + 1}` : '',
+    body: q ? 'task' : p ? 'parts' : tasks.length ? 'choose' : 'parts',
+    sub: q ? q.id : p ? p.id : '', subName: q ? clip(q.name, 60) : p ? clip(p.name, 60) : '',
+    subStart: on ? Math.round(on.startedAt + (on.pausedTotalSec || 0) * 1000) : 0,
+    subPausedAt: on && on.pausedAt ? on.pausedAt : 0,
+    parts: parts.slice(0, 8).map(c => ({ id: c.id, name: clip(c.name || 'Untitled', 40), sec: held(c.timer), done: childIsDone('habit', c) })),
+    tasks: tasks.slice(0, 8).map(t => ({ id: t.id, name: clip(t.name || 'Untitled', 40), sec: held(t.timer) })),
+    partsDone: parts.filter(c => childIsDone('habit', c)).length, partsTotal: parts.length,
+    bar: parts.length && (h.partTiers || !(setMinutesFor(h, 'habit') > 0)) ? 'parts' : 'time',
+  };
+}
 function liveItems() {
   const out = [];
   const stopwatch = (src, kind) => {
@@ -15030,6 +15221,8 @@ function liveItems() {
     // A habit's card is titled with the tier being done. The title is part of the card's
     // fixed attributes, so a tier swiped mid-run ends this card and starts a fresh one.
     out.push({ key: `${kind}:${src.id}`, run: String(t.startedAt), kind, name: kind === 'habit' ? habitToday(src).name : src.name,
+               // A habit with parts or filed quests: the fuller card, its base name in place of the tier's.
+               ...(kind === 'habit' ? liveFolderFields(src) : null),
                emoji: src.emoji || (kind === 'task' ? '🎯' : '⚡'), screenTime: false,
                mode: 'stopwatch', start, end: set > 0 ? start + Math.round(set * 60000) : 0,
                pausedAt: t.pausedAt || 0, detail,
@@ -15098,6 +15291,19 @@ function applyLiveCommand(c) {
     if (c.action === 'pause') { if (t.pausedAt) return false; pause(id, at); return true; }
     if (c.action === 'resume') { if (!t.pausedAt) return false; pause(id, at); return true; }
     if (c.action === 'finish') { (kind === 'habit' ? finishTimedHabit : finishTimedOneoff)(id, at); return true; }
+    // The fuller card's own buttons (2026-11-30): a part finished or skipped, the quest it's on
+    // finished (the habit carries on), or another quest chosen from its list.
+    if (kind === 'habit') {
+      const arg = typeof c.arg === 'string' ? c.arg : '';
+      if (c.action === 'partFinish') return habitPartFinish(id, arg, at);
+      if (c.action === 'partSkip') return habitPartSkip(id, arg, at);
+      if (c.action === 'taskFinish') {
+        const q = habitTaskNow(it); if (!q || (arg && q.id !== arg)) return false;
+        if (q.timer) finishTimedOneoff(q.id, at); else completeOneoff(q.id);
+        return true;
+      }
+      if (c.action === 'choose') return habitPickTask(id, arg, 'plain', at);
+    }
     return false;
   }
   if (kind === 'reward') {
@@ -20569,6 +20775,12 @@ function onInlineHabitField(e) {
     save(); renderBlockSchedule(); renderEditSheet(); return;
   }
   else if (f === 'repeatable') { h.repeatable = e.target.checked; renderHabits(); } // toggles cap field
+  else if (f === 'partTiers' || f === 'partsStack') {   // SUBTASKS: tiers by subtasks, and stacking them
+    if (f === 'partTiers') { if (e.target.checked) { h.partTiers = true; if (h.partsStack === undefined) h.partsStack = true; } else delete h.partTiers; }
+    else h.partsStack = e.target.checked;
+    if (h.timer) syncHabitPart(h);
+    save(); renderHabits(); renderEditSheet(); return;
+  }
   else if (f === 'alarm') {                    // ⏰ in the ⏱ tray: this habit rings, or just notifies
     if (e.target.checked) h.alarm = true; else delete h.alarm;
     save(); syncReminders(); renderEditSheet(); return;     // repaints the ⏱ / ⏰ tool
@@ -20813,6 +21025,8 @@ function copyHabitDefinition(from, into) {
   into.tiers = Array.isArray(from.tiers) ? from.tiers.map(t => ({ name: t.name, reward: t.reward, minutes: t.minutes || 0, children: cloneChildren(t.children) })) : [];
   into.children = cloneChildren(from.children);  // the parts come along — their progress doesn't
   into.baseIdx = Number.isFinite(from.baseIdx) ? from.baseIdx : null;
+  if (from.partTiers === true) into.partTiers = true; else delete into.partTiers;
+  if (typeof from.partsStack === 'boolean') into.partsStack = from.partsStack; else delete into.partsStack;
   clearHabitTiers(into);
 }
 function openCopyPicker(id) {
