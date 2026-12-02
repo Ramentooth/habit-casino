@@ -534,12 +534,6 @@
     .hrow-track.dragging { transition: none; }
     .hrow-pane { flex: 0 0 100%; display: flex; align-items: center; gap: 12px; min-width: 0; }
     .hrow-pane .hrow-main { flex: 1 1 auto; min-width: 0; }
-    /* Same idea for the editor sheet's tier pages. Height is set from the active page in
-       JS, since the pages are different heights and a flex track takes the tallest. */
-    .hedit-swipe { overflow: hidden; transition: height .3s cubic-bezier(.22,.9,.3,1); }
-    .hedit-track { display: flex; align-items: flex-start; transition: transform .3s cubic-bezier(.22,.9,.3,1); }
-    .hedit-track.dragging { transition: none; }
-    .hedit-track > .hedit { flex: 0 0 100%; }
 
     /* --- Difficulty ladder popup ----------------------------------------------------
        The whole tier system on one line: ✚ at each end to grow it easier/harder, boxes
@@ -2426,6 +2420,196 @@
     .kid-runs .tt-tray-t, .kid-runs .tt-tray-note { flex-basis: 100%; }
     .kid-run { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--gs-ctl); color: var(--ink-dim); }
 
+    /* --- Habit editor: a note with habit tools attached (2026-12-01) -------------
+       The sheet keeps one height whatever's in it. The page between the title and the
+       toolbar scrolls; the toolbar and its panel stay put, and ride the keyboard up
+       (heSyncViewport). Greys are neutral here rather than the app's warm --ink-dim. */
+    .edit-sheet.he-fixed {
+      height: min(88vh, calc(100% - 10px)); max-height: none; overflow: hidden;
+      display: flex; flex-direction: column;
+      padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    }
+    /* Keyboard up: the sheet's colour carries on down behind the keys and iOS's glass bar
+       over them, instead of the list it sits on showing through. */
+    .edit-overlay.kb .edit-sheet.he-fixed { padding-bottom: 4px; box-shadow: 0 -14px 40px rgba(0,0,0,.65), 0 360px 0 0 var(--gs-panel); }
+    .edit-sheet.he-fixed .edit-grab { flex: 0 0 auto; }
+    .edit-sheet.he-fixed #editSheetBody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+    .edit-sheet.he-fixed #editSheetBody > .kid-edit { flex: 0 0 auto; }
+    .edit-sheet .he2 {
+      --he-mute: #8e8e96; --he-line: rgba(255,255,255,.07); --he-acc: var(--cyan);
+      flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 0;
+    }
+    .he-svg { display: block; width: 22px; height: 22px; flex: 0 0 auto; }
+    .he-head { position: relative; flex: 0 0 auto; display: flex; align-items: center; margin: -6px -8px 0; }
+    .he-ic {
+      width: 42px; height: 42px; padding: 0; border: 0; border-radius: 12px; display: grid; place-items: center;
+      background: transparent; color: var(--ink); cursor: pointer;
+    }
+    .he-ic:active, .he-ic[aria-expanded="true"] { background: var(--gs-ctl); }
+    .he-body {
+      flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto;
+      overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+      transition: transform .22s ease, opacity .22s ease;
+    }
+    .he-body.dragging { transition: none; }
+    .he-body.he-in-r { animation: heInR .24s cubic-bezier(.22,.9,.3,1); }
+    .he-body.he-in-l { animation: heInL .24s cubic-bezier(.22,.9,.3,1); }
+    @keyframes heInR { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes heInL { from { transform: translateX(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .he-title-row { display: flex; align-items: center; gap: 12px; padding: 8px 0 12px; }
+    .he-emoji {
+      flex: 0 0 46px; width: 46px; height: 46px; padding: 0; border-radius: 13px; cursor: pointer;
+      border: 1px solid var(--gs-edge-hi); background: var(--gs-card); color: inherit;
+      display: grid; place-items: center; font-size: 25px; line-height: 1;
+    }
+    .edit-sheet .he2 input.he-title {
+      flex: 1 1 auto; min-width: 0; height: auto; padding: 4px 0; border-radius: 0;
+      font-size: 23px !important; font-weight: 700; letter-spacing: -.2px;   /* over the phones' 16px floor */
+      background: transparent !important; border: 0 !important; box-shadow: none !important;
+    }
+    .edit-sheet .he2 input.he-title::placeholder { color: var(--he-mute); opacity: 1; font-weight: 600; }
+    .he-tok {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 7px; height: 42px; padding: 0 12px;
+      border-radius: 12px; border: 1.5px solid var(--he-acc); background: rgba(255,158,44,.07); cursor: text;
+    }
+    .he-tok .tok { font-size: 19px; }
+    .edit-sheet .he2 input.he-tok-in {
+      min-width: 1.6ch; max-width: 3.6ch; height: auto; padding: 0; border-radius: 0; text-align: center;
+      font-size: 19px !important; font-weight: 700; font-variant-numeric: tabular-nums; caret-color: var(--he-acc);
+      background: transparent !important; border: 0 !important; box-shadow: none !important; color: var(--he-acc) !important;
+    }
+    .he-tok-u { font-size: 13.5px; color: var(--he-mute); }
+
+    /* The page. Notes sit straight on the sheet; subtasks and tasks follow as plain rows. */
+    .he-canvas { position: relative; flex: 1 0 auto; display: flex; flex-direction: column; min-height: 160px; padding-bottom: 8px; }
+    .edit-sheet .he2 textarea.he-desc {
+      flex: none; width: 100%; min-height: 26px; padding: 2px 0 8px; border-radius: 0; resize: none; overflow: hidden;
+      font-size: 16px; line-height: 1.5; color: var(--ink) !important;
+      background: transparent !important; border: 0 !important; box-shadow: none !important;
+    }
+    .edit-sheet .he2 .he-canvas.has textarea.he-desc.empty:not(:focus) { height: 0 !important; min-height: 0; padding: 0; }
+    /* Fields that sit on the page as text show the caret, not a ring. */
+    .edit-sheet .he2 textarea.he-desc:focus, .edit-sheet .he2 input.he-title:focus,
+    .edit-sheet .he2 input.he-tok-in:focus, .edit-sheet .he2 .he-add input:focus { outline: none; box-shadow: none !important; }
+    .he-tap { flex: 1 1 auto; min-height: 56px; cursor: text; }
+    .he-empty {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; pointer-events: none; color: var(--ink); opacity: .13; transition: opacity .15s ease;
+    }
+    .he-empty .he-svg { width: 92px; height: 92px; stroke-width: 1.1; }
+    .he-empty span { font-size: 14px; }
+    .he-canvas.has .he-empty { opacity: 0; visibility: hidden; }
+    .he2 .kids, .he-tasks { display: flex; flex-direction: column; }
+    .he2 .kid, .he-task { display: flex; align-items: center; gap: 12px; min-height: 50px; border-bottom: 1px solid var(--he-line); }
+    .he2 .kid-check { width: 22px; height: 22px; border-radius: 6px; border: 1.6px solid rgba(255,255,255,.3); }
+    .he2 .kid-name { padding: 13px 0; font-size: 16px; }
+    .he2 .kid-meta { font-size: 12px; color: var(--he-mute); }
+    .he2 .kid-meta.late { color: var(--pink); }
+    .he2 .kid-btn {
+      min-width: 38px; height: 36px; padding: 0 9px; border-radius: 10px; display: grid; place-items: center;
+      background: #1e1e23; border: 1px solid rgba(255,255,255,.13); color: var(--he-acc);
+    }
+    .he2 .kid-btn.play .he-svg { width: 19px; height: 19px; }
+    .he2 .kid-live { color: var(--he-acc); }
+    .he2 .kid.inh .kid-n { color: var(--he-mute); }
+    .kid-tag {
+      flex: 0 0 auto; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--he-line);
+      font-size: 10.5px; font-weight: 600; color: var(--he-mute);
+    }
+    .he-doc { flex: 0 0 auto; display: grid; color: var(--he-mute); margin-right: -4px; }
+    .he-doc .he-svg { width: 18px; height: 18px; }
+    .he-task.on .kid-n { color: var(--he-acc); }
+    .he-clock { display: flex; align-items: center; }
+    .he-clock.held { opacity: .6; }
+    .he-mini { flex: 0 0 auto; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--he-mute); display: grid; place-items: center; cursor: pointer; }
+    .he2 .he-add { display: flex; align-items: center; gap: 12px; min-height: 50px; }
+    .he-add-plus { flex: 0 0 22px; display: grid; place-items: center; color: var(--he-acc); }
+    .he-add-plus .he-svg { width: 20px; height: 20px; }
+    .edit-sheet .he2 .he-add input {
+      flex: 1 1 auto; min-width: 0; height: auto; padding: 12px 0; border-radius: 0; font-size: 16px;
+      background: transparent !important; border: 0 !important; box-shadow: none !important;
+    }
+
+    /* Toolbar, and the one panel at a time that opens above it. */
+    .he-foot { flex: 0 0 auto; display: flex; flex-direction: column; }
+    .he-panel {
+      max-height: min(46vh, 360px); overflow-y: auto; overscroll-behavior: contain;
+      display: flex; flex-direction: column; gap: 10px; margin: 6px 0; padding: 12px 14px;
+      border-radius: 16px; background: var(--gs-card); border: 1px solid var(--gs-edge); animation: fadeUp .16s ease;
+    }
+    .edit-overlay.kb .he-panel { max-height: 30vh; }
+    .he-panel-head { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+    .he-panel-t { margin-right: auto; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; color: var(--ink); }
+    .he-panel-t .he-svg { width: 20px; height: 20px; color: var(--he-mute); }
+    .he-panel-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .he-panel-row .he-note { flex: 1 1 160px; }
+    .he-note { font-size: 12px; line-height: 1.45; color: var(--he-mute); }
+    .he-count { font-size: 12px; color: var(--he-mute); font-variant-numeric: tabular-nums; }
+    .he-pill {
+      display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 10px; cursor: pointer;
+      border: 1px solid var(--gs-edge-hi); background: var(--gs-ctl); color: var(--ink); font: inherit; font-size: 13.5px; white-space: nowrap;
+    }
+    .he-pill .he-svg { width: 16px; height: 16px; }
+    .he-link { padding: 4px 0; border: 0; background: transparent; color: var(--he-acc); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .he-x { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--he-mute); display: grid; place-items: center; cursor: pointer; }
+    .he-x .he-svg { width: 18px; height: 18px; }
+    .he-chips { position: relative; display: flex; align-items: stretch; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 1px; }
+    .he-chips::-webkit-scrollbar { display: none; }
+    .he-chip {
+      position: relative; flex: 1 0 74px; min-height: 60px; padding: 8px 6px; border-radius: 12px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      border: 1px solid var(--gs-edge-hi); background: var(--gs-panel); color: var(--ink); font: inherit;
+    }
+    .he-chip b { font-size: 15px; font-weight: 600; }
+    .he-chip small { font-size: 12px; color: var(--he-mute); white-space: nowrap; }
+    .he-chip.on { border-color: var(--he-acc); background: rgba(255,158,44,.1); }
+    .he-chip.on b, .he-chip.on small { color: var(--he-acc); }
+    .he-now { position: absolute; top: 7px; right: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); opacity: .75; }
+    .he-chip-add {
+      flex: 0 0 34px; padding: 0; border-radius: 12px; cursor: pointer; display: grid; place-items: center;
+      border: 1px dashed var(--gs-edge-hi); background: transparent; color: var(--he-mute);
+    }
+    .he-chip-add .he-svg { width: 18px; height: 18px; }
+    .he-toolbar { display: flex; align-items: center; justify-content: space-around; height: 52px; border-top: 1px solid var(--he-line); }
+    .he-tool {
+      position: relative; width: 60px; height: 46px; padding: 0; border: 0; border-radius: 12px; cursor: pointer;
+      display: grid; place-items: center; background: transparent; color: var(--he-mute);
+    }
+    .he-tool .he-svg { width: 24px; height: 24px; }
+    .he-tool:active { background: var(--gs-ctl); }
+    .he-tool.on { color: var(--he-acc); }
+    .he-tool.on::after { content: ''; position: absolute; left: 16px; right: 16px; bottom: 0; height: 2px; border-radius: 1px; background: var(--he-acc); }
+    .he-tool-n { position: absolute; top: 6px; right: 12px; font-style: normal; font-size: 10px; font-weight: 800; color: inherit; }
+
+    /* ⋯ and its four sections. */
+    .he-menu { top: 44px; right: 4px; min-width: 268px; }
+    .he-menu button { gap: 12px; }
+    .he-menu button .he-svg { width: 19px; height: 19px; color: var(--he-mute); }
+    .he-menu button.danger .he-svg { color: inherit; }
+    .he-menu-lbl { padding: 6px 12px 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--he-mute); }
+    .he-field { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 38px; }
+    .he-field.col { flex-direction: column; align-items: stretch; gap: 6px; }
+    .he-field.cur .he-lbl:first-child { color: var(--he-acc); }
+    .he-lbl { font-size: 13.5px; color: var(--he-mute); }
+    .he-field > .he-lbl:first-child { min-width: 70px; }
+    .he-sub { margin-top: 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--he-mute); }
+    .he-check { display: inline-flex; align-items: center; gap: 9px; font-size: 14.5px; color: var(--ink); cursor: pointer; }
+    /* Square boxes drawn here: iOS would otherwise draw these switches as white circles. */
+    .edit-sheet .he2 .kids-opt input[type="checkbox"], .edit-sheet .he2 .he-check input[type="checkbox"] {
+      -webkit-appearance: none; appearance: none; flex: 0 0 20px; width: 20px; height: 20px; margin: 1px 0 0; padding: 0;
+      border-radius: 6px; cursor: pointer; border: 1.6px solid rgba(255,255,255,.32) !important; background: transparent !important;
+    }
+    .edit-sheet .he2 .kids-opt input[type="checkbox"]:checked, .edit-sheet .he2 .he-check input[type="checkbox"]:checked {
+      border-color: var(--he-acc) !important;
+      background: var(--he-acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141417' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4 8-9'/%3E%3C/svg%3E") center / 15px no-repeat !important;
+    }
+    .he2 .kids-opt { padding: 6px 0 2px; }
+    .he2 .kids-opt small { color: var(--he-mute); }
+    .edit-sheet .he2 .tt-in.num { width: 60px; text-align: center; }
+    .edit-sheet .he2 input.he-emoji-in { width: 54px; height: 42px; padding: 0; font-size: 24px; text-align: center; }
+    .edit-sheet .he2 input.he-why { width: 100%; }
+    .he2 .day-picker { display: flex; gap: 6px; flex-wrap: wrap; }
+
     /* --- Schedule: + button and its picker sheet --------------------------- */
     .sched-fab {
       position: fixed; z-index: 44; right: 14px; bottom: calc(80px + env(safe-area-inset-bottom));
@@ -3405,14 +3589,6 @@
     .ht-new { display: flex; gap: 8px; }
     .ht-new .stk-ed-in { flex: 1; min-width: 0; }
     .ht-new .sch-add { height: 48px; }
-    /* the editor's row: Tasks in this habit */
-    .ht-edit-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 10px 0 4px; padding: 0 14px;
-      box-sizing: border-box; border-radius: 12px; border: 1px solid rgba(255,158,44,.55); background: rgba(255,158,44,.06);
-      color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-    .ht-edit-ic { flex: 0 0 auto; font-size: 17px; }
-    .ht-edit-lbl { flex: 1; min-width: 0; font-size: 14.5px; font-weight: 700; }
-    .ht-edit-n { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--cyan); }
-    .ht-edit-chev { flex: 0 0 auto; font-size: 18px; color: var(--cyan); }
     /* ---------- the stack editor as one page: the stack, then every habit, then Start ---------- */
     .stk-slot { display: block; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
       font-size: 10.5px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--cyan); }
@@ -5151,7 +5327,10 @@ let claimOpenId = null;        // reward id whose claim panel is expanded in the
 let claimQty = 1;              // quantity chosen in that panel
 let editingHabitId = null;     // habit currently "blown up" into the inline editor on the Habits screen
 let editingChildId = null;     // subtask open as its own page in the editor sheet (see SUBTASKS), or null
-let editTierPage = null;       // which difficulty page the habit editor shows (null = the base habit's page)
+let editTierPage = null;       // which difficulty tier the habit editor shows (null = the tier the habit is on)
+let editModule = null;         // the habit editor's open toolbar panel: 'tiers' | 'subtasks' | 'tasks' | null (never saved)
+let editReturn = null;         // { id, page, module }: a quest opened from a habit's editor goes back to it on ‹
+let heSlide = '';              // 'l' | 'r': which way the habit editor's next paint slides in (a tier change)
 let tierLadderId = null;       // habit whose difficulty ladder is open in the tier popup
 let passGoalsOpen = true;      // Habit Pass "Goals" dropdown open/closed
 
@@ -6633,32 +6812,14 @@ function habitCardHTML(h, usualMin) {
 }
 
 /* =================================================================
-   EDITOR PAGES — laid out like TickTick's task sheet.
+   EDITOR PAGES — the quest editor, laid out like TickTick's task sheet (habits have
+   their own page, see HABIT EDITOR below).
 
-   Header: ‹ back, a breadcrumb of where the item lives, and top-right the one big lever
-   (🎚 difficulty tiers) plus ⋯, which opens its own menu for everything occasional.
-   Body: check · when · title · description · subtasks. Footer: a toolbar of the things
-   worth one tap. Every toolbar button and menu entry opens ONE tray (editSecOpen) — the
-   one-at-a-time rule the old More bars kept, for the same reason: a short sheet.
-
-   A habit's header, and the trays for habit-wide settings, sit OUTSIDE the tier track.
-   Everything that differs per difficulty tier — title, parts, reward, length — is on the
-   page, so swiping between tiers swaps exactly those and nothing else.
+   Header: ‹ back, a breadcrumb of where the item lives, and ⋯, which opens its own menu
+   for everything occasional. Body: check · when · title · description · subtasks.
+   Footer: a toolbar of the things worth one tap. Every toolbar button and menu entry
+   opens ONE tray (editSecOpen), for the same reason the old More bars did: a short sheet.
    ================================================================= */
-// Every page of the habit editor at once, in one track offset by -page×100%, so tier
-// pages slide under the finger exactly like the checklist rows do. Each page carries
-// data-page so field handlers know which tier they're writing to without consulting the
-// global editTierPage — otherwise an input on an off-screen page would edit the wrong one.
-function habitEditPagesHTML(h) {
-  const lvls = habitLevels(h);
-  const page = lvls ? clamp(Number.isFinite(editTierPage) ? editTierPage : lvls.findIndex(l => l.base), 0, lvls.length - 1) : 0;
-  const pages = lvls ? lvls.map((l, i) => l.base ? habitEditHTML(h, i) : tierEditHTML(h, i)).join('') : habitEditHTML(h);
-  return `
-    <div class="hedit tt-wrap" data-id="${h.id}">
-      ${habitEditHeadHTML(h, lvls)}
-      <div class="hedit-swipe"><div class="hedit-track" data-idx="${page}" style="transform:translateX(${-page * 100}%)">${pages}</div></div>
-    </div>`;
-}
 
 /* The identity <select> shared by the habit and quest editors. The trailing sentinel is
    what lets a new identity be made without leaving for Settings — pickCategoryInto()
@@ -6711,145 +6872,282 @@ function focusRoleRowsHTML(h) {
   const keys = (state.loadouts || []).filter(n => !isNoFocus(n));
   if (!keys.length) return '<div class="hint">No focuses yet — make one from the 🎯 button at the top of Habits.</div>';
   return `<div class="fr-rows">${keys.map(n => `
-    <div class="fr-row"><span>🎯 ${escapeHtml(focusLabel(n))}</span>
+    <div class="fr-row"><span>${escapeHtml(focusLabel(n))}</span>
       ${focusRoleSelectHTML(habitRole(h, n), `data-f="focusRole" data-lo="${escapeHtml(n)}" aria-label="Group in ${escapeHtml(focusLabel(n))}"`)}</div>`).join('')}
   </div>
   <div class="hint">Each Focus keeps its own tier for this habit, too.</div>`;
 }
 
-function habitEditHeadHTML(h, lvls) {
-  const role = habitRole(h);
-  const where = `${h.section === 'extra' ? '✨ Extra' : '🗓️ Daily'}${!focusFeatureOn() ? '' : ` · ${focusActive()
-    ? `${FOCUS_ROLE_WORD[role]} in ${focusLabel(currentLoadout())}` : habitLoadoutLabel(h)}`}`;
-  const menu = !editMoreOpen ? '' : `
-        <div class="tt-menu" role="menu">
-          <button data-act="editSec" data-sec="repeats">↻ Repeats<small>${h.repeatable ? `up to ${h.cap}/day` : 'off'}</small></button>
-          <button data-act="editSec" data-sec="why">💭 Why it matters</button>
-          <button data-act="editSec" data-sec="where">${focusFeatureOn() ? '🎯 Section &amp; focus' : '🗓️ Section'}</button>
-          <button data-act="addTier">🎚 Difficulty tiers<small>${lvls ? lvls.length : 'none'}</small></button>
-          <button data-act="copyHabit">⧉ Copy from another habit</button>
-          <hr>
-          <button data-act="graduate">🎓 Graduate<small>keeps its history</small></button>
-          <button data-act="delHabit" class="danger">🗑 Delete</button>
-        </div>`;
-  return `
-      <div class="tt-head">
-        <button class="tt-icon" data-act="closeEdit" aria-label="Done" title="Done">‹</button>
-        <button class="tt-crumb" data-act="editSec" data-sec="where">${escapeHtml(where)}<span class="tt-caret">⌄</span></button>
-        <span class="tt-spacer"></span>
-        <button class="tt-icon" data-act="addTier" aria-label="Difficulty tiers" title="Difficulty tiers">🎚${lvls ? `<i>${lvls.length}</i>` : ''}</button>
-        <button class="tt-icon" data-act="editMore" aria-label="More" aria-expanded="${editMoreOpen}">⋯</button>
-        ${menu}
-      </div>
-      ${ttTray('where', focusFeatureOn() ? 'Section & focus' : 'Section', 'Daily habits are your everyday rotation; Extra ones are optional bonuses that never break a streak.' + (focusFeatureOn() ? ' In each Focus a habit is Focus, Maintain or Other: it stays on the board either way — the group sets its place and what it pays.' : ''), `
-        <div class="tt-tray-row">
-          <select class="sect-in" data-f="section" title="Section">
-            <option value="daily" ${h.section !== 'extra' ? 'selected' : ''}>🗓️ Daily</option>
-            <option value="extra" ${h.section === 'extra' ? 'selected' : ''}>✨ Extra</option>
-          </select>
-        </div>
-        ${focusFeatureOn() ? focusRoleRowsHTML(h) : ''}`)}
-      ${ttTray('repeats', 'Repeats', 'A repeatable habit can be completed more than once a day and pays out every time, up to the cap. Its subtasks start fresh for each round.', `
-        <div class="tt-tray-row">
-          <label class="pill rep-toggle"><input type="checkbox" data-f="repeatable" ${h.repeatable ? 'checked' : ''}> ↻ repeatable</label>
-          <span class="pill cap-wrap" style="${h.repeatable ? '' : 'display:none'}">cap <input class="num-in" data-f="cap" type="number" min="1" max="99" value="${h.cap}">/day</span>
-        </div>`)}
-      ${ttTray('why', 'Why it matters', 'Adds to the identity’s purpose. Your AI coach reads it alongside the description.', `
-        <input class="name-in" data-f="why" value="${escapeHtml(h.why || '')}" placeholder="Why this habit specifically? (optional)">`)}`;
+/* =================================================================
+   HABIT EDITOR — a note with habit tools attached (2026-12-01).
+
+   Top to bottom: a bare header (‹ and ⋯); the title with its token box beside it; the page,
+   which is the habit's notes, then its subtasks, then the tasks filed in it, one after
+   another with no boxes around them; and a toolbar of three line icons. Nothing that
+   configures the habit shows until it's asked for. The toolbar's tiers / subtasks / tasks
+   each open one panel just above it (opening one closes the other), and ⋯ holds the rest:
+   Schedule, Timing, Organization, Habit details, then Manage habit.
+
+   One tier is on the page at a time: `editTierPage` (set to the habit's current tier when the
+   editor opens). Its name and payout are the title and the token box, and its subtasks are
+   the list. Swiping the page, or a chip in the tiers panel, changes which tier is being
+   EDITED, never the tier the habit is on; the panel's "Switch to tier N" is the only thing
+   in here that does that.
+
+   Which panel is open (editModule / editSecOpen) is UI state only — nothing about it is saved.
+   ================================================================= */
+// Line icons, drawn in currentColor so a tool turns orange by its colour alone. A function,
+// not a const table: render code can run from places a late `const` would still be asleep.
+function heIc(name, cls) {
+  const dot = (x) => `<circle cx="${x}" cy="12" r="1.6" fill="currentColor" stroke="none"/>`;
+  const P = {
+    back: '<path d="m14.5 5-7 7 7 7"/>',
+    more: dot(5.5) + dot(12) + dot(18.5),
+    tiers: '<path d="M12 3.5 3 8l9 4.5L21 8l-9-4.5Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16 9 4.5 9-4.5"/>',
+    subtasks: '<rect x="3.75" y="3.75" width="16.5" height="16.5" rx="3.5"/><path d="m8 12.3 2.7 2.7L16 9.5"/>',
+    tasks: '<path d="M3.5 7.25c0-1.1.9-2 2-2h3.7l2.1 2.2h7.2c1.1 0 2 .9 2 2v8.3c0 1.1-.9 2-2 2h-13c-1.1 0-2-.9-2-2Z"/>',
+    doc: '<path d="M7.5 3.5h6.5l4 4v12a1 1 0 0 1-1 1H7.5a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1Z"/><path d="M14 3.5v4h4"/><path d="M9.5 12.5h5M9.5 16h5"/>',
+    clipboard: '<rect x="5" y="5" width="14" height="16" rx="2.5"/><rect x="9" y="3" width="6" height="4" rx="1.2"/><path d="m8.3 11.2 1.4 1.4 2.5-2.5"/><path d="M14 11.6h2.2"/><path d="m8.3 15.7 1.4 1.4 2.5-2.5"/><path d="M14 16.1h2.2"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    tag: '<path d="M3.5 12.2V5A1.5 1.5 0 0 1 5 3.5h7.2l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.9 6.9a1.5 1.5 0 0 1-2.1 0Z"/><circle cx="8" cy="8" r="1.4"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.9" r=".9" fill="currentColor" stroke="none"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    grad: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5Z"/><path d="M6.5 11v4.5c1.5 1.5 3.5 2.2 5.5 2.2s4-.7 5.5-2.2V11"/>',
+    trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+    play: '<path d="M8.5 6.2v11.6l9.3-5.8Z" fill="currentColor" stroke="none"/>',
+    minus: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  };
+  return `<svg class="he-svg${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${P[name] || ''}</svg>`;
 }
-// Check · when · tier · reps — the top line of every habit page.
-function habitCheckRowHTML(h, lvl) {
-  const cap = capOf(h), dc = doneCount(h), done = dc >= cap;
-  const pin = Number.isFinite(h.scheduledMin) ? h.scheduledMin : null;
-  const when = daysSummaryText(h.days) + (pin != null ? ` · ⏰ ${fmtMinOfDay(pin)}` : '');
+// The tier the editor is showing: the one swiped or tapped to, else the one the habit is on.
+function heEditPage(h, lvls) {
+  if (!lvls) return 0;
+  return clamp(Number.isFinite(editTierPage) ? editTierPage : curLevelIndex(h), 0, lvls.length - 1);
+}
+// The whole editor. Named for what it used to be (every tier page at once) because
+// renderEditSheet and the tests know it by that name.
+function habitEditPagesHTML(h) {
+  const lvls = habitLevels(h);
+  const page = heEditPage(h, lvls);
+  const lvl = lvls ? lvls[page] : null;
+  const t = lvl && !lvl.base ? h.tiers[lvl.tIdx] : null;
+  const fa = t ? 'data-tf' : 'data-f';
+  const name = t ? t.name : h.name;
+  const reward = t ? t.reward : h.reward;
+  const flavor = t ? (page < lvls.findIndex(l => l.base) ? 'lighter version' : 'harder version') : '';
+  const tierWord = lvl ? ` for tier ${page + 1}` : '';
   return `
-      <div class="tt-check-row">
-        <button class="tt-check${done ? ' on' : ''}" data-act="editDone" aria-label="${done ? 'Done today' : 'Complete'}">${done ? '✓' : ''}</button>
-        <button class="tt-when" data-act="editSec" data-sec="when">📅 ${escapeHtml(when)}</button>
-        ${lvl ? `<span class="tt-tier" style="color:${lvl.color}">${escapeHtml(lvl.label.toUpperCase())}</span>` : ''}
-        ${h.repeatable ? `<span class="tt-prog">${dc}/${cap}</span>` : ''}
+    <div class="hedit tt-wrap he2" data-id="${h.id}" data-page="${page}">
+      <div class="he-head">
+        <button class="he-ic" data-act="closeEdit" aria-label="Done" title="Done">${heIc('back')}</button>
+        <span class="tt-spacer"></span>
+        <button class="he-ic" data-act="editMore" aria-label="More" aria-haspopup="menu" aria-expanded="${editMoreOpen}">${heIc('more')}</button>
+        ${editMoreOpen ? heMenuHTML(h, lvls, page) : ''}
+      </div>
+      <div class="he-body${heSlide ? ' he-in-' + heSlide : ''}">
+        <div class="he-title-row">
+          <button class="he-emoji" data-act="heEmoji" aria-label="Icon ${escapeHtml(h.emoji || '⭐')}: change it">${escapeHtml(h.emoji || '⭐')}</button>
+          <input class="name-in tt-title he-title" ${fa}="name" value="${escapeHtml(name || '')}" placeholder="${t ? escapeHtml(`${h.name || 'Habit'} — ${flavor}`) : 'Habit name'}" enterkeyhint="done" autocomplete="off" aria-label="${lvl ? `Name${tierWord}` : 'Habit name'}">
+          <label class="he-tok" title="Tokens${tierWord}">
+            <i class="tok" aria-hidden="true"></i>
+            <input class="he-tok-in he-num" ${fa}="reward" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${reward}" style="width:${String(reward).length + 0.6}ch" autocomplete="off" aria-label="Tokens${tierWord}">
+            <span class="he-tok-u">${h.repeatable ? 'each' : 'tokens'}</span>
+          </label>
+        </div>
+        ${heCanvasHTML(h, page, lvls)}
+      </div>
+      <div class="he-foot">
+        ${hePanelHTML(h, page, lvls)}
+        ${heToolbarHTML(page, lvls)}
+      </div>
+    </div>`;
+}
+// The page itself: notes, then this tier's subtasks (easier tiers' first when they're
+// stacked), then the habit's tasks. Each part shows only if it has something in it, or
+// while its tool is open; with nothing at all, a faint clipboard sits in the middle.
+function heCanvasHTML(h, page, lvls) {
+  const own = childrenOf('habit', h, lvls ? page : undefined);
+  const inh = partsStacked(h) && page > 0 ? requiredParts('habit', h, page).filter(c => !own.includes(c)) : [];
+  const tasks = habitTasksOf(h.id);
+  const desc = h.desc || '';
+  const kidsOpen = editModule === 'subtasks', tasksOpen = editModule === 'tasks';
+  const has = !!(desc.trim() || own.length || inh.length || tasks.length);
+  // The same child objects the easier tiers hold — ticking one here ticks it there.
+  const inhRows = inh.map(c => childRowHTML('habit', c, { tag: `Tier ${childPage(findChild(c.id)) + 1}`, icon: true })).join('');
+  const kids = (inh.length || own.length || kidsOpen) ? `
+      <div class="kids he-kids" data-kind="habit" data-page="${lvls ? page : ''}">
+        ${inhRows}${own.map(c => childRowHTML('habit', c, { icon: true })).join('')}
+        ${kidsOpen ? `<div class="kid-add he-add"><span class="he-add-plus">${heIc('plus')}</span><input class="kid-add-in" placeholder="Add subtask" enterkeyhint="next" autocomplete="off" aria-label="Add a subtask${lvls ? ` to tier ${page + 1}` : ''}"></div>` : ''}
+      </div>` : '';
+  const tasksHTML = (tasks.length || tasksOpen) ? `
+      <div class="he-tasks">
+        ${tasks.map(t => heTaskRowHTML(h, t, tasksOpen)).join('')}
+        ${tasksOpen ? `<div class="kid-add he-add"><span class="he-add-plus">${heIc('plus')}</span><input class="he-task-in" placeholder="Add task" enterkeyhint="next" maxlength="120" autocomplete="off" aria-label="Add a new task to this habit"></div>` : ''}
+      </div>` : '';
+  return `
+      <div class="he-canvas${has ? ' has' : ''}">
+        <textarea class="desc-in he-desc${desc ? '' : ' empty'}" data-f="desc" rows="1" aria-label="Notes">${escapeHtml(desc)}</textarea>
+        ${kids}${tasksHTML}
+        <div class="he-tap" aria-hidden="true"></div>
+        <div class="he-empty" aria-hidden="true">${heIc('clipboard')}<span>Add notes or subtasks</span></div>
       </div>`;
 }
-// Days + an optional pinned start time. Habit-wide, so every tier page shows the same tray.
-function habitWhenTrayHTML(h) {
-  const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-  const days = (Array.isArray(h.days) && h.days.length === 7) ? h.days : [true, true, true, true, true, true, true];
+// One filed quest on the page. It is still its own quest: the box completes the QUEST (its
+// own payout, never the habit's), the name opens the quest's editor, and ▶ starts the
+// habit on it, as picking it from the habit's ▶ list does.
+function heTaskRowHTML(h, t, managing) {
+  const cur = habitTaskNow(h), on = !!cur && cur.id === t.id;
+  const set = setMinutesFor(t, 'task'), due = dueInfo(t);
+  const meta = [due ? due.label : '', set && !t.timer ? `~${fmtMins(set)}` : ''].filter(Boolean).join(' · ');
+  let right = '';
+  if (managing) right = `<button class="he-mini" data-act="heTaskOut" data-tid="${t.id}" aria-label="Take ${escapeHtml(t.name)} out of this habit" title="Take it out — back to the Tasks tab">${heIc('minus')}</button>`;
+  else if (t.timer) right = `<span class="he-clock${t.timer.pausedAt ? ' held' : ''}">${timerClockB('data-timer-elapsed-task', t.id, t.timer, set, 'kid-live')}</span>`;
+  if (!managing && !(on && !h.timer.pausedAt) && (h.timer || !isComplete(h))) {
+    right += `<button class="kid-btn play" data-act="heTaskPlay" data-tid="${t.id}" aria-label="Work on ${escapeHtml(t.name)}">${heIc('play')}</button>`;
+  }
+  return `
+        <div class="he-task${on ? ' on' : ''}" data-tid="${t.id}">
+          <button class="kid-check" data-act="heTaskDone" data-tid="${t.id}" aria-label="Complete the task ${escapeHtml(t.name)}"></button>
+          <span class="he-doc" title="A task in this habit">${heIc('doc')}</span>
+          <button class="kid-name" data-act="heTaskOpen" data-tid="${t.id}"><span class="kid-n">${escapeHtml(t.name)}</span>${meta ? `<span class="kid-meta${due && due.cls ? ' ' + due.cls : ''}">${escapeHtml(meta)}</span>` : ''}</button>
+          ${right}
+        </div>`;
+}
+// Three line icons. The layers icon carries the number of the tier being edited.
+function heToolbarHTML(page, lvls) {
+  const tool = (mod, label, extra) => {
+    const on = editModule === mod;
+    return `<button class="he-tool${on ? ' on' : ''}" data-act="heMod" data-mod="${mod}" aria-label="${label}" aria-expanded="${on}" title="${label}">${heIc(mod)}${extra || ''}</button>`;
+  };
+  return `
+        <div class="he-toolbar" role="toolbar" aria-label="Habit tools">
+          ${tool('tiers', lvls ? `Difficulty tiers: editing tier ${page + 1} of ${lvls.length}` : 'Difficulty tiers', lvls ? `<i class="he-tool-n">${page + 1}</i>` : '')}
+          ${tool('subtasks', 'Subtasks')}
+          ${tool('tasks', 'Tasks in this habit')}
+        </div>`;
+}
+// One panel above the toolbar at a time: a ⋯ section, or a toolbar module.
+function heIsTray(sec) { return ['schedule', 'timing', 'org', 'details'].includes(sec); }
+function hePanelHTML(h, page, lvls) {
+  if (heIsTray(editSecOpen)) return heTrayHTML(h, page, lvls);
+  if (editModule === 'tiers') return heTiersPanelHTML(h, page, lvls);
+  if (editModule === 'subtasks') return heKidsPanelHTML(h, page, lvls);
+  if (editModule === 'tasks') return heTasksPanelHTML(h);
+  return '';
+}
+function hePanel(icon, title, inner, extra) {
+  return `
+        <div class="he-panel" role="region" aria-label="${escapeHtml(title)}">
+          <div class="he-panel-head"><span class="he-panel-t">${heIc(icon)}${escapeHtml(title)}</span>${extra || ''}</div>
+          ${inner}
+        </div>`;
+}
+function heCloseBtn() { return `<button class="he-x" data-act="heClosePanel" aria-label="Close">${heIc('close')}</button>`; }
+// Tiers: a chip per tier to pick the one being edited, ＋ at either end for an easier or a
+// harder one, and the full ladder (reorder, ✨ AI tiers, delete) behind "Edit tiers".
+function heTiersPanelHTML(h, page, lvls) {
+  const cur = lvls ? curLevelIndex(h) : 0;
+  const list = lvls || [{ reward: h.reward, minutes: h.timedMinutes || 0 }];
+  const chips = list.map((l, i) => `<button class="he-chip${i === page ? ' on' : ''}" data-act="heTierPick" data-page="${i}" aria-pressed="${i === page}">
+            <b>Tier ${i + 1}</b><small><span data-he-rew="${i}">${l.reward}</span> token${l.reward === 1 ? '' : 's'}</small>
+            ${lvls && i === cur ? '<i class="he-now" title="The tier the habit is on"></i>' : ''}</button>`).join('');
+  const add = side => `<button class="he-chip-add" data-act="heTierAdd" data-side="${side}" aria-label="Add ${side === 'easier' ? 'an easier' : 'a harder'} tier" title="Add ${side === 'easier' ? 'an easier' : 'a harder'} tier">${heIc('plus')}</button>`;
+  const mins = list[page] && list[page].minutes ? ` It takes about ${fmtMins(list[page].minutes)}.` : '';
+  const foot = !lvls
+    ? `<div class="he-note">＋ adds an easier or a harder version. Each tier has its own name, tokens, length and subtasks.</div>`
+    : page !== cur
+      ? `<div class="he-panel-row"><span class="he-note">Editing tier ${page + 1}.${escapeHtml(mins)} The habit is on tier ${cur + 1}.</span><button class="he-link" data-act="heTierUse">Switch to tier ${page + 1}</button></div>`
+      : `<div class="he-note">Editing tier ${page + 1}, the tier the habit is on.${escapeHtml(mins)}</div>`;
+  return hePanel('tiers', 'Difficulty tiers', `<div class="he-chips">${add('easier')}${chips}${add('harder')}</div>${foot}`,
+    `<button class="he-pill" data-act="addTier">Edit tiers ›</button>`);
+}
+// Subtasks: the add box opens on the page itself; up here go the two habit-wide switches.
+function heKidsPanelHTML(h, page, lvls) {
+  const req = requiredParts('habit', h, lvls ? page : undefined);
+  const done = req.filter(c => childIsDone('habit', c)).length;
+  const inner = habitPartsAll(h).length
+    ? `${partTiersHTML(h, page)}${req.length > 1 && !h.partTiers ? '<div class="he-note">Finishing every subtask finishes the habit.</div>' : ''}`
+    : '<div class="he-note">Type a subtask on the page, then return for the next. “Serves 15 mins” sets its length too.</div>';
+  return hePanel('subtasks', 'Subtasks', inner, req.length ? `<span class="he-count">${done}/${req.length} done</span>` : '');
+}
+// Tasks: new ones are typed on the page; existing ones come from the Tasks tab's picker, and
+// the habit's list sheet is where they're dragged into order.
+function heTasksPanelHTML(h) {
+  const n = habitTasksOf(h.id).length;
+  return hePanel('tasks', 'Tasks in this habit', `
+          <div class="he-panel-row">
+            <button class="he-pill" data-act="heTasksPick">${heIc('plus')} Add existing</button>
+            ${n > 1 ? '<button class="he-pill" data-act="habitTasks">Reorder</button>' : ''}
+          </div>
+          <div class="he-note">Tasks keep their own tokens and due dates. ▶ on the habit lets you pick one to work on; finishing the habit only pauses it.</div>`);
+}
+// ⋯: four settings groups, then a divider before the ones that manage the habit itself.
+function heMenuHTML(h, lvls, page) {
   const pin = Number.isFinite(h.scheduledMin) ? h.scheduledMin : null;
-  const val = pin == null ? '' : `${String(Math.floor(pin / 60)).padStart(2, '0')}:${String(pin % 60).padStart(2, '0')}`;
-  return ttTray('when', 'Repeat on', 'The days this habit is on your list. A start time pins it on the Schedule instead of guessing from your history.', `
-        <span class="day-picker">${DOW.map((d, i) => `<button class="day-dot ${days[i] ? 'active' : ''}" data-day="${i}">${d}</button>`).join('')}</span>
-        <div class="tt-tray-row">
-          <span class="tt-lbl">⏰ Start at</span>
-          <input class="tt-in" data-f="scheduledTime" type="time" value="${val}">
-          ${pin != null ? `<button class="tt-link" data-act="clearPin">✕ clear</button>` : ''}
-        </div>`);
-}
-
-// The habit's own page (its base level, when it has tiers).
-function habitEditHTML(h, pageIdx) {
-  const lvls = habitLevels(h);
-  const basePage = lvls ? lvls.findIndex(l => l.base) : 0;
-  const page = Number.isFinite(pageIdx) ? pageIdx : basePage;
-  const lvl = lvls ? lvls[basePage] : null;
+  const sched = daysSummaryText(h.days) + (pin != null ? ` · ${fmtMinOfDay(pin)}` : '') + (h.repeatable ? ` · ${h.cap}/day` : '');
+  const mins = lvls ? lvls[page].minutes : (h.timedMinutes || 0);
+  const timing = (mins ? fmtMins(mins) : 'not set') + (h.alarm === true && alarmsOn() ? ' · alarm' : '');
+  const org = `${h.section === 'extra' ? 'Extra' : 'Daily'} · ${h.category || 'Unsorted'}`;
+  const item = (sec, icon, label, sub) => `<button role="menuitem" data-act="editSec" data-sec="${sec}">${heIc(icon)}<span>${label}</span>${sub ? `<small>${escapeHtml(sub)}</small>` : ''}</button>`;
   return `
-    <div class="hedit tt-page" data-id="${h.id}" data-page="${page}">
-      ${habitCheckRowHTML(h, lvl)}
-      ${habitWhenTrayHTML(h)}
-      <div class="tt-title-row">
-        <input class="emoji-in tt-emoji" data-f="emoji" maxlength="4" value="${escapeHtml(h.emoji)}" aria-label="Icon">
-        <input class="name-in tt-title" data-f="name" value="${escapeHtml(h.name)}" placeholder="What’s the habit?" enterkeyhint="done">
-      </div>
-      <span class="timer-suggest tt-suggest">${timerSuggestHTML(h.id, 'base', h.name, h.timedMinutes || 0, h.timedAuto)}</span>
-      <textarea class="desc-in tt-desc" data-f="desc" rows="2" placeholder="Description">${escapeHtml(h.desc || '')}</textarea>
-      ${childrenSectionHTML('habit', h, lvls ? page : undefined)}
-      ${habitTasksRowHTML(h)}
-      ${ttTray('cat', 'Identity', 'Drives Pass goals and happy hours.', `
-        <select class="sect-in" data-f="category" title="Identity">${categoryOptionsHTML(h.category)}</select>`)}
-      ${ttTray('reward', 'Reward', lvls ? 'What this tier pays — each tier has its own.' : '', `
-        <div class="tt-tray-row"><span class="pill"><i class="tok"></i> <input class="num-in" data-f="reward" type="number" min="0" max="999" inputmode="numeric" value="${h.reward}"> ${h.repeatable ? 'each' : 'tokens'}</span></div>`)}
-      ${ttTray('dur', 'Expected length', 'Roughly how long this takes — its length on the Schedule. Filled in from the name; type over it and it stays put.', `
-        <div class="tt-tray-row"><span class="pill">⏱ <input class="num-in" data-f="timedMinutes" type="number" min="0" max="999" inputmode="numeric" value="${h.timedMinutes || 0}"> min</span></div>
-        ${itemAlarmRowHTML(h, 'data-f')}`)}
-      <div class="tt-toolbar">
-        ${ttToolHTML('cat', '🏷', escapeHtml(h.category || 'Unsorted'))}
-        <button class="tt-tool" data-act="kidFocus" aria-label="Add a subtask" title="Add a subtask">☑</button>
-        ${ttToolHTML('reward', '<i class="tok"></i>', String(h.reward))}
-        ${ttToolHTML('dur', durToolIcon(h), h.timedMinutes ? fmtMins(h.timedMinutes) : '', 'durShort')}
-      </div>
-      ${lvls ? tierDotsHTML(lvls, page) : ''}
-    </div>`;
+        <div class="tt-menu he-menu" role="menu">
+          ${item('schedule', 'calendar', 'Schedule', sched)}
+          ${item('timing', 'clock', 'Timing', timing)}
+          ${item('org', 'tag', 'Organization', org)}
+          ${item('details', 'info', 'Habit details')}
+          <hr>
+          <div class="he-menu-lbl">Manage habit</div>
+          <button role="menuitem" data-act="copyHabit">${heIc('copy')}<span>Copy from another habit</span></button>
+          <button role="menuitem" data-act="graduate">${heIc('grad')}<span>Graduate</span><small>keeps its history</small></button>
+          <button role="menuitem" data-act="delHabit" class="danger">${heIc('trash')}<span>Delete habit</span></button>
+        </div>`;
 }
-
-// Page for one of the extra tiers: its own title, parts, payout and length.
-function tierEditHTML(h, page) {
-  const lvls = habitLevels(h);
-  const lvl = lvls[page];
-  const t = h.tiers[lvl.tIdx];
-  const baseIdx = lvls.findIndex(l => l.base);
-  const flavor = page < baseIdx ? 'lighter version' : 'harder version';
-  return `
-    <div class="hedit tt-page" data-id="${h.id}" data-page="${page}">
-      ${habitCheckRowHTML(h, lvl)}
-      ${habitWhenTrayHTML(h)}
-      <div class="tt-title-row">
-        <input class="name-in tt-title" data-tf="name" value="${escapeHtml(t.name)}" placeholder="${escapeHtml(h.name)} — ${flavor}" enterkeyhint="done">
-      </div>
-      <span class="timer-suggest tt-suggest">${timerSuggestHTML(h.id, String(page), t.name, t.minutes || 0)}</span>
-      ${childrenSectionHTML('habit', h, page)}
-      ${habitTasksRowHTML(h)}
-      ${ttTray('reward', 'Reward', 'What this tier pays.', `
-        <div class="tt-tray-row"><span class="pill"><i class="tok"></i> <input class="num-in" data-tf="reward" type="number" min="0" max="999" inputmode="numeric" value="${t.reward}"> tokens</span></div>`)}
-      ${ttTray('dur', 'Expected length', 'How long this version takes.', `
-        <div class="tt-tray-row"><span class="pill">⏱ <input class="num-in" data-tf="minutes" type="number" min="0" max="999" inputmode="numeric" value="${t.minutes || 0}"> min</span></div>
-        ${itemAlarmRowHTML(h, 'data-f')}`)}
-      <div class="tt-toolbar">
-        <button class="tt-tool" data-act="kidFocus" aria-label="Add a subtask" title="Add a subtask">☑</button>
-        ${ttToolHTML('reward', '<i class="tok"></i>', String(t.reward))}
-        ${ttToolHTML('dur', durToolIcon(h), t.minutes ? fmtMins(t.minutes) : '')}
-        <button class="tt-tool end" data-act="removeTier" title="Remove this tier">🗑<span>tier</span></button>
-      </div>
-      ${tierDotsHTML(lvls, page)}
-    </div>`;
+// The four ⋯ sections. Every input here writes through onInlineHabitField, as before.
+function heTrayHTML(h, page, lvls) {
+  const num = (attrs, v, w) => `<input class="tt-in num he-num" ${attrs} type="text" inputmode="numeric" pattern="[0-9]*" maxlength="${w}" value="${v}" autocomplete="off">`;
+  if (editSecOpen === 'schedule') {
+    const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const days = (Array.isArray(h.days) && h.days.length === 7) ? h.days : [true, true, true, true, true, true, true];
+    const pin = Number.isFinite(h.scheduledMin) ? h.scheduledMin : null;
+    const val = pin == null ? '' : `${String(Math.floor(pin / 60)).padStart(2, '0')}:${String(pin % 60).padStart(2, '0')}`;
+    return hePanel('calendar', 'Schedule', `
+          <div class="he-field"><span class="he-lbl">Days</span><span class="day-picker">${DOW.map((d, i) => `<button class="day-dot ${days[i] ? 'active' : ''}" data-day="${i}" aria-label="${FULL[i]}" aria-pressed="${!!days[i]}">${d}</button>`).join('')}</span></div>
+          <div class="he-field"><span class="he-lbl">Start at</span><input class="tt-in" data-f="scheduledTime" type="time" value="${val}" aria-label="Start at">${pin != null ? '<button class="tt-link" data-act="clearPin">Clear</button>' : ''}</div>
+          <div class="he-field"><label class="he-check"><input type="checkbox" data-f="repeatable" ${h.repeatable ? 'checked' : ''}> Repeatable</label>
+            ${h.repeatable ? `<span class="he-lbl">up to</span>${num('data-f="cap" aria-label="Times a day at most"', h.cap, 2)}<span class="he-lbl">a day</span>` : ''}</div>
+          <div class="he-note">A start time pins it on the Schedule instead of guessing from your history. A repeatable habit pays every time, up to its cap, and its subtasks start fresh each round.</div>`, heCloseBtn());
+  }
+  if (editSecOpen === 'timing') {
+    const rows = lvls
+      ? lvls.map((l, i) => `<div class="he-field${i === page ? ' cur' : ''}"><span class="he-lbl">Tier ${i + 1}</span>${num(l.base ? 'data-f="timedMinutes"' : `data-tf="minutes" data-tpage="${i}"`, l.minutes || 0, 3)}<span class="he-lbl">min</span></div>`).join('')
+      : `<div class="he-field"><span class="he-lbl">Usually</span>${num('data-f="timedMinutes" aria-label="Expected minutes"', h.timedMinutes || 0, 3)}<span class="he-lbl">min</span></div>`;
+    const lvl = lvls ? lvls[page] : null;
+    const sug = lvl && !lvl.base ? timerSuggestHTML(h.id, String(page), h.tiers[lvl.tIdx].name, lvl.minutes || 0)
+                                 : timerSuggestHTML(h.id, 'base', h.name, h.timedMinutes || 0, h.timedAuto);
+    return hePanel('clock', 'Timing', `${rows}
+          <span class="timer-suggest tt-suggest">${sug}</span>
+          ${itemAlarmRowHTML(h, 'data-f')}
+          <div class="he-note">Its countdown, its length on the Schedule, and when the reminder goes off${lvls ? ', for each tier' : ''}.${h.timedAuto !== false ? ' Filled in from the name until you type your own.' : ''}</div>`, heCloseBtn());
+  }
+  if (editSecOpen === 'org') {
+    return hePanel('tag', 'Organization', `
+          <div class="he-field"><span class="he-lbl">Section</span><select class="sect-in" data-f="section" aria-label="Section">
+            <option value="daily" ${h.section !== 'extra' ? 'selected' : ''}>Daily</option>
+            <option value="extra" ${h.section === 'extra' ? 'selected' : ''}>Extra</option></select></div>
+          <div class="he-field"><span class="he-lbl">Identity</span><select class="sect-in" data-f="category" aria-label="Identity">${categoryOptionsHTML(h.category)}</select></div>
+          ${focusFeatureOn() ? `<div class="he-sub">Focus roles</div>${focusRoleRowsHTML(h)}` : ''}
+          <div class="he-note">Daily habits are your everyday rotation; Extra ones are optional and never break a streak. Identity drives Pass goals and happy hours.${focusFeatureOn() ? ' In each Focus, the role sets its place on the board and what it pays.' : ''}</div>`, heCloseBtn());
+  }
+  if (editSecOpen === 'details') {
+    return hePanel('info', 'Habit details', `
+          <div class="he-field"><span class="he-lbl">Icon</span><input class="emoji-in he-emoji-in" data-f="emoji" maxlength="4" value="${escapeHtml(h.emoji || '')}" aria-label="Icon">${h.emojiAuto !== false ? '<span class="he-note">Picked from the name until you choose one.</span>' : ''}</div>
+          <div class="he-field col"><span class="he-lbl">Why it matters</span><input class="he-why" data-f="why" value="${escapeHtml(h.why || '')}" placeholder="Why this habit, specifically?" enterkeyhint="done" autocomplete="off"></div>
+          <div class="he-note">Your AI coach reads this alongside the notes.</div>`, heCloseBtn());
+  }
+  return '';
 }
 // Whether the set time can ring as an alarm at all: inside the iPhone app, on a build with
 // AlarmKit, with both Reminders switches on. Only then does a habit's own alarm switch show.
@@ -7767,7 +8065,10 @@ function flushNameSettle() {
   // be showing the same item, and a re-render here would destroy the input being typed in.
   const sel = kind === 'habit' ? `.hedit[data-id="${id}"]` : `.qedit[data-id="${id}"]`;
   $$(sel).forEach(box => {
-    if (changedE) { const ei = box.querySelector('.emoji-in'); if (ei) ei.value = item.emoji; }
+    if (changedE) {
+      const ei = box.querySelector('.emoji-in'); if (ei) ei.value = item.emoji;
+      const eb = box.querySelector('.he-emoji'); if (eb) eb.textContent = item.emoji;
+    }
     const mi = box.querySelector('[data-f="timedMinutes"], [data-of="timedMinutes"]');
     if (mi) mi.value = item.timedMinutes || 0;
     const sum = box.querySelector('[data-sum="duration"]');
@@ -8209,13 +8510,7 @@ function onHtDropClick(e) {
 /* ---- the sheet that files them: the Tasks tab's 📂 Habits, and the editor's row ----
    'habits' picks a habit (Tasks tab), 'pick' ticks quests to file in it, 'list' is the
    habit's own list: drag ⠿ to order it, ⊖ to take one out, ＋ Add Tasks for more. */
-let htSheet = null;           // null, or { view: 'habits' | 'pick' | 'list', hid, from: 'tasks' | 'editor', sel, q, adding, naming, focus }
-function habitTasksRowHTML(h) {
-  const n = habitTasksOf(h.id).length;
-  return `<button class="ht-edit-row" data-act="habitTasks" aria-label="Tasks in this habit: ${n}">
-      <span class="ht-edit-ic" aria-hidden="true">📂</span><span class="ht-edit-lbl">Tasks in this habit</span>
-      <span class="ht-edit-n">${n ? `${n} task${n === 1 ? '' : 's'}` : 'None yet'}</span><span class="ht-edit-chev" aria-hidden="true">›</span></button>`;
-}
+let htSheet = null;           // null, or { view: 'habits' | 'pick' | 'list', hid, from: 'tasks' | 'editor', ret?: 'close', sel, q, adding, naming, focus }
 function openHtSheet(o) {
   htSheet = { sel: new Set(), q: '', adding: false, naming: false, ...o };
   SFX.click(); renderHtSheet();
@@ -8313,7 +8608,8 @@ function onHtSheetClick(e) {
   switch (a) {
     case 'close': SFX.click(); closeHtSheet(); return;
     case 'toHabits': htSheet = { ...htSheet, view: 'habits', hid: null, adding: false, naming: false }; break;
-    case 'back': htSheet = htSheet.from === 'editor' ? { ...htSheet, view: 'list', sel: new Set(), q: '' }
+    case 'back': if (htSheet.ret === 'close') { SFX.click(); closeHtSheet(); return; }
+      htSheet = htSheet.from === 'editor' ? { ...htSheet, view: 'list', sel: new Set(), q: '' }
                                                      : { ...htSheet, view: 'habits', hid: null, sel: new Set(), q: '' }; break;
     case 'toPick': htSheet = { ...htSheet, view: 'pick', hid: b.dataset.hid || htSheet.hid, sel: new Set(), q: '', adding: false, naming: false }; break;
     case 'toList': htSheet = { ...htSheet, view: 'list', sel: new Set(), q: '' }; break;
@@ -8331,7 +8627,7 @@ function onHtSheetClick(e) {
       const ids = sortedOneoffs(state.oneoffs).map(t => t.id).filter(id => htSheet.sel.has(id));
       const n = fileTasks(h.id, ids);
       if (n) { save(); toast(`✅ Added ${n} task${n === 1 ? '' : 's'} to “${h.name}”`, 'var(--green)'); }
-      if (htSheet.from === 'tasks' && n) { SFX.coin(); closeHtSheet(); return; }
+      if ((htSheet.from === 'tasks' && n) || htSheet.ret === 'close') { if (n) SFX.coin(); else SFX.click(); closeHtSheet(); return; }
       htSheet = { ...htSheet, view: htSheet.from === 'tasks' ? 'habits' : 'list', hid: htSheet.from === 'tasks' ? null : htSheet.hid, sel: new Set(), q: '' };
       break;
     }
@@ -8745,7 +9041,9 @@ function deleteChild(id) {
 }
 
 /* ---- Subtask markup (lives inside the editor, under the description) ---- */
-function childRowHTML(kind, c) {
+// `opt.tag`: a stacked tier's inherited part, labelled with the tier it belongs to. `opt.icon`:
+// the habit editor's line-drawn ▶.
+function childRowHTML(kind, c, opt) {
   const done = childIsDone(kind, c);
   const exp = childExpectedMin(c);
   const last = (c.runs || []).length ? c.runs[c.runs.length - 1] : null;
@@ -8760,12 +9058,12 @@ function childRowHTML(kind, c) {
       <button class="kid-btn dim" data-act="kidCancel" aria-label="Undo start" title="Undo start — nothing logged">↺</button>
       <button class="kid-btn go" data-act="kidFinish" aria-label="Finish">⏹</button>`;
   } else if (!done) {
-    right = `<button class="kid-btn play" data-act="kidStart" aria-label="Start timer">▶</button>`;
+    right = `<button class="kid-btn play" data-act="kidStart" aria-label="Start timer">${opt && opt.icon ? heIc('play') : '▶'}</button>`;
   }
   return `
-    <div class="kid${done ? ' done' : ''}${c.timer ? ' live' : ''}" data-kid="${c.id}">
+    <div class="kid${done ? ' done' : ''}${c.timer ? ' live' : ''}${opt && opt.tag ? ' inh' : ''}" data-kid="${c.id}">
       <button class="kid-check" data-act="kidToggle" aria-label="${done ? 'Mark not done' : 'Mark done'}">${done ? '✓' : ''}</button>
-      <button class="kid-name" data-act="kidOpen"><span class="kid-n">${escapeHtml(c.name || 'Untitled')}</span>${meta ? `<span class="kid-meta">${escapeHtml(meta)}</span>` : ''}</button>
+      <button class="kid-name" data-act="kidOpen"><span class="kid-n">${escapeHtml(c.name || 'Untitled')}</span>${opt && opt.tag ? `<span class="kid-tag">${escapeHtml(opt.tag)}</span>` : ''}${meta ? `<span class="kid-meta">${escapeHtml(meta)}</span>` : ''}</button>
       ${right}
     </div>`;
 }
@@ -8854,8 +9152,8 @@ function onChildField(e) {
   save();
 }
 function focusKidAdd() {
-  const inp = (activeEditPane() || $('#editSheetBody'))?.querySelector('.kid-add-in') || $('#editSheetBody .kid-add-in');
-  if (inp) inp.focus();
+  const inp = $('#editSheetBody .kid-add-in');
+  if (inp) { inp.focus(); heReveal(inp); }
 }
 function submitKidAdd(inp) {
   const text = (inp && inp.value || '').trim(); if (!text) return;
@@ -20737,7 +21035,8 @@ function onInlineHabitField(e) {
     // Which tier this input belongs to comes from the PAGE it's on, not from the global
     // editTierPage — every page is in the DOM at once now, so the global would let an
     // off-screen page's input write to whichever tier happens to be showing.
-    const page = clamp(parseInt(box.dataset.page) || 0, 0, lvls.length - 1);
+    // The Timing list holds every tier's minutes at once; each of those says its own tier.
+    const page = clamp(parseInt(e.target.dataset.tpage ?? box.dataset.page) || 0, 0, lvls.length - 1);
     const lvl = lvls[page];
     const t = lvl.base ? null : (h.tiers || [])[lvl.tIdx];
     if (!t) return;
@@ -20746,7 +21045,7 @@ function onInlineHabitField(e) {
     else {
       t.name = e.target.value;
       const sug = box.querySelector('.timer-suggest');   // live duration detection as the name is typed
-      if (sug) { sug.innerHTML = timerSuggestHTML(h.id, String(page), t.name, t.minutes || 0); syncEditSheetHeight(); }
+      if (sug) sug.innerHTML = timerSuggestHTML(h.id, String(page), t.name, t.minutes || 0);
     }
     save(); return;
   }
@@ -20785,12 +21084,15 @@ function onInlineHabitField(e) {
     if (e.target.checked) h.alarm = true; else delete h.alarm;
     save(); syncReminders(); renderEditSheet(); return;     // repaints the ⏱ / ⏰ tool
   }
-  else if (f === 'emoji') { h.emoji = e.target.value; h.emojiAuto = false; }   // a deliberate icon — stop guessing
+  else if (f === 'emoji') {                     // a deliberate icon — stop guessing
+    h.emoji = e.target.value; h.emojiAuto = false;
+    const eb = box.querySelector('.he-emoji'); if (eb) eb.textContent = h.emoji || '⭐';
+  }
   else {
     h[f] = e.target.value;
     if (f === 'name') {
       const sug = box.querySelector('.timer-suggest');   // live duration detection as the name is typed
-      if (sug) { sug.innerHTML = timerSuggestHTML(h.id, 'base', h.name, h.timedMinutes || 0, h.timedAuto); syncEditSheetHeight(); }   // the hint adds a line — don't clip it
+      if (sug) sug.innerHTML = timerSuggestHTML(h.id, 'base', h.name, h.timedMinutes || 0, h.timedAuto);
       scheduleNameSettle('habit', h.id);                 // icon + duration, once you stop typing
     }
   }
@@ -20834,19 +21136,26 @@ function openEditor(kind, id) {
   else if (kind === 'oneoff') editingOneoffId = id;
   else editingRewardId = id;
   editMoreOpen = false; editSecOpen = null; editingChildId = null;   // a freshly opened editor starts compact
-  editTierPage = null;
-  // Show BEFORE rendering: the sheet measures its active page to set its own height, and
-  // a display:none overlay measures 0, which would collapse it to an empty strip.
+  editTierPage = null; editModule = null; editReturn = null; heSlide = '';
+  // A habit opens on the tier it's on, so the subtasks on the page are the ones it asks for.
+  const oh = kind === 'habit' ? state.habits.find(x => x.id === id) : null;
+  if (oh && habitLevels(oh)) editTierPage = curLevelIndex(oh);
+  // Show BEFORE rendering: a display:none overlay measures nothing.
   $('#editOverlay').classList.add('show');
   renderEditSheet();
-  // Focus the page that's actually showing — with every tier page in the DOM, a plain
-  // '#editSheet .name-in' would grab an off-screen one.
-  setTimeout(() => (activeEditPane() || $('#editSheet'))?.querySelector('.name-in')?.focus(), 260);
+  heSyncViewport();
+  // A habit opens as a page to read; only a brand-new one, with no name yet, starts typing.
+  setTimeout(() => {
+    if (oh) { if (!String(oh.name || '').trim() && editingHabitId === oh.id) $('#editSheetBody .he-title')?.focus(); return; }
+    $('#editSheet .name-in')?.focus();
+  }, 260);
 }
 function closeEditor() {
   $('#editOverlay').classList.remove('show');
   editingHabitId = editingOneoffId = editingRewardId = null;
   editTierPage = null; editMoreOpen = false; editSecOpen = null; editingChildId = null;
+  editModule = null; editReturn = null; heSlide = '';
+  heSyncViewport();
   flushNameSettle();                          // a guess pending from the last keystroke still lands
   renderHabits(); renderOneoffs(); renderPrizes();
 }
@@ -20856,8 +21165,16 @@ function editorIsOpen() { return !!(editingHabitId || editingOneoffId || editing
 // so none of them needed to learn about the overlay.
 function syncEditorSheet() {
   const ov = $('#editOverlay'); if (!ov) return;
-  if (editorIsOpen()) renderEditSheet();
-  else ov.classList.remove('show');
+  if (editorIsOpen()) { renderEditSheet(); return; }
+  // A quest opened from a habit's editor closes back into that habit, where it was left.
+  const back = editReturn; editReturn = null;
+  if (back && state.habits.some(x => x.id === back.id && !x.archived)) {
+    editingHabitId = back.id; editTierPage = back.page; editModule = back.module;
+    editMoreOpen = false; editSecOpen = null; editingChildId = null;
+    renderEditSheet(); return;
+  }
+  ov.classList.remove('show');
+  heSyncViewport();
 }
 
 function renderEditSheet() {
@@ -20872,7 +21189,7 @@ function renderEditSheet() {
   if (html) { /* the subtask's page */ }
   else if (editingHabitId) {
     const h = state.habits.find(x => x.id === editingHabitId);
-    html = h ? habitEditPagesHTML(h) : '';   // every tier page in one swipeable track
+    html = h ? habitEditPagesHTML(h) : '';   // see HABIT EDITOR
   } else if (editingOneoffId) {
     const t = state.oneoffs.find(x => x.id === editingOneoffId);
     html = t ? oneoffEditHTML(t) : '';
@@ -20881,27 +21198,197 @@ function renderEditSheet() {
     html = r ? rewardEditCardHTML(r) : '';
   }
   if (!html) { closeEditor(); return; }
-  // Habits and quests use the TickTick-style layout, whose ‹ replaces the corner ✕.
+  // Habits and quests use the TickTick-style layout, whose ‹ replaces the corner ✕. A habit's
+  // sheet keeps one height whatever is on its page (.he-fixed).
   $('#editSheet').classList.toggle('tt', !editingRewardId);
+  $('#editSheet').classList.toggle('he-fixed', !!editingHabitId);
+  const keep = heSnapshot(body);
   body.innerHTML = html;
-  syncEditSheetHeight();
+  heSlide = '';
+  heRestore(body, keep);
 }
-// The editor page currently on screen (the sheet holds all of a habit's tier pages).
-function activeEditPane() {
-  const track = $('#editSheetBody .hedit-track'); if (!track) return null;
-  return track.children[clamp(parseInt(track.dataset.idx) || 0, 0, track.children.length - 1)] || null;
+/* ---- The habit editor's own taps and typing (see HABIT EDITOR) ---- */
+function heBlur() {
+  const a = document.activeElement;
+  if (a && a !== document.body && $('#editSheet')?.contains(a)) a.blur();
 }
-// A flex track takes the height of its TALLEST page, which would leave dead space under
-// short ones. Pin the viewport to whichever page is showing instead, and let it animate
-// so the sheet grows and shrinks in step with the slide.
-function syncEditSheetHeight() {
-  const wrap = $('#editSheetBody .hedit-swipe'); if (!wrap) return;
-  const pane = activeEditPane();
-  const hgt = pane ? pane.offsetHeight : 0;
-  // A zero measurement means we're hidden (or not laid out yet). Pinning to 0 would
-  // clip the sheet to nothing, so leave it auto and let the next sync set a real value.
-  wrap.style.height = hgt ? hgt + 'px' : '';
+function heAutosize(ta) {
+  if (!ta) return;
+  ta.style.height = 'auto';
+  ta.style.height = ta.scrollHeight + 'px';
 }
+// Notes typed on the page grow with the text, and the clipboard goes the moment there's any.
+function heDescInput(ta) {
+  heAutosize(ta);
+  ta.classList.toggle('empty', !ta.value);
+  const cv = ta.closest('.he-canvas');
+  if (cv) cv.classList.toggle('has', !!ta.value.trim() || !!cv.querySelector('.kid, .he-task'));
+}
+// A number box takes digits only. The token box is as wide as its number, and the open tier
+// chip's count follows it as it's typed.
+function heNumInput(inp) {
+  const max = Number(inp.maxLength) > 0 ? Number(inp.maxLength) : 3;
+  const clean = inp.value.replace(/\D+/g, '').slice(0, max);
+  if (clean !== inp.value) inp.value = clean;
+  if (!inp.classList.contains('he-tok-in')) return;
+  inp.style.width = (Math.max(1, clean.length) + 0.6) + 'ch';
+  const root = inp.closest('.he2');
+  const chip = root && root.querySelector(`[data-he-rew="${root.dataset.page}"]`);
+  if (chip) chip.textContent = String(clamp(parseInt(clean, 10) || 0, 0, 999));
+}
+// Show another tier's page. Editing only: the habit stays on whatever tier it was on.
+function heGoTier(h, to, from) {
+  const lvls = habitLevels(h); if (!lvls) return;
+  to = clamp(to, 0, lvls.length - 1);
+  if (to === from) return;
+  flushNameSettle(); heBlur();
+  editTierPage = to; heSlide = to > from ? 'r' : 'l';
+  SFX.click(); renderEditSheet();
+}
+// Returns true when it handled the tap.
+function onHeClick(e) {
+  const root = e.target.closest('.he2'); if (!root) return false;
+  const h = state.habits.find(x => x.id === root.dataset.id); if (!h) return false;
+  const b = e.target.closest('[data-act]'), act = b && b.dataset.act;
+  const lvls = habitLevels(h), page = heEditPage(h, lvls);
+  switch (act) {
+    case 'heMod': {
+      flushNameSettle();
+      const m = b.dataset.mod;
+      editModule = editModule === m ? null : m; editSecOpen = null;
+      // Subtasks on a page with none: straight into typing the first, the way a note turns
+      // into a checklist.
+      const typeFirst = editModule === 'subtasks' && !childrenOf('habit', h, lvls ? page : undefined).length;
+      if (!typeFirst) heBlur();
+      SFX.click(); renderEditSheet();
+      if (typeFirst) focusKidAdd();
+      else if (editModule === 'subtasks' || editModule === 'tasks') heReveal($(`#editSheetBody ${editModule === 'tasks' ? '.he-task-in' : '.kid-add-in'}`));
+      return true;
+    }
+    case 'heClosePanel': editSecOpen = null; editModule = null; heBlur(); SFX.click(); renderEditSheet(); return true;
+    case 'heEmoji': {
+      flushNameSettle();
+      editSecOpen = 'details'; editModule = null; SFX.click(); renderEditSheet();
+      const ei = $('#editSheetBody .he-emoji-in'); if (ei) { ei.focus(); ei.select(); }
+      return true;
+    }
+    case 'heTierPick': heGoTier(h, parseInt(b.dataset.page, 10), page); return true;
+    case 'heTierAdd': {
+      flushNameSettle(); heBlur();
+      const side = b.dataset.side === 'easier' ? 'easier' : 'harder';
+      addTierSide(h, side);                               // lands editTierPage on the new tier
+      heSlide = side === 'easier' ? 'l' : 'r';
+      SFX.click(); renderHabits();
+      $('#editSheetBody .he2 [data-tf="name"]')?.focus(); // name it, as the ladder's ✚ does
+      return true;
+    }
+    case 'heTierUse': {
+      // The one control in the editor that moves the habit's tier, and it says so.
+      if (!lvls) return true;
+      setHabitTier(h, page); save(); SFX.click();
+      toast(`Now on tier ${page + 1}${lvls[page].name ? ` · ${lvls[page].name}` : ''}`, 'var(--cyan)');
+      renderHabits(); return true;
+    }
+    case 'heTaskOpen': {
+      flushNameSettle();
+      // The quest opens in this sheet; its ‹ comes back here (syncEditorSheet).
+      const back = { id: h.id, page: editTierPage, module: editModule };
+      openEditor('oneoff', b.dataset.tid);
+      editReturn = back;
+      return true;
+    }
+    case 'heTaskDone': completeOneoff(b.dataset.tid, false); renderHabits(); return true;
+    case 'heTaskPlay': habitPickTask(h.id, b.dataset.tid, 'plain'); return true;
+    case 'heTaskOut': {
+      const t = state.oneoffs.find(x => x.id === b.dataset.tid);
+      if (t && unfileTask(t.id)) { save(); SFX.click(); toast(`↩ ${t.name} is back on the Tasks tab`, 'var(--cyan)'); renderOneoffs(); renderHabits(); }
+      return true;
+    }
+    case 'heTasksPick': flushNameSettle(); heBlur(); openHtSheet({ view: 'pick', hid: h.id, from: 'editor', ret: 'close' }); return true;
+  }
+  // A tap on the empty paper starts the notes, the way a fresh line does in a note.
+  if (!act && e.target.closest('.he-canvas') && !e.target.closest('button, input, textarea, select, label, a, .kid, .he-task')) {
+    const ta = root.querySelector('.he-desc');
+    if (ta) { ta.classList.remove('empty'); ta.focus(); const n = ta.value.length; try { ta.setSelectionRange(n, n); } catch (_) {} }
+    return true;
+  }
+  return false;
+}
+// Return in the page's "Add task" box: a new quest, filed here, and the box ready for the next.
+function heAddTask(inp) {
+  const name = (inp && inp.value || '').trim(); if (!name || !editingHabitId) return;
+  const t = createFiledTask(editingHabitId, name); if (!t) return;
+  save(); SFX.click();
+  renderOneoffs(); renderHabits();                    // repaints this sheet with the new row
+  const next = $('#editSheetBody .he-task-in'); if (next) { next.focus(); heReveal(next); }
+}
+/* A repaint replaces the whole sheet, so the field being typed in, and how far the page had
+   scrolled, would go with it: a subtask ticked on the Lock Screen mid-sentence would close the
+   keyboard and jump to the top. The habit editor's page scrolls inside the sheet, so it keeps
+   both across a repaint of the same habit and tier. */
+function heSnapshot(body) {
+  const root = body.querySelector('.he2'); if (!root) return null;
+  const sc = root.querySelector('.he-body'), pn = root.querySelector('.he-panel');
+  const s = { id: root.dataset.id, page: root.dataset.page, top: sc ? sc.scrollTop : 0, ptop: pn ? pn.scrollTop : 0, slide: !!heSlide, sel: null };
+  const ae = document.activeElement;
+  if (ae && root.contains(ae) && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) {
+    const d = ae.dataset;
+    s.sel = d.f ? `[data-f="${d.f}"]`
+      : d.tf ? `[data-tf="${d.tf}"]${d.tpage ? `[data-tpage="${d.tpage}"]` : ':not([data-tpage])'}`
+      : ae.classList.contains('kid-add-in') ? '.kid-add-in'
+      : ae.classList.contains('he-task-in') ? '.he-task-in' : null;
+    try { s.a = ae.selectionStart; s.b = ae.selectionEnd; } catch (_) {}
+  }
+  return s;
+}
+function heRestore(body, s) {
+  const root = body.querySelector('.he2'); if (!root) return;
+  root.querySelectorAll('.he-desc').forEach(heAutosize);
+  if (!s || s.id !== root.dataset.id || s.page !== root.dataset.page) { heChipIntoView(root); return; }
+  const sc = root.querySelector('.he-body'), pn = root.querySelector('.he-panel');
+  if (sc && !s.slide) sc.scrollTop = s.top;
+  if (pn) pn.scrollTop = s.ptop;
+  heChipIntoView(root);
+  const el = s.sel && root.querySelector(s.sel);
+  if (el) { try { el.focus({ preventScroll: true }); if (Number.isFinite(s.a)) el.setSelectionRange(s.a, s.b); } catch (_) {} }
+}
+// With more tiers than fit, the strip scrolls; the chip being edited is kept in sight.
+function heChipIntoView(root) {
+  const strip = root.querySelector('.he-chips'), chip = strip && strip.querySelector('.he-chip.on'); if (!chip) return;
+  const l = chip.offsetLeft, r = l + chip.offsetWidth;   // the strip is the chips' offsetParent
+  if (l < strip.scrollLeft) strip.scrollLeft = l - 8;
+  else if (r > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = r - strip.clientWidth + 8;
+}
+/* The keyboard covers the bottom of the screen without shrinking the page, so a sheet pinned
+   to the bottom would have its toolbar under the keys. While the habit editor is up, the
+   overlay follows the part of the screen that's still showing instead. */
+function heSyncViewport() {
+  const ov = $('#editOverlay'), vv = window.visualViewport; if (!ov) return;
+  const fixed = !!$('#editSheet')?.classList.contains('he-fixed');
+  const kb = vv ? window.innerHeight - vv.height : 0;
+  if (vv && fixed && ov.classList.contains('show') && kb > 40) {
+    ov.style.top = vv.offsetTop + 'px'; ov.style.height = vv.height + 'px'; ov.style.bottom = 'auto';
+    ov.classList.add('kb');
+  } else if (ov.classList.contains('kb') || ov.style.height) {
+    ov.style.top = ov.style.height = ov.style.bottom = ''; ov.classList.remove('kb');
+  }
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', heSyncViewport);
+  window.visualViewport.addEventListener('scroll', heSyncViewport);
+}
+// Scroll the habit editor's page (not the window) until `el` shows above the panel and toolbar.
+function heReveal(el) {
+  const sc = el && el.closest && el.closest('.he2 .he-body'); if (!sc) return;
+  const r = el.getBoundingClientRect(), b = sc.getBoundingClientRect();
+  if (r.bottom > b.bottom - 8) sc.scrollTop += Math.max(0, Math.min(r.bottom - b.bottom + 24, r.top - b.top - 8));
+  else if (r.top < b.top + 4) sc.scrollTop -= b.top - r.top + 8;
+}
+// …and again once the keyboard has come up for it and taken its share of the screen.
+$('#editOverlay').addEventListener('focusin', e => {
+  const el = e.target; if (!el || !el.closest || !el.closest('.he2 .he-body')) return;
+  setTimeout(() => { if (document.activeElement === el) heReveal(el); }, 350);
+});
 
 // One dispatch point: route to whichever container handler owns the open editor, so a
 // quest editor never runs the habit branches (or reads a .qrow that isn't there).
@@ -20916,18 +21403,15 @@ $('#editOverlay').addEventListener('click', e => {
   // One tray open at a time. Settle any pending name guess first — this re-renders,
   // and a guess landing afterwards would write into a node that no longer exists.
   const secHead = e.target.closest('[data-act="editSec"]');
-  if (secHead) { flushNameSettle(); const s = secHead.dataset.sec; editSecOpen = (editSecOpen === s ? null : s); SFX.click(); renderEditSheet(); return; }
+  if (secHead) {
+    flushNameSettle(); const s = secHead.dataset.sec; editSecOpen = (editSecOpen === s ? null : s);
+    if (editingHabitId) { editModule = null; heBlur(); }     // one panel at a time, ⋯ or toolbar
+    SFX.click(); renderEditSheet(); return;
+  }
+  if (editingHabitId && !editingChildId && onHeClick(e)) return;
   const kid = e.target.closest('[data-act^="kid"]');
   if (kid) { onKidClick(kid); return; }
   const act = e.target.closest('[data-act]')?.dataset.act;
-  if (act === 'editDone') {                       // the big check on a habit page
-    const h = state.habits.find(x => x.id === editingHabitId); if (!h) return;
-    // Checking it off from a tier's page completes THAT tier — it's the version on screen.
-    const pg = parseInt(e.target.closest('[data-page]')?.dataset.page, 10);
-    if (habitLevels(h) && Number.isFinite(pg)) setHabitTier(h, pg);
-    if (isComplete(h)) { SFX.click(); toast('✓ Already done today', 'var(--green)'); return; }
-    completeHabit(h.id); return;
-  }
   if (act === 'editDoneQuest') { if (editingOneoffId) completeOneoff(editingOneoffId, false); return; }
   if (act === 'habitTasks') { if (editingHabitId) { flushNameSettle(); openHtSheet({ view: 'list', hid: editingHabitId, from: 'editor' }); } return; }
   if (act === 'clearPin') {
@@ -20953,11 +21437,17 @@ function syncToolLabel(e) {
 }
 const editSheetField = e => {
   if (editingChildId) { onChildField(e); return; }
+  if (e.target.classList.contains('he-num')) {
+    if (e.type === 'input') heNumInput(e.target);
+    // Leaving a cleared token box: it reads what was saved, 0, not a blank.
+    else if (e.target.classList.contains('he-tok-in')) { e.target.value = String(clamp(parseInt(e.target.value, 10) || 0, 0, 999)); heNumInput(e.target); }
+  }
   if (e.type === 'change' && e.target.matches('[data-of="due"]')) editSecOpen = null;   // date picked — fold the tray
   if (editingHabitId) onInlineHabitField(e);
   else if (editingOneoffId) onInlineOneoffField(e);
   else if (editingRewardId) onRewardInlineField(e);
   if (!editingRewardId && (e.type === 'input' || e.target.tagName === 'SELECT')) syncToolLabel(e);
+  if (e.type === 'input' && e.target.classList.contains('he-desc')) heDescInput(e.target);
 };
 // Enter in the subtask box adds that part and keeps you there for the next; Enter in a
 // title just finishes typing — it's a one-line field with nothing to insert.
@@ -20965,7 +21455,8 @@ $('#editOverlay').addEventListener('keydown', e => {
   // keyCode too: some phone keyboards report the return key only by its code.
   if ((e.key !== 'Enter' && e.keyCode !== 13) || e.isComposing) return;
   if (e.target.classList.contains('kid-add-in')) { e.preventDefault(); submitKidAdd(e.target); return; }
-  if (e.target.classList.contains('tt-title')) { e.preventDefault(); e.target.blur(); }
+  if (e.target.classList.contains('he-task-in')) { e.preventDefault(); heAddTask(e.target); return; }
+  if (e.target.matches('.tt-title, .he-num, .he-why, .he-emoji-in')) { e.preventDefault(); e.target.blur(); }
 });
 $('#editOverlay').addEventListener('input', editSheetField);
 $('#editOverlay').addEventListener('change', editSheetField);
@@ -21238,7 +21729,7 @@ $('#tierOverlay').addEventListener('click', e => {
     addTierSide(h, btn.dataset.side);
     SFX.click(); renderHabits(); renderTierLadder(); syncEditorSheet();
     closeTierLadder();                                   // land straight on the new tier's page
-    setTimeout(() => $('#editSheetBody .hedit-track [data-tf="name"]')?.focus(), 320);
+    setTimeout(() => $('#editSheetBody [data-tf="name"]')?.focus(), 320);
     return;
   }
   if (act === 'ladderAI') { SFX.click(); closeTierLadder(); openPlannerSingle(h.id, 'tier', btn.dataset.side); return; }
@@ -21650,10 +22141,11 @@ $('#loadoutBody').addEventListener('input', e => {
   });
 });
 
-/* ---- Tier swiping, on a checklist row or on the editor sheet's tier pages.
-   Both surfaces render EVERY tier up front in a track offset by -index×100%, so the
-   gesture is pure transform maths: nothing is built or re-rendered while the finger is
-   down, which is what makes it track smoothly instead of stepping.
+/* ---- Tier swiping, on a checklist row or on the habit editor's page.
+   A row renders EVERY tier up front in a track offset by -index×100%, so the gesture is
+   pure transform maths: nothing is built or re-rendered while the finger is down, which
+   is what makes it track smoothly instead of stepping. The editor shows one tier at a
+   time: its page follows the finger a little, then the next tier's page slides in.
 
    Direction: swipe LEFT for harder. Since the track sits at -index×100%, dragging left
    already uncovers the next index along, so the harder tier physically comes in from
@@ -21670,18 +22162,26 @@ function onHabitPointerDown(e) {
   // start on one — the click it would fire is swallowed via lastSwipeAt.
   const inSheet = !!e.target.closest('#editSheet');
   if (e.target.closest(inSheet ? 'input, select, textarea, .day-picker' : 'input, select, textarea, button, .day-picker')) return;
+  // The habit editor's page (see HABIT EDITOR): its tiers, one page each.
+  const heBody = inSheet && e.target.closest('.he2 .he-body');
+  if (heBody) {
+    const root = heBody.closest('.he2'), h = state.habits.find(x => x.id === root.dataset.id);
+    const lvls = h && habitLevels(h); if (!lvls || lvls.length < 2) return;
+    swipeStart = { x: e.clientX, y: e.clientY, id: h.id, isHe: true, track: heBody, n: lvls.length,
+      idx: clamp(parseInt(root.dataset.page) || 0, 0, lvls.length - 1), w: heBody.getBoundingClientRect().width || 1, active: false };
+    return;
+  }
   // Today's Goal rows on Home swipe too; they carry the habit's id as data-hid.
-  const row = e.target.closest('.hrow[data-id], .hedit[data-id], .mq-row[data-hid]');
+  const row = e.target.closest('.hrow[data-id], .mq-row[data-hid]');
   if (!row) return;
-  const isEdit = row.classList.contains('hedit'), isMeta = row.classList.contains('mq-row');
-  const track = isEdit ? row.closest('.hedit-swipe')?.querySelector('.hedit-track')
-                       : row.querySelector(isMeta ? '.mq-track' : '.hrow-track');
+  const isMeta = row.classList.contains('mq-row');
+  const track = row.querySelector(isMeta ? '.mq-track' : '.hrow-track');
   if (!track) return;                                    // habit has no tiers — nothing to page
   const id = isMeta ? row.dataset.hid : row.dataset.id;
   const h = state.habits.find(x => x.id === id);
   const lvls = h && habitLevels(h); if (!lvls || lvls.length < 2) return;
   swipeStart = {
-    x: e.clientX, y: e.clientY, id, isEdit, isMeta, track, n: lvls.length,
+    x: e.clientX, y: e.clientY, id, isMeta, track, n: lvls.length,
     idx: clamp(parseInt(track.dataset.idx) || 0, 0, lvls.length - 1),
     w: track.getBoundingClientRect().width || 1,
     active: false,
@@ -21699,6 +22199,11 @@ function onHabitPointerMove(e) {
   // Past either end there's nothing to reveal, so resistance tells the finger so.
   let off = dx;
   if ((s.idx === 0 && dx > 0) || (s.idx === s.n - 1 && dx < 0)) off = dx * 0.35;
+  if (s.isHe) {
+    s.track.style.transform = `translateX(${off * 0.6}px)`;
+    s.track.style.opacity = String(1 - Math.min(0.5, Math.abs(off) / s.w));
+    return;
+  }
   s.track.style.transform = `translateX(calc(${-s.idx * 100}% + ${off}px))`;
 }
 function onHabitPointerUp(e) {
@@ -21710,18 +22215,24 @@ function onHabitPointerUp(e) {
   const dir = Math.abs(dx) >= threshold ? (dx < 0 ? 1 : -1) : 0;
   const to = clamp(s.idx + dir, 0, s.n - 1);
   lastSwipeAt = Date.now();                              // suppress the click this gesture fires
+  if (s.isHe) {
+    s.track.classList.remove('dragging');
+    s.track.style.transform = ''; s.track.style.opacity = '';   // springs back, or is replaced
+    const h = state.habits.find(x => x.id === s.id);
+    if (h && to !== s.idx) heGoTier(h, to, s.idx);
+    return;
+  }
   s.track.classList.remove('dragging');                  // transition back on — it animates the settle
   s.track.style.transform = `translateX(${-to * 100}%)`;
   s.track.dataset.idx = String(to);
   if (to === s.idx) return;                              // sprang back; nothing changed
   SFX.click();
   const h = state.habits.find(x => x.id === s.id); if (!h) return;
-  if (s.isEdit) { editTierPage = to; syncEditSheetHeight(); }
-  else if (s.isMeta) metaSetTier(s.id, to);
+  if (s.isMeta) metaSetTier(s.id, to);
   else { setHabitTier(h, to); save(); }
   // Re-render only once the slide has finished, so the DOM swap is invisible. The row is
   // already sitting at the destination offset, so nothing jumps when it's replaced.
-  const settle = () => { if (s.isEdit) renderEditSheet(); else if (s.isMeta) { renderHomeMeta(); renderHabits(); } else renderHabits(); };
+  const settle = () => { if (s.isMeta) { renderHomeMeta(); renderHabits(); } else renderHabits(); };
   let done = false;
   const once = () => { if (done) return; done = true; s.track.removeEventListener('transitionend', once); settle(); };
   s.track.addEventListener('transitionend', once);
