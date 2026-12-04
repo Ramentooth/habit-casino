@@ -9250,6 +9250,7 @@ setInterval(() => {
   // when what's being scheduled is minutes away, and one call site can't miss a path.
   syncReminders();
   syncLive();
+  syncGoalWidget();
 }, 1000);
 
 /* =================================================================
@@ -15281,6 +15282,9 @@ window.HCNative = {
     renderCanvasInbox(); renderCanvasSettings(); canvasMaybeSync();
     liveSystemOn = s.liveEnabled !== false;
     lastLivePush = '';                             // a fresh launch or return re-sends the list
+    // And the Home Screen widget (Today's Goal): only a build that has one says so.
+    goalWidgetSupported = s.goalWidget === true;
+    lastGoalPush = '';
     if ($('#view-settings') && $('#view-settings').classList.contains('active')) {
       renderScreenTime(); renderReminders();
     }
@@ -15591,7 +15595,7 @@ function liveItems() {
 // Pause a habit and lock the phone straight away, and the 1s tick might never get to tell
 // the app: the alarm set for the old finish would still ring. So going to the background
 // sends the reminders and the card as they stand, at once.
-document.addEventListener('visibilitychange', () => { if (document.hidden) { syncReminders(); syncLive(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { syncReminders(); syncLive(); syncGoalWidget(); } });
 function syncLive() {
   if (!HCBridge.present || !liveSupported) return;
   const items = (state.notify || {}).live === false ? [] : liveItems();
@@ -15599,6 +15603,39 @@ function syncLive() {
   if (key === lastLivePush) return;
   lastLivePush = key;
   HCBridge.send({ op: 'live', items });
+}
+/* ---- the Home Screen widget: Today's Goal (2026-12-03, from the user's mockup) ----
+   A widget can't run this page, so the page hands the app a snapshot of the card each time
+   it changes, and the app keeps it where the widget can read it (the App Group) and asks
+   iOS to redraw. Same rule as the Lock Screen: one derivation, sent whole, deduped here.
+   Each row is named as the card names it: the tier the quota asks for while it's still to
+   do, the tier that counted once done. Nothing in it ticks, so the 1s tick sends nothing
+   new until something really changes. Only an app built with the widget says so
+   (onStatus `goalWidget`); an older one would log every message as an unknown op. */
+let goalWidgetSupported = false;
+let lastGoalPush = '';
+function goalWidgetData() {
+  const date = todayStr();
+  if (!goalList().length) return { date, kind: 'none' };
+  const rec = metaToday();
+  if (!rec || !(rec.picks || []).length) return { date, kind: 'empty' };
+  const rows = rec.picks.map(p => {
+    const h = state.habits.find(x => x.id === p.hid); if (!h) return null;
+    const done = metaPickDone(p, date), lv = habitLevels(h), idx = metaTierIdx(p, h);
+    const l = lv && !done && idx !== null ? lv[idx] : null;
+    const row = { id: h.id, name: clip(l ? l.name || h.name : metaName(p, h).name, 40), emoji: h.emoji || '⭐', done };
+    if (h.timer && !done) { row.live = true; if (h.timer.pausedAt) row.paused = true; }
+    return row;
+  }).filter(Boolean);
+  const need = rec.need | 0, done = rows.filter(r => r.done).length;
+  return { date, kind: 'list', need, done: Math.min(done, need), met: !!rec.metAt, rows };
+}
+function syncGoalWidget() {
+  if (!HCBridge.present || !goalWidgetSupported) return;
+  const goal = goalWidgetData(), key = JSON.stringify(goal);
+  if (key === lastGoalPush) return;
+  lastGoalPush = key;
+  HCBridge.send({ op: 'goal', goal });
 }
 // One Lock Screen tap, applied at the moment it was made. Each verb checks the item is
 // still in the state the tap assumed — a pause on something already paused, or a finish
@@ -15676,6 +15713,8 @@ window.HCNative.onOpen = key => {
   const kind = key.slice(0, i), id = key.slice(i + 1);
   closeSchedSheet();
   if (kind === 'reward') { switchView('prizes'); return true; }
+  // The Home Screen widget: Today's Goal is the top of Home.
+  if (kind === 'goal') { switchView('home'); return true; }
   const b = schedDayModel(todayStr()).blocks.find(x => x.live && x.srcId === id);
   schedOffset = 0; schedEditKey = null;
   switchView('schedule');
