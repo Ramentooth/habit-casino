@@ -4816,7 +4816,7 @@ function defaultState() {
                card9:  { common: 55, rare: 30, epic: 12, legendary: 3 },
                card10: { rare: 60, epic: 30, legendary: 10 } },
     },
-    settings: { sound: true, reducedMotion: false, cloudCompress: false, schedDensity: 'detailed',
+    settings: { sound: true, reducedMotion: false, cloudCompress: false, saveInDb: false, schedDensity: 'detailed',
                 // Settings → 🎯 Focus. Off runs the app as "No focus" (see currentLoadout);
                 // every Focus, its Maintain list, its days and its tier memory are kept.
                 focusOn: true,
@@ -5061,6 +5061,139 @@ function ensureIdentityPurposes(st = state) {
 function readLocal() { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } }
 
 /* =================================================================
+   DEVICE DATABASE — IndexedDB, for what localStorage has no room for.
+
+   localStorage is why boot can be synchronous: the save is read and the app is on screen
+   before anything else happens. But it is small. A site gets about 5 MB of it, and WebKit
+   counts two bytes a character as soon as a string holds anything outside Latin-1 (every
+   save holds emoji), so the real figure is nearer 2.5 million characters, and until
+   2026-12-06 the backups shared it. IndexedDB has hundreds of MB. The catch is that it
+   only ever answers asynchronously.
+
+   So each gets the job it is good at:
+     · Backups live here. They were most of what filled localStorage, and nothing reads
+       them at boot.
+     · The save stays in localStorage while it fits, and moves here when it doesn't, or
+       when you ask in Settings → 📦 Save size. habitCasino.v1 then holds a short pointer
+       instead (SAVE IN THE DATABASE, below), and boot waits for this (hydrateFromDb).
+
+   One database, one store, string keys. Everything here is a hoisted function or a
+   `var`: writeBackup() runs at boot, thousands of lines before this script finishes.
+   ================================================================= */
+var idbConn = null;             // Promise of the open database, opened on first use
+var idbBroken = '';             // set once it has failed; new backups then stay in localStorage
+function idbOpen() {
+  if (idbConn) return idbConn;
+  const p = new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined' || !indexedDB) { reject(new Error('this browser has no IndexedDB')); return; }
+    const req = indexedDB.open('habitCasino', 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv'); };
+    req.onsuccess = () => {
+      const db = req.result;
+      // Closed under us — another tab upgrading it, or iOS dropping the connection while
+      // the app sat in the background. The next call opens a fresh one.
+      db.onversionchange = () => { db.close(); if (idbConn === p) idbConn = null; };
+      db.onclose = () => { if (idbConn === p) idbConn = null; };
+      resolve(db);
+    };
+    req.onerror = () => reject(req.error || new Error('IndexedDB would not open'));
+  });
+  idbConn = p;
+  p.catch(() => { if (idbConn === p) idbConn = null; });
+  return p;
+}
+// One request in one transaction, resolved when the transaction has COMMITTED — not when
+// the request succeeds, which comes first and isn't yet on disk. A connection iOS closed
+// while the app was suspended fails the first try, so there is one retry on a new one.
+function idbTx(mode, run, retried) {
+  return idbOpen().then(db => new Promise((resolve, reject) => {
+    const tx = db.transaction('kv', mode);
+    const req = run(tx.objectStore('kv'));
+    let out;
+    req.onsuccess = () => { out = req.result; };
+    tx.oncomplete = () => resolve(out);
+    tx.onerror = () => reject(tx.error || req.error || new Error('IndexedDB request failed'));
+    tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'));
+  })).catch(e => {
+    if (retried) throw e;
+    idbConn = null;
+    return idbTx(mode, run, true);
+  });
+}
+function idbGet(key) { return idbTx('readonly', s => s.get(key)); }
+function idbSet(key, value) { return idbTx('readwrite', s => s.put(value, key)); }
+function idbDel(key) { return idbTx('readwrite', s => s.delete(key)); }
+function backupsInDb() { return !idbBroken && typeof indexedDB !== 'undefined' && !!indexedDB; }
+
+/* ---- SAVE IN THE DATABASE. Once the save lives in IndexedDB, habitCasino.v1 holds a
+   pointer: IDB_POINTER and a line of JSON. It deliberately does NOT parse as JSON. A build
+   from before this existed would otherwise read the pointer as a save (an empty one) and
+   write a brand-new game over everything. Unparseable, it gets that build's recovery
+   screen, which locks saving until someone decides. ---- */
+const IDB_POINTER = 'HCIDB1:';
+const SAVE_DB_KEY = 'save';
+var storeMode = 'local';        // 'local': habitCasino.v1 IS the save · 'db': it points here
+var storageHydrating = false;   // boot is waiting on the database — save() is a no-op until it answers
+var lastDbJson = null;          // newest save handed to the database: what a backup of "now" copies
+var dbGen = 0;                  // bumped on every move in or out, so a stale write can't plant a pointer
+var dbPointerGen = -1;          // the dbGen the pointer was last written under
+var dbBusy = false, dbPending = null, dbFailToast = 0;
+var resolveStorageReady = null;
+var storageReady = new Promise(r => { resolveStorageReady = r; });   // the cloud waits on this
+function isDbPointer(raw) { return typeof raw === 'string' && raw.startsWith(IDB_POINTER); }
+function dbPointer(json) {
+  return IDB_POINTER + JSON.stringify({ at: Date.now(), bytes: json.length,
+    note: 'The save is in IndexedDB: database habitCasino, store kv, key save.' });
+}
+// Queued and coalesced: one transaction in flight, and whatever arrives meanwhile replaces
+// whatever was waiting. Only the newest save matters.
+function dbWriteSave(json) {
+  lastDbJson = json;
+  dbPending = json;
+  if (!dbBusy) dbPump();
+}
+function dbPump() {
+  const json = dbPending; dbPending = null;
+  if (json == null || storeMode !== 'db') { dbBusy = false; return; }
+  dbBusy = true;
+  const gen = dbGen;
+  idbSet(SAVE_DB_KEY, json).then(() => {
+    // The pointer goes in only once a whole save is in the database, so localStorage
+    // never says "look over there" when there is nothing over there yet.
+    if (storeMode === 'db' && gen === dbGen && dbPointerGen !== gen) {
+      try { localStorage.setItem(STORAGE_KEY, dbPointer(json)); dbPointerGen = gen; }
+      catch (e) { console.warn('Could not write the save pointer', e); }
+    }
+    dbPump();
+  }, e => {
+    console.error('Save not written to the device database', e);
+    if (Date.now() - dbFailToast > 600000) { dbFailToast = Date.now(); toast('Could not save to the device database — export your save', 'var(--pink)'); }
+    if (dbPending == null) dbPending = json;       // nothing newer yet: this one goes again
+    dbBusy = false;
+    setTimeout(() => { if (!dbBusy) dbPump(); }, 5000);
+  });
+}
+// Move the save into the database. localStorage keeps the old copy until the new one has
+// committed over there, and only then gets the pointer (dbPump).
+function enterDb(json, why) {
+  storeMode = 'db'; dbGen++;
+  dbWriteSave(json);
+  // Ask the browser not to evict the site under storage pressure. A no-op where unsupported.
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  if (why) toast(why, 'var(--cyan)');
+}
+// And back out. Only ever called once the whole save is in localStorage again. A write
+// still in flight lands first (IndexedDB runs one store's transactions in order) and then
+// this delete removes it; dbPump sees the mode change and plants no pointer.
+function leaveDb() {
+  storeMode = 'local'; dbGen++; dbPending = null; lastDbJson = null;
+  idbDel(SAVE_DB_KEY).catch(e => console.warn('Could not remove the database copy of the save', e));
+}
+// The save as it stands on this device, whichever home it is in. What a backup of "the
+// copy about to be replaced" takes. null when there is none (or the database never opened).
+function currentSaveRaw() { return storeMode === 'db' ? lastDbJson : readLocal(); }
+
+/* =================================================================
    BACKUPS — rolling copies of the save under their OWN keys.
 
    The single save slot has no undo. If a new build's migration throws, or a bad
@@ -5075,7 +5208,9 @@ const BACKUP_PREFIX = 'habitCasino.bak.';
 const BACKUP_INDEX_KEY = 'habitCasino.bakIndex';
 const BACKUP_MAX = 8;              // most recent AUTO copies kept (slots are never pruned)
 const BACKUP_SLOTS = 3;            // manual save slots the user controls
-const BACKUP_BUDGET = 2000000;     // chars across ALL backups — localStorage gives ~5M total
+const BACKUP_BUDGET = 2000000;     // chars across the backups still in localStorage — it gives ~5M total
+const BACKUP_DB_INDEX_KEY = 'habitCasino.bakIndexDb';   // backups whose payload is in the device database
+const BACKUP_DB_BUDGET = 60000000; // chars across the ones in the device database, which has hundreds of MB
 // Days of graded forecasts kept (see the SIMILAR DAY ENGINE section). Declared up here
 // because load() caps the log on read, and load() runs long before that section does.
 const PREDICTION_LOG_MAX = 120;
@@ -5085,17 +5220,33 @@ const PREDICTION_LOG_MAX = 120;
 //   'slot' — pressed by the user into slot 1-3. Only ever replaced by the user.
 // Pruning only ever touches 'auto', so a manual backup can't be aged out from under
 // someone who deliberately made it.
+// …and two homes. Backups made before 2026-12-06 keep their payload in localStorage and are
+// listed under BACKUP_INDEX_KEY. New ones go to the device database, listed under
+// BACKUP_DB_INDEX_KEY, and moveBackupsToDb() carries the old ones across. The second index
+// is not tidiness. An older build reading the shared index drops every entry whose payload
+// it can't find in localStorage and writes the list back, which would wipe every database
+// backup off it. Older builds never open the second key.
+function readIndexKey(k) {
+  try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
 function readBackupIndex() {
-  try {
-    const idx = JSON.parse(localStorage.getItem(BACKUP_INDEX_KEY) || '[]');
-    // Drop entries whose payload is gone (quota eviction, manual clearing, …).
-    return (Array.isArray(idx) ? idx : [])
-      .filter(b => b && b.key && localStorage.getItem(b.key) != null)
-      .map(b => ({ ...b, kind: b.kind === 'slot' ? 'slot' : 'auto', id: b.id || b.key.slice(BACKUP_PREFIX.length) }));
-  } catch (e) { return []; }
+  const norm = (b, db) => ({ ...b, db, kind: b.kind === 'slot' ? 'slot' : 'auto', id: b.id || b.key.slice(BACKUP_PREFIX.length) });
+  // A database entry can't be checked without an async read, so it is trusted here and
+  // checked when it's opened (readBackup returns null for one that's gone). localStorage
+  // ones are checked now: quota eviction and manual clearing both happen.
+  const inDb = readIndexKey(BACKUP_DB_INDEX_KEY).filter(b => b && b.key).map(b => norm(b, true));
+  const ids = new Set(inDb.map(b => b.id));
+  const inLs = readIndexKey(BACKUP_INDEX_KEY)
+    .filter(b => b && b.key && localStorage.getItem(b.key) != null)
+    .map(b => norm(b, false))
+    .filter(b => !ids.has(b.id));          // mid-move: the database copy is the one that counts
+  return inDb.concat(inLs);
 }
 function writeBackupIndex(idx) {
-  try { localStorage.setItem(BACKUP_INDEX_KEY, JSON.stringify(idx)); } catch (e) {}
+  const bare = b => { const { db, ...rest } = b; return rest; };
+  try { localStorage.setItem(BACKUP_DB_INDEX_KEY, JSON.stringify(idx.filter(b => b.db).map(bare))); } catch (e) {}
+  try { localStorage.setItem(BACKUP_INDEX_KEY, JSON.stringify(idx.filter(b => !b.db).map(bare))); } catch (e) {}
 }
 // Newest first, with the numbers the restore list shows so a user can tell copies apart.
 function listBackups() { return readBackupIndex().sort((a, b) => b.ts - a.ts); }
@@ -5107,12 +5258,14 @@ function listSlots() {
   return Array.from({ length: BACKUP_SLOTS }, (_, i) => byslot.find(b => b.slot === i + 1) || null);
 }
 function dropBackup(key, idx) {
+  const b = idx.find(x => x.key === key);
+  if (b && b.db) idbDel(key).catch(e => console.warn('Could not delete a backup from the device database', e));
   try { localStorage.removeItem(key); } catch (e) {}
-  return idx.filter(b => b.key !== key);
+  return idx.filter(x => x.key !== key);
 }
-// Keep the newest BACKUP_MAX autos, and stay inside the byte budget by dropping oldest
-// first. Never drops the newest auto however big it is — some net is better than none —
-// and never drops a user slot at all.
+// Keep the newest BACKUP_MAX autos, and keep each home inside its own byte budget by
+// dropping oldest first. Never drops the newest auto however big it is — some net is
+// better than none — and never drops a user slot at all.
 function pruneBackups(idx) {
   let out = idx.slice().sort((a, b) => b.ts - a.ts);
   const autos = () => out.filter(b => b.kind !== 'slot');
@@ -5120,13 +5273,15 @@ function pruneBackups(idx) {
     const list = autos();
     out = dropBackup(list[list.length - 1].key, out);
   }
-  let total = out.reduce((n, b) => n + (b.bytes || 0), 0);
-  while (autos().length > 1 && total > BACKUP_BUDGET) {
-    const list = autos();
-    const victim = list[list.length - 1];
-    total -= victim.bytes || 0;
-    out = dropBackup(victim.key, out);
-  }
+  [[false, BACKUP_BUDGET], [true, BACKUP_DB_BUDGET]].forEach(([db, budget]) => {
+    let total = out.filter(b => !!b.db === db).reduce((n, b) => n + (b.bytes || 0), 0);
+    while (total > budget) {
+      const victim = autos().slice(1).filter(b => !!b.db === db).pop();
+      if (!victim) break;
+      total -= victim.bytes || 0;
+      out = dropBackup(victim.key, out);
+    }
+  });
   return out;
 }
 // A one-line description of what's inside, so the restore list is readable without
@@ -5150,41 +5305,67 @@ function writeBackup(raw, reason, opts) {
   if (!raw || typeof raw !== 'string') return null;
   const o = opts || {};
   const kind = o.kind === 'slot' ? 'slot' : 'auto';
+  const summary = backupSummary(raw);
   let idx = readBackupIndex().sort((a, b) => b.ts - a.ts);
   // Don't stack identical AUTO copies — boot-after-boot with no changes would otherwise
   // push every real backup out of the window. A slot press is always honoured: the user
   // asked for it, and it has to land in the slot they chose.
   if (kind === 'auto') {
     const newest = idx.find(b => b.kind === 'auto');
-    if (newest && newest.bytes === raw.length && localStorage.getItem(newest.key) === raw) return newest;
+    // A database copy can't be read back synchronously to compare, so it is matched on
+    // length plus the save's own timestamp, which save() moves on every write.
+    if (newest && newest.bytes === raw.length && (newest.db
+        ? (summary.updatedAt != null && newest.updatedAt === summary.updatedAt)
+        : localStorage.getItem(newest.key) === raw)) return newest;
   } else {
-    idx = idx.filter(b => { if (b.kind === 'slot' && b.slot === o.slot) { try { localStorage.removeItem(b.key); } catch (e) {} return false; } return true; });
+    idx = idx.filter(b => { if (b.kind === 'slot' && b.slot === o.slot) { dropBackup(b.key, [b]); return false; } return true; });
   }
   const ts = Date.now();
   // Two backups in the same millisecond must not share a key. They would point at one
-  // localStorage slot, so pruning either one would delete the payload out from under
-  // BOTH — and restoreBackup writes two in a row (pre-restore + unreadable), so this is
-  // reachable in ordinary use, not just in a tight loop.
+  // slot, so pruning either one would delete the payload out from under BOTH — and
+  // restoreBackup writes two in a row (pre-restore + unreadable), so this is reachable in
+  // ordinary use, not just in a tight loop.
   let id = String(ts);
   for (let n = 1; localStorage.getItem(BACKUP_PREFIX + id) != null || idx.some(b => b.id === id); n++) id = `${ts}-${n}`;
+  const db = backupsInDb();
   const entry = { id, key: BACKUP_PREFIX + id, ts, kind, reason: reason || 'auto', bytes: raw.length,
                   ver: APP_VERSION, ...(kind === 'slot' ? { slot: o.slot, label: o.label || '' } : {}),
-                  ...backupSummary(raw) };
+                  ...summary, db };
   idx = pruneBackups([entry, ...idx]);
-  // Under quota pressure, keep dropping the oldest AUTO and retrying rather than giving up.
-  for (;;) {
-    try { localStorage.setItem(entry.key, raw); break; }
-    catch (e) {
-      const autos = idx.filter(b => b.kind !== 'slot' && b.id !== entry.id);
-      if (!autos.length) { console.warn('No room for a backup', e); return null; }
-      idx = dropBackup(autos[autos.length - 1].key, idx);
+  if (db) {
+    // Listed now, stored a moment later. If storing fails, the entry comes back off the
+    // list and the copy goes to localStorage instead, so the list never offers a backup
+    // that isn't there and the boot copy — the one that matters most — isn't lost.
+    idbSet(entry.key, raw).catch(e => {
+      console.warn('Backup not stored in the device database; keeping it in localStorage', e);
+      idbBroken = String((e && e.message) || e);
+      writeBackupIndex(readBackupIndex().filter(b => b.key !== entry.key));
+      writeBackup(raw, reason, opts);
+    });
+  } else {
+    // Under quota pressure, keep dropping the oldest AUTO here and retrying rather than giving up.
+    for (;;) {
+      try { localStorage.setItem(entry.key, raw); break; }
+      catch (e) {
+        const autos = idx.filter(b => b.kind !== 'slot' && b.id !== entry.id && !b.db);
+        if (!autos.length) { console.warn('No room for a backup', e); return null; }
+        idx = dropBackup(autos[autos.length - 1].key, idx);
+      }
     }
   }
   writeBackupIndex(idx);
   cloudBackupPush(entry, raw);        // mirror upward when signed in (no-op otherwise)
   return entry;
 }
-function readBackup(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+// Async, because a database copy can only be read that way. null when it's gone.
+async function readBackup(key) {
+  const b = readBackupIndex().find(x => x.key === key);
+  if (b && b.db) {
+    try { const v = await idbGet(key); return typeof v === 'string' && v ? v : null; }
+    catch (e) { console.warn('Could not read a backup from the device database', e); return null; }
+  }
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
 // Delete one backup outright (a user emptying a slot). Autos age out on their own —
 // locally in pruneBackups, and in the cloud via cloudBackupOrphans on the next push.
 function deleteBackup(key) {
@@ -5192,7 +5373,27 @@ function deleteBackup(key) {
   writeBackupIndex(dropBackup(key, readBackupIndex()));
   if (entry) cloudBackupDelete(entry.id);
 }
-
+// Carry the localStorage backups across, one at a time: stored in the database, listed
+// there, and only then removed from localStorage. The index is re-read for each, so a
+// backup written while this runs can't fall off the list.
+var backupsMoving = false;
+async function moveBackupsToDb() {
+  if (backupsMoving || !backupsInDb()) return 0;
+  backupsMoving = true;
+  let moved = 0;
+  try {
+    for (const b of readBackupIndex().filter(x => !x.db)) {
+      const raw = localStorage.getItem(b.key);
+      if (raw == null) continue;
+      await idbSet(b.key, raw);
+      writeBackupIndex(readBackupIndex().map(x => x.key === b.key ? { ...x, db: true } : x));
+      try { localStorage.removeItem(b.key); } catch (e) {}
+      moved++;
+    }
+  } catch (e) { console.warn('Backups stay in localStorage for now', e); }
+  finally { backupsMoving = false; }
+  return moved;
+}
 /* ---- Cloud + backup state, declared HERE rather than beside the code that uses it.
    The boot sequence below calls writeBackup(), which calls cloudBackupPush(), which
    reads cloudOn. `let` and `const` are in their temporal dead zone until their own line
@@ -5246,7 +5447,7 @@ function barViews() { return sanitizeBar((state.settings || {}).barViews); }
 // it has to be derived now, and switchView still asks it whether "More" owns the active state.
 function moreViews() { const bar = barViews(); return VIEW_IDS.filter(id => !bar.includes(id)); }
 
-const CLOUD_LIMIT = 700000;     // chars of PLAIN JSON — see cloudPayload() for what happens above it
+const CLOUD_LIMIT = 700000;     // chars of PLAIN JSON in one cloud document — above it the save splits (cloudPack)
 /* ---- Retention. A few of the save's collections are append-only and would otherwise
    grow for as long as the app is used. These caps are set by what actually READS the
    data, not by taste: analytics never looks further back than SIMILAR_DAY_MAX_AGE
@@ -5274,10 +5475,16 @@ let saveLocked = false;
 // localStorage is the source of truth and boots synchronously — the app is fully usable
 // with no account and no network. Signing in adds Firestore as a mirror (see CLOUD SAVE).
 const bootRaw = readLocal();
-let state = load(bootRaw);
+// A pointer means the save itself is in the device database, which only answers
+// asynchronously. `state` starts as a placeholder that nothing may save, and INIT waits for
+// the real one before it runs anything (hydrateFromDb).
+const bootInDb = isDbPointer(bootRaw);
+if (bootInDb) { storeMode = 'db'; storageHydrating = true; dbPointerGen = dbGen; }
+let state = load(bootInDb ? null : bootRaw);
 // Snapshot what was on disk BEFORE this build gets a chance to write anything. If this
-// build's migration is broken, this is the copy that saves the user.
-if (bootRaw) writeBackup(bootRaw, 'boot');
+// build's migration is broken, this is the copy that saves the user. (From the database,
+// hydrateFromDb takes it.)
+if (bootRaw && !bootInDb) writeBackup(bootRaw, 'boot');
 // A save we couldn't read is never overwritten automatically — the recovery screen at
 // INIT asks what to do with it. A SALVAGED load keeps writing: the data is all there,
 // and locking would throw away everything done in the session instead.
@@ -6030,13 +6237,16 @@ function load(raw) {
     const s = defaultState(); ensureHappyHours(s); ensureCategoryColors(s); return s;
   }
 }
-// localStorage always. The cloud is a mirror written only while signed in, so the app
-// behaves identically with no account: same synchronous write, same call sites (all 110
-// of them unchanged), and the network write is debounced by the cloud layer.
+// localStorage, or the device database once the save has outgrown it (writeSave). The
+// cloud is a mirror written only while signed in, so the app behaves identically with no
+// account: same call sites (all 110 of them unchanged), and the network write is debounced
+// by the cloud layer.
 function save() {
   // A save we couldn't read is still sitting in habitCasino.v1 and may be the only good
   // copy left. Nothing gets written over it until the recovery screen resolves it.
   if (saveLocked) return;
+  // Booting from the device database: `state` is a placeholder until the save arrives.
+  if (storageHydrating) return;
   state.updatedAt = Date.now();
   // The cloud layer is a module and cannot see `state`; this is how it learns the format
   // to write in. Published before anything can mirror, backups included.
@@ -6048,21 +6258,46 @@ function save() {
   // span launches, so without this a week of daily use in one long-lived tab would leave
   // exactly one restore point.
   maybeDailyBackup();
-  try { localStorage.setItem(STORAGE_KEY, json); }
-  catch (e) {
-    // Out of room. Backups are the likeliest bulk, and a save that can't be written is a
-    // worse outcome than a shorter backup history — drop the oldest and try once more.
-    let idx = listBackups();
-    while (idx.length > 1) {
-      idx = dropBackup(idx[idx.length - 1].key, idx);
-      writeBackupIndex(idx);
-      try { localStorage.setItem(STORAGE_KEY, json); return; } catch (e2) { /* keep going */ }
-    }
-    toast('Browser storage is full — export your save', 'var(--pink)');
+  writeSave(json);
+  // The cloud layer packs its own copy when it writes (cloudPack): split across documents
+  // if it has to be, compressed if that's on. The bytes written above are always the full
+  // save. The timestamp travels with it because the cloud document is stamped with the
+  // SAVE's time, not the moment it was uploaded — see HCCloudState.
+  if (cloudOn && window.HCCloud) window.HCCloud.save(json, { updatedAt: state.updatedAt, db: storeMode === 'db' });
+}
+function tryLocal(json) { try { localStorage.setItem(STORAGE_KEY, json); return true; } catch (e) { return false; } }
+// Where a save goes: localStorage while it fits and the setting is off, the device
+// database otherwise. Once there it stays, because running out of room turns the setting
+// on — a save that hovers at the line would otherwise hop back and forth on every tap.
+function writeSave(json) {
+  const wantDb = !!(state.settings || {}).saveInDb;
+  if (storeMode === 'db') {
+    // Asked to move back, and it fits: localStorage now holds the whole save, so the
+    // database copy can go.
+    if (!wantDb && tryLocal(json)) { leaveDb(); return; }
+    dbWriteSave(json);
+    return;
   }
-  // The mirror gets its own copy: trimmed if it has to be, and compressed if the user
-  // has turned that on. The bytes written above are always the full save.
-  if (cloudOn && window.HCCloud) window.HCCloud.save(cloudPayload(json));
+  if (wantDb && backupsInDb()) { enterDb(json, 'Save moved to the device database 💾'); return; }
+  if (tryLocal(json)) return;
+  // Out of room. The database has plenty: moving there beats deleting backups to squeeze in.
+  if (backupsInDb()) {
+    state.settings.saveInDb = true;
+    enterDb(JSON.stringify(state), 'Your save outgrew browser storage, so it now lives in the device database 💾');
+    return;
+  }
+  // No database in this browser. Backups still in localStorage are the likeliest bulk, and
+  // a save that can't be written is a worse outcome than a shorter backup history — drop
+  // the oldest and try again.
+  let idx = listBackups();
+  for (;;) {
+    const here = idx.filter(b => !b.db);
+    if (here.length <= 1) break;
+    idx = dropBackup(here[here.length - 1].key, idx);
+    writeBackupIndex(idx);
+    if (tryLocal(json)) return;
+  }
+  toast('Browser storage is full — export your save', 'var(--pink)');
 }
 function maybeDailyBackup() {
   const day = todayStr();
@@ -6070,15 +6305,15 @@ function maybeDailyBackup() {
   lastDailyBackupDay = day;
   const newest = listBackups()[0];
   if (newest && new Date(newest.ts).toDateString() === new Date().toDateString()) return;
-  const prev = readLocal();                        // the copy about to be overwritten
+  const prev = currentSaveRaw();                   // the copy about to be overwritten
   if (prev) writeBackup(prev, 'daily');
 }
 /* ---- The cloud copy and the local copy are not the same bytes.
 
-   localStorage has megabytes to spare. The cloud save is ONE Firestore document, and a
-   document stops at 1 MiB — that ceiling, not the browser's, is what limits how big a
-   save can get. So when a save outgrows CLOUD_LIMIT the copy that goes UP is trimmed,
-   and the copy that stays on this device never is.
+   A Firestore document stops at 1 MiB. Since 2026-12-06 a save past CLOUD_LIMIT is split
+   across several (cloudPack, below), and this trimming only shapes two things: the main
+   document's compatibility copy for builds that can't read a split save, and the single
+   document a browser without gzip still uploads. The copy on this device is never trimmed.
 
    Until 2026-10-08 this trimmed `state` itself and handed the result to BOTH writers, so
    a signed-in user whose save crossed the line silently lost chat threads off their own
@@ -6087,19 +6322,73 @@ function maybeDailyBackup() {
 
    Chat threads go first because they are the only part of the save that is pure
    transcript: large, newest-first, and read by nothing but the chat view itself. ---- */
-function cloudPayload(json) {
+function cloudPayload(json, src, quiet) {
   if (json.length <= CLOUD_LIMIT) return json;
-  const threads = Array.isArray(state.aiChatThreads) ? state.aiChatThreads : [];
+  const from = src || state;
+  const threads = Array.isArray(from.aiChatThreads) ? from.aiChatThreads : [];
   // Measure once and drop from the end (= oldest) until the estimate fits, rather than
   // re-stringifying the whole save per thread — save() runs after nearly every tap.
   let over = json.length - CLOUD_LIMIT, keep = threads.length;
   while (keep > 1 && over > 0) { over -= JSON.stringify(threads[keep - 1]).length + 1; keep--; }
   const kept = threads.slice(0, keep);
-  const copy = { ...state, aiChatThreads: kept };
-  if (!kept.some(t => t && t.id === state.activeChatThreadId)) copy.activeChatThreadId = kept[0] ? kept[0].id : null;
+  const copy = { ...from, aiChatThreads: kept };
+  if (!kept.some(t => t && t.id === from.activeChatThreadId)) copy.activeChatThreadId = kept[0] ? kept[0].id : null;
   const out = JSON.stringify(copy);
-  if (out.length > CLOUD_LIMIT) warnOversize();
+  if (out.length > CLOUD_LIMIT && !quiet) warnOversize();
   return out;
+}
+/* ---- Split saves. Since 2026-12-06 a save over CLOUD_LIMIT is no longer trimmed for the
+   cloud: its biggest parts go up as documents of their own (the cloud module's note has
+   the format). This decides what goes where. The cloud layer calls it when it writes,
+   not save(): writes are debounced, and save() runs after nearly every tap.
+
+   canSplit is false in a browser without gzip, which then gets the old single document,
+   trimmed. ---- */
+const PART_MIN = 16000;         // a key smaller than this stays in the main document
+const CORE_TARGET = 420000;     // keep splitting off the next-biggest key until the rest is under this
+// Keys that grow without end and that nothing reads at boot. Once a save splits, these all
+// split together, so the set doesn't shift from write to write — every shift re-uploads.
+const PART_FIRST = ['aiChatThreads', 'eventLog', 'history', 'reflections', 'questionnaires', 'rewardLog',
+  'archivedOneoffs', 'paceLog', 'gapLog', 'gapAnswers', 'predictionLog', 'plannedBlocks', 'dayPlans'];
+function cloudPartKeys(sizes, total) {
+  const big = Object.keys(sizes).filter(k => sizes[k] >= PART_MIN);
+  const pick = PART_FIRST.filter(k => big.includes(k));
+  let core = total - pick.reduce((n, k) => n + sizes[k], 0);
+  big.filter(k => !pick.includes(k)).sort((a, b) => sizes[b] - sizes[a]).forEach(k => {
+    if (core > CORE_TARGET) { pick.push(k); core -= sizes[k]; }
+  });
+  return pick;
+}
+function cloudPack(json, canSplit) {
+  if (json.length <= CLOUD_LIMIT) return { main: json, parts: null };
+  if (!canSplit) return { main: cloudPayload(json), parts: null };
+  const obj = JSON.parse(json);
+  const sizes = {};
+  Object.keys(obj).forEach(k => { sizes[k] = (JSON.stringify(obj[k]) || '').length; });
+  const keys = cloudPartKeys(sizes, json.length);
+  const parts = {};
+  keys.forEach(k => { parts[k] = JSON.stringify(obj[k]); });
+  // `keep`: core values the compatibility copy had to change, put back by the reader.
+  return { main: cloudCompat(json, obj, keys, sizes), parts,
+           keep: { activeChatThreadId: obj.activeChatThreadId === undefined ? null : obj.activeChatThreadId } };
+}
+// The main document's own `state`: the save as a build from before split saves would have
+// uploaded it (oldest chat threads trimmed), and if that still doesn't fit, the split-off
+// parts emptied, biggest first, until it does. Only a build that can't read the manifest
+// ever looks at it.
+function cloudCompat(json, obj, keys, sizes) {
+  const first = cloudPayload(json, obj, true);
+  if (first.length <= CLOUD_LIMIT) return first;
+  const copy = JSON.parse(first);
+  let len = first.length;
+  for (const k of keys.slice().sort((a, b) => sizes[b] - sizes[a])) {
+    if (len <= CLOUD_LIMIT) break;
+    const was = (JSON.stringify(copy[k]) || '').length;
+    copy[k] = Array.isArray(copy[k]) ? [] : (copy[k] && typeof copy[k] === 'object') ? {} : copy[k];
+    len -= was - (JSON.stringify(copy[k]) || '').length;
+    if (k === 'aiChatThreads') copy.activeChatThreadId = null;
+  }
+  return JSON.stringify(copy);
 }
 // One warning an hour, not one per save. save() fires after nearly every mutation, and
 // the old version toasted on every one of them — which is how a real limit reads as
@@ -9152,6 +9441,7 @@ function onKidClick(el) {
 // 1s tick: just refreshes visible running clocks in place (counting down to the set length,
 // then the overtime up — see timerClock) — no auto-finish: the user always taps Finish.
 setInterval(() => {
+  if (storageHydrating) return;          // the placeholder state — see hydrateFromDb
   // Subtask stopwatches can be on screen anywhere — the editor sheet floats over every
   // view — so their readouts refresh whichever tab is active.
   $$('[data-timer-elapsed-child]').forEach(el => {
@@ -15302,7 +15592,13 @@ const HCBridge = {
   get present() {
     return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.habitCasino);
   },
-  send(msg) { if (this.present) window.webkit.messageHandlers.habitCasino.postMessage(msg); },
+  // While boot waits on the device database, `state` is a placeholder: a Live Activity,
+  // reminder or shield list built from it would tell the phone that everything had stopped.
+  // Only the status request goes out, and its answer waits for the real save (INIT).
+  send(msg) {
+    if (!this.present || (storageHydrating && !(msg && msg.op === 'status'))) return;
+    window.webkit.messageHandlers.habitCasino.postMessage(msg);
+  },
 };
 // Native calls this on launch and after anything it changes. Nothing here is authoritative
 // — it is what the phone reports, mirrored so Settings can draw an honest status line.
@@ -23027,7 +23323,7 @@ $('#importFile').addEventListener('change', e => {
 });
 $('#resetBtn').addEventListener('click', () => {
   if (confirm('Reset EVERYTHING — tokens, habits, rewards, winnings?\n\nA backup is kept, so you can undo this from Settings → 💾 Data → 🛟 Backups.')) {
-    const prev = readLocal();
+    const prev = currentSaveRaw();
     if (prev) writeBackup(prev, 'pre-reset');   // the one destructive button in the app — never unrecoverable
     state = defaultState(); save(); fullRender(); toast('Fresh start! 🌱 (backup kept)', 'var(--gold)');
   }
@@ -23074,6 +23370,8 @@ let authBusy = false;
 // Called by the cloud layer whenever the signed-in user changes (including on load).
 // Reconciles once, then flips cloudOn so save() starts mirroring.
 window.HCCloudState = async function (user) {
+  // Nothing about the cloud can be decided before the real save is here (hydrateFromDb).
+  await storageReady;
   cloudUser = user;
   cloudOn = false;
   cloudMsg = '';
@@ -23093,11 +23391,19 @@ window.HCCloudState = async function (user) {
   // on would let the next save() push this device straight over the newer cloud copy —
   // destroying the very thing the notification is asking about.
   const localTs = state.updatedAt || 0;
-  if (remote && remote.state && (remote.updatedAt || 0) > localTs) {
-    // If this browser made the latest cloud write, the cloud copy is authoritative and
-    // safe to restore silently. This commonly happens on reload because Firestore's
-    // server/write timestamp is a little newer than the timestamp inside the JSON save.
-    if (remote.deviceId && remote.deviceId === DEVICE_ID) {
+  // This device's own last write. Builds before 2026-12-06 stamped the document when it
+  // was uploaded, a moment after the save inside it, so it always looked newer and every
+  // reload adopted it. Same bytes, so it didn't matter — until a save outgrew one document
+  // and the cloud copy was a TRIMMED one: then each reload swapped the full save on this
+  // device for the trimmed copy, and chat threads quietly vanished. So for our own writes,
+  // the save's own timestamp decides.
+  const ownWrite = !!remote && cloudDeviceMatches(remote.deviceId);
+  const newer = !!remote && !!remote.state && (remote.updatedAt || 0) > localTs
+    && !(ownWrite && saveStamp(remote.state) <= localTs);
+  if (newer) {
+    // Our own write that really is newer — this device's last save didn't land locally
+    // (storage full, say) but did reach the cloud. Safe to restore silently.
+    if (ownWrite) {
       // Silent adoption is only safe if the copy actually reads. If it doesn't,
       // adoptState leaves this device's save alone and we fall through to pushing it up.
       if (!adoptState(remote.state, 'cloud')) {
@@ -23124,6 +23430,16 @@ window.HCCloudState = async function (user) {
   save();                      // nothing newer up there — push this device
   renderCloudUI(); renderCloudBadge(); refreshCloudBackups();
 };
+
+// The id a document was written under, minus the '#db' a device whose save is in the
+// device database adds (see the cloud module's flush for why).
+function cloudDeviceMatches(id) { return !!id && String(id).split('#')[0] === DEVICE_ID; }
+// The save's own updatedAt, not the document's.
+function saveStamp(raw) {
+  try { const v = JSON.parse(raw).updatedAt; return Number.isFinite(v) ? v : 0; } catch (e) { return 0; }
+}
+// The cloud layer packs each write with this — see cloudPack.
+window.HCCloudPack = cloudPack;
 
 // Resolve the parked cloud save: adopt it, or keep this device and overwrite it.
 function resolveCloudPending(useCloud) {
@@ -23169,10 +23485,13 @@ function cloudBackupTargetItems(extra) {
   const mine = listBackups();
   const keep = mine.filter(b => b.kind === 'slot')
     .concat(mine.filter(b => b.kind === 'auto').slice(0, CLOUD_BACKUP_AUTOS));
+  // `n`: how many documents the cloud copy takes, when it took more than one. Only the
+  // cloud layer knows (it set it on upload); carried over so a delete can find them all.
+  const pieces = id => { const c = cloudBackupItems.find(i => i && i.id === id); return c && c.n > 1 ? c.n : null; };
   const meta = b => ({ id: b.id, ts: b.ts, kind: b.kind, slot: b.slot || null, label: b.label || '',
                        reason: b.reason || '', bytes: b.bytes || 0, ver: b.ver || '',
                        deviceId: DEVICE_ID, tokens: b.tokens ?? null, habits: b.habits ?? null,
-                       quests: b.quests ?? null, history: b.history ?? null });
+                       quests: b.quests ?? null, history: b.history ?? null, n: pieces(b.id) });
   const items = keep.map(meta);
   if (extra && !items.some(i => i.id === extra.id)) items.unshift(meta(extra));
   const foreign = cloudBackupItems.filter(i => i.deviceId && i.deviceId !== DEVICE_ID);
@@ -23189,21 +23508,21 @@ function cloudBackupPush(entry, raw) {
     const rank = listBackups().filter(b => b.kind === 'auto').findIndex(b => b.id === entry.id);
     if (rank >= CLOUD_BACKUP_AUTOS) return;
   }
-  // Plain text has to fit under the document cap on its own. Compressed, it lands near a
-  // fifth of this, so the guard lifts with it rather than refusing to mirror a backup the
-  // cloud would have taken quite happily.
-  if (!(state.settings || {}).cloudCompress && raw.length > CLOUD_LIMIT) {
+  // Plain text has to fit under the document cap on its own. A layer that can split (any
+  // browser with gzip) puts a bigger one in pieces instead.
+  if (raw.length > CLOUD_LIMIT && !window.HCCloud.canSplit) {
     console.warn('[cloud] backup too large to mirror', raw.length); return;
   }
   const items = cloudBackupTargetItems(entry);
   const orphans = cloudBackupOrphans(cloudBackupItems, items);
+  const prev = cloudBackupItems;
   window.HCCloud.backups.put(entry, raw, items)
-    .then(() => {
-      cloudBackupItems = items; cloudBackupErr = ''; renderBackupList();
+    .then(written => {
+      cloudBackupItems = Array.isArray(written) ? written : items; cloudBackupErr = ''; renderBackupList();
       // The index no longer lists these, so deleting the payloads now can never leave the
       // list pointing at something missing. Failures are only logged: worst case is the
       // old behaviour, one stray document, and the next push tries nothing worse.
-      orphans.forEach(id => window.HCCloud.backups.dropPayload(id)
+      orphans.forEach(id => window.HCCloud.backups.dropPayload(id, (prev.find(i => i && i.id === id) || {}).n)
         .catch(e => console.warn('[cloud] could not delete aged-out backup', id, e)));
     })
     .catch(e => { cloudBackupErr = e.message || String(e); console.warn('[cloud] backup push failed', e); renderBackupList(); });
@@ -23222,7 +23541,8 @@ function cloudBackupOrphans(prev, next) {
 function cloudBackupDelete(id) {
   if (!id || !cloudOn || !window.HCCloud || !window.HCCloud.backups) return;
   const items = cloudBackupItems.filter(i => i.id !== id);
-  window.HCCloud.backups.remove(id, items)
+  const n = (cloudBackupItems.find(i => i && i.id === id) || {}).n;
+  window.HCCloud.backups.remove(id, items, n)
     .then(() => { cloudBackupItems = items; renderBackupList(); })
     .catch(e => console.warn('[cloud] backup delete failed', e));
 }
@@ -23236,6 +23556,19 @@ async function refreshCloudBackups() {
   cloudBackupBusy = false;
   renderBackupList();
   if (ok) sweepCloudBackups();          // at most once a week per device — see below
+  if (ok) sweepCloudParts();
+}
+// Leftover pieces of split saves (see the cloud module's note) — once a day per device.
+const PARTS_SWEEP_KEY = 'habitCasino.partsSweep';
+async function sweepCloudParts() {
+  if (!cloudOn || !cloudUser || !window.HCCloud || !window.HCCloud.sweepParts) return;
+  let last = 0;
+  try { last = Number(localStorage.getItem(PARTS_SWEEP_KEY)) || 0; } catch (e) {}
+  if (Date.now() - last < 86400000) return;
+  try {
+    await window.HCCloud.sweepParts();
+    try { localStorage.setItem(PARTS_SWEEP_KEY, String(Date.now())); } catch (e) {}
+  } catch (e) { console.warn('[cloud] parts sweep failed', e); }
 }
 
 /* =================================================================
@@ -23701,9 +24034,9 @@ function downloadJSON(text, filename) {
 }
 // Adopt a backup as the live save. The CURRENT save is itself backed up first, so a
 // restore is never a one-way door.
-function restoreBackup(key) {
-  const raw = readBackup(key); if (!raw) { toast('That backup is gone', 'var(--pink)'); return false; }
-  const cur = readLocal();
+async function restoreBackup(key) {
+  const raw = await readBackup(key); if (!raw) { toast('That backup is gone', 'var(--pink)'); return false; }
+  const cur = currentSaveRaw();
   if (cur && !saveLocked) writeBackup(cur, 'pre-restore');
   else if (cur) writeBackup(cur, 'unreadable');   // locked: the broken copy is worth keeping too
   const restored = load(raw);
@@ -23728,7 +24061,7 @@ function adoptState(raw, label) {
     console.error(`Rejected unreadable ${label} save:`, why);
     return false;
   }
-  const cur = readLocal();
+  const cur = currentSaveRaw();
   if (cur) writeBackup(cur, 'pre-' + label);
   state = next;
   saveLocked = false;                                 // we hold a readable state again
@@ -23740,7 +24073,7 @@ function saveToSlot(slot) {
   const existing = listSlots()[slot - 1];
   if (existing && !confirm(`Slot ${slot} already holds a backup from ${fmtBackupWhen(existing.ts)}.\n\nReplace it?`)) return;
   save();                                   // make sure the slot captures the very latest
-  const raw = readLocal();
+  const raw = currentSaveRaw();
   if (!raw) { toast('Nothing to back up yet', 'var(--pink)'); return; }
   const label = (prompt(`Name this backup (optional) — slot ${slot}:`, existing ? (existing.label || '') : '') || '').trim();
   const entry = writeBackup(raw, 'manual', { kind: 'slot', slot, label: label.slice(0, 40) });
@@ -23787,8 +24120,10 @@ function backupRowHTML(b, opts) {
    are measured rather than estimated, which costs one JSON.stringify per key — under a
    millisecond on a save this size, and only while Settings is on screen.
 
-   The ceiling it draws against is the CLOUD document's, because that is the one that is
-   actually close: localStorage holds megabytes, Firestore stops at 1 MiB per document.
+   Since 2026-12-06 there is no ceiling to draw against. A save that outgrows one cloud
+   document is split across several, and one that outgrows localStorage moves to the
+   device database, so this says where the save is kept rather than how close it is to
+   a limit.
    ================================================================= */
 const SIZE_LABELS = {
   aiChatThreads:  ['AI chat', 'Coach conversations. Usually the biggest thing here.'],
@@ -23844,18 +24179,20 @@ function renderStorage() {
   const host = $('#sizeList'); if (!host) return;
   const rows = saveSizeRows();
   const total = lastSaveBytes || JSON.stringify(state).length;
-  const pct = clamp(Math.round(total / CLOUD_LIMIT * 100), 0, 100);
-  const over = total > CLOUD_LIMIT;
-  const col = over ? 'var(--pink)' : pct > 80 ? 'var(--gold)' : 'var(--green)';
-  const bak = listBackups().reduce((s, b) => s + (b.bytes || 0), 0);
+  const backups = listBackups();
+  const bak = backups.reduce((s, b) => s + (b.bytes || 0), 0);
+  const bakDb = backups.filter(b => b.db).length;
   const zip = !!(state.settings || {}).cloudCompress;
+  const inDb = storeMode === 'db';
+  const canDb = backupsInDb();
+  const split = total > CLOUD_LIMIT && !!(window.HCCloud && window.HCCloud.canSplit);
+  const cloudLine = !cloudOn ? ''
+    : split ? ' · in the cloud, split across several documents'
+    : ` · in the cloud as one document${zip ? ', compressed' : ''}`;
   const bar = `
-    <div style="height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 4px">
-      <div style="height:100%;width:${pct}%;background:${col};transition:width .3s"></div>
-    </div>
-    <div class="row between" style="margin:0">
-      <span style="font-weight:700;color:${col}">${fmtBytes(total)}</span>
-      <span class="subtle">of ${fmtBytes(CLOUD_LIMIT)} before the cloud copy is trimmed${zip ? ' · compressed' : ''}</span>
+    <div class="row between" style="margin:6px 0 0">
+      <span style="font-weight:700;color:var(--green)">${fmtBytes(total)}</span>
+      <span class="subtle" style="text-align:right">kept in ${inDb ? 'the device database' : 'browser storage'}${cloudLine}</span>
     </div>`;
   const rowsHTML = rows.map(r => {
     const act = SIZE_ACTIONS[r.key];
@@ -23881,8 +24218,16 @@ function renderStorage() {
       <span style="flex:1;min-width:0">Compress the cloud copy</span>
       <label class="toggle"><input type="checkbox" id="cloudCompress"${zip ? ' checked' : ''}><span class="track"></span><span class="knob"></span></label>
     </div>
-    <div class="hint">Stores the synced copy zipped — roughly five times more room before it hits the limit. Turn this on only once <b>both</b> Alpha and Beta are on a build from 8 Oct 2026 or later: an older build cannot read a compressed cloud save, and the two channels share one account.</div>
-    <div class="hint">Backups on this device: ${fmtBytes(bak)} across ${listBackups().length}. Those live outside the save and have their own budget.</div>`;
+    <div class="hint">Zips the main cloud document, so each sync uploads less. It doesn't change how big a save can get: one too big for a single document is split across several either way. Alpha and Beta can both read it.</div>
+    <hr class="set-sep">
+    <div class="row between" style="flex-wrap:nowrap;gap:8px">
+      <span style="flex:1;min-width:0">Keep the save in the device database</span>
+      <label class="toggle"><input type="checkbox" id="saveInDb"${inDb ? ' checked' : ''}${canDb || inDb ? '' : ' disabled'}><span class="track"></span><span class="knob"></span></label>
+    </div>
+    <div class="hint">${canDb || inDb
+      ? `Browser storage holds a few MB; the device database (IndexedDB) holds hundreds. The save moves there by itself if it ever outgrows browser storage${inDb ? ', and turning this off moves it back if it fits' : ''}.`
+      : `This browser has no device database, so the save stays in browser storage.`}</div>
+    <div class="hint">Backups on this device: ${fmtBytes(bak)} across ${backups.length}${bakDb === backups.length ? ', all in the device database' : bakDb ? `, ${bakDb} of them in the device database` : ''}. They live apart from the save.</div>`;
 }
 /* What each button does. Only ever machine-written data or an archive the user can see
    is empty afterwards — never a habit, a reward, a token or a streak. `all` deliberately
@@ -23939,6 +24284,18 @@ $('#sizeList').addEventListener('click', e => {
   renderStorage(); renderChat(); renderTasks();
 });
 $('#sizeList').addEventListener('change', e => {
+  if (e.target.id === 'saveInDb') {
+    state.settings.saveInDb = e.target.checked;
+    save();                                  // writeSave moves it, either way
+    // Off, but still in the database: it didn't fit in browser storage.
+    if (!e.target.checked && storeMode === 'db') {
+      state.settings.saveInDb = true; save();
+      toast('Too big for browser storage — it stays in the device database', 'var(--gold)');
+    }
+    SFX.click();
+    renderStorage();
+    return;
+  }
   if (e.target.id !== 'cloudCompress') return;
   state.settings.cloudCompress = e.target.checked;
   save();                                  // also republishes window.HC_CLOUD_COMPRESS
@@ -23987,7 +24344,7 @@ async function onBackupAction(e) {
   if (act === 'bakDownload') {
     const raw = b.remoteOnly
       ? await window.HCCloud.backups.get(b.id).catch(() => null)
-      : readBackup(b.key);
+      : await readBackup(b.key);
     if (raw) downloadJSON(raw, `habitcasino-backup-${b.id}.json`);
     else toast('Could not fetch that copy', 'var(--pink)');
     return;
@@ -23995,7 +24352,7 @@ async function onBackupAction(e) {
   if (act === 'bakRestore') {
     const what = b.kind === 'slot' ? (b.label || `slot ${b.slot}`) : fmtBackupWhen(b.ts);
     if (!confirm(`Restore "${what}" (${backupLine(b)})?\n\nYour current save is backed up first, so this can be undone.`)) return;
-    const ok = b.remoteOnly ? await restoreCloudBackup(b.id) : restoreBackup(b.key);
+    const ok = b.remoteOnly ? await restoreCloudBackup(b.id) : await restoreBackup(b.key);
     if (ok) closeRecover();
     renderBackupList();
   }
@@ -24026,6 +24383,7 @@ function renderRecover() {
     <div class="bak-list">${rows}</div>
     <hr class="set-sep">
     <div class="row" style="flex-wrap:wrap;gap:8px">
+      ${lastLoadFailed && lastLoadFailed.db ? `<button class="btn green sm" data-act="bakRetry">↻ Try again</button>` : ''}
       <button class="btn ghost sm" data-act="bakDownloadBroken">⬇ Download the unreadable save</button>
       ${salvaged
         ? `<button class="btn green sm" data-act="bakKeepGoing">Continue in recovery mode</button>`
@@ -24038,15 +24396,22 @@ $('#recoverOverlay').addEventListener('click', e => {
   const act = btn.dataset.act;
   // Restore/download/slot buttons behave identically here and in Settings.
   if (act === 'bakRestore' || act === 'bakDownload' || act === 'bakSave' || act === 'bakClear') { onBackupAction(e); return; }
+  // The database didn't open at boot. It often does on a second try (a reload).
+  if (act === 'bakRetry') { location.reload(); return; }
   if (act === 'bakDownloadBroken') {
-    downloadJSON(readLocal() || '', 'habitcasino-unreadable-save.json');
-    toast('Downloaded — keep this file', 'var(--cyan)');
+    // In the database, habitCasino.v1 is only a pointer: the save itself is over there.
+    (storeMode === 'db' ? idbGet(SAVE_DB_KEY).catch(() => null) : Promise.resolve(readLocal())).then(raw => {
+      if (!raw) { toast('Nothing could be read to download', 'var(--pink)'); return; }
+      downloadJSON(raw, 'habitcasino-unreadable-save.json');
+      toast('Downloaded — keep this file', 'var(--cyan)');
+    });
     return;
   }
   if (act === 'bakKeepGoing') { lastLoadFailed = null; closeRecover(); return; }
   if (act === 'bakStartFresh') {
     if (!confirm('Erase the unreadable save and start over? Download it first if you want any chance of getting it back.')) return;
-    writeBackup(readLocal(), 'unreadable');   // even now, keep a copy
+    const broken = currentSaveRaw();
+    if (broken) writeBackup(broken, 'unreadable');   // even now, keep a copy
     saveLocked = false; lastLoadFailed = null;
     save(); fullRender(); closeRecover();
     return;
@@ -24084,24 +24449,93 @@ function fullRender() {
   renderCloudBadge();    // red dot on More/Settings when a cloud save needs a decision
 }
 
-// Boot is synchronous again: the save comes from localStorage, so nothing waits on the
-// network or on an account. The cloud layer attaches later, if and when it loads.
-processClosedDayOutcomes();
-// Stamp today's forecast before anything can be completed, so the prediction log
-// grades a real morning forecast rather than one made with the day half-known.
-recordPrediction();
-settleExperiments();      // close out any experiment whose week is up, before beliefs move
-updateBehavioralBeliefs();
-runAutoLoad();            // before the stock sweep: it decides WHICH loadout gets stocked
-reconcileLoadoutStock();
-applyLoadoutStock();
-fullRender();
-// If load() couldn't read the save, this is the first thing the user sees — before any
-// interaction can trigger a save() that would write over what's still down there.
-if (lastLoadFailed) renderRecover();
-// Service worker + any subscription this device already has. Inert in the iOS wrapper and
-// in a browser that can't do push.
-pushInit();
+// Everything boot does once the save is in hand. Straight away when the save came from
+// localStorage — nothing waits on the network or on an account, and the cloud layer
+// attaches later, if and when it loads. After hydrateFromDb() when it lives in the device
+// database.
+function bootApp() {
+  processClosedDayOutcomes();
+  // Stamp today's forecast before anything can be completed, so the prediction log
+  // grades a real morning forecast rather than one made with the day half-known.
+  recordPrediction();
+  settleExperiments();      // close out any experiment whose week is up, before beliefs move
+  updateBehavioralBeliefs();
+  runAutoLoad();            // before the stock sweep: it decides WHICH loadout gets stocked
+  reconcileLoadoutStock();
+  applyLoadoutStock();
+  fullRender();
+  // If load() couldn't read the save, this is the first thing the user sees — before any
+  // interaction can trigger a save() that would write over what's still down there.
+  if (lastLoadFailed) renderRecover();
+  // Service worker + any subscription this device already has. Inert in the iOS wrapper and
+  // in a browser that can't do push.
+  pushInit();
+  setTimeout(storageHousekeeping, 4000);     // after the first paint, never during it
+}
+// Read the save out of the device database and make it the real state. Ten seconds is far
+// past any healthy read; a database that hangs (WebKit has had bugs where it does) gets the
+// recovery screen and a Try again button rather than a blank app forever.
+function hydrateFromDb() {
+  const giveUp = new Promise((_, reject) => setTimeout(() => reject(new Error('it did not answer')), 10000));
+  return Promise.race([idbGet(SAVE_DB_KEY), giveUp]).then(raw => {
+    if (typeof raw !== 'string' || !raw) throw new Error('the save was not in it');
+    state = load(raw);
+    lastDbJson = raw;
+    writeBackup(raw, 'boot');               // the same boot snapshot a localStorage save gets
+    if (lastLoadFailed && !lastLoadFailed.salvaged) saveLocked = true;
+  }).catch(e => {
+    console.error('Could not open the save in the device database', e);
+    lastLoadFailed = { error: `Your save is kept in this device's database, and ${(e && e.message) || e}.`,
+                       salvaged: false, at: Date.now(), db: true };
+    saveLocked = true;
+  }).then(() => { storageHydrating = false; });
+}
+// Moves old localStorage backups into the database, and deals with a database save that
+// localStorage doesn't point at. That shouldn't exist — leaving the database deletes its
+// copy — but it can: the delete failed, the app closed between the database write and the
+// pointer when the save first moved, or an older build replaced the pointer. It may be the
+// newer copy, so it is kept as a backup rather than thrown away.
+async function storageHousekeeping() {
+  const moved = await moveBackupsToDb();
+  if (moved) { renderBackupList(); renderStorage(); }
+  if (storeMode !== 'local' || !backupsInDb()) return;
+  let raw = null;
+  try { raw = await idbGet(SAVE_DB_KEY); } catch (e) { return; }
+  if (typeof raw !== 'string' || !raw || storeMode !== 'local') return;
+  const s = backupSummary(raw);
+  writeBackup(raw, 'database copy');
+  if (!s.unreadable && (s.updatedAt || 0) > (state.updatedAt || 0)) {
+    toast('Found a newer copy of your save in the device database — it is in 🛟 Backups', 'var(--gold)');
+  }
+  renderBackupList();
+  // Checked again right before: if the save moved in meanwhile, that copy is the live one.
+  if (storeMode === 'local') idbDel(SAVE_DB_KEY).catch(() => {});
+}
+if (storageHydrating) {
+  // The phone may call in before the save is here: it answers the status request sent at
+  // launch, and delivers Lock Screen taps. Each call waits and then runs against the real
+  // save. Run against the placeholder, its effect would be thrown away with it — and a
+  // tap the page had acknowledged would be lost for good.
+  const realNative = window.HCNative, heldNative = [];
+  window.HCNative = new Proxy(realNative, {
+    get(t, k) {
+      const v = t[k];
+      if (typeof v !== 'function' || !storageHydrating) return v;
+      return (...args) => { heldNative.push([k, args]); return false; };
+    }
+  });
+  hydrateFromDb().then(() => {
+    window.HCNative = realNative;
+    try { bootApp(); }
+    finally {
+      heldNative.forEach(([k, args]) => { try { realNative[k](...args); } catch (e) { console.error('Held native call failed', k, e); } });
+      resolveStorageReady();
+    }
+  });
+} else {
+  bootApp();
+  resolveStorageReady();
+}
 
 // Collapsible settings: tap a section title to expand/collapse. Start collapsed for a clean menu.
 $('#view-settings').addEventListener('click', e => {
@@ -24163,6 +24597,7 @@ infoize();
 
 // Refresh time-gated UI (happy hour badge/banners/row tags, reward-unlock state) as the clock moves.
 setInterval(() => {
+  if (storageHydrating) return;          // the placeholder state — see hydrateFromDb
   // A day can turn over with the app still sitting open, so auto load gets a look here
   // too — not just at boot. Skipped mid-edit, where a full repaint would yank the sheet.
   if (runAutoLoad()) { save(); if (!editorIsOpen()) fullRender(); }
@@ -24203,7 +24638,7 @@ setInterval(() => {
   } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
   import {
     initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-    doc, getDoc, setDoc, deleteDoc
+    doc, getDoc, setDoc, deleteDoc, writeBatch
   } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
   const firebaseConfig = {
@@ -24277,14 +24712,22 @@ setInterval(() => {
   // Whatever is stored, as plain JSON. null means "nothing saved yet"; a THROW means
   // "there is a save and I could not read it", which the reconcile path treats as a
   // reason to leave this device's copy alone. The two must not be confused.
-  async function decodeDoc(data) {
+  async function decodeDoc(data, uid) {
     if (!data) return null;
-    if (typeof data.state === 'string' && data.state) return data.state;
-    if (typeof data.stateZ === 'string' && data.stateZ) {
+    let main = null;
+    if (typeof data.state === 'string' && data.state) main = data.state;
+    else if (typeof data.stateZ === 'string' && data.stateZ) {
       if (!HAS_GZIP) throw new Error('This browser cannot open a compressed cloud save.');
-      return gunzipB64(data.stateZ);
+      main = await gunzipB64(data.stateZ);
     }
-    return null;
+    if (main == null) return null;
+    // Split: `state` is only the compatibility copy, and the rest is in pieces.
+    if (data.parts && data.parts.keys && Object.keys(data.parts.keys).length) {
+      if (!HAS_GZIP) throw new Error('This browser cannot open a split cloud save.');
+      if (!uid) throw new Error('A split cloud save can only be read signed in.');
+      return readParts(uid, main, data.parts);
+    }
+    return main;
   }
   // What to store. Falls back to plain text when compression is off, unavailable, or
   // somehow larger — a format that loses is not worth the compatibility cost.
@@ -24296,6 +24739,94 @@ setInterval(() => {
       if (z.length >= json.length) return plain;
       const out = { enc: 'gz' }; out[field + 'Z'] = z; return out;
     } catch (e) { console.warn('[cloud] compress failed, storing plain', e); return plain; }
+  }
+
+  /* ---- Split saves (2026-12-06). -------------------------------------------------
+     One document stops at 1 MiB. Before this, a save over CLOUD_LIMIT went up trimmed
+     (oldest chat threads first), and since a reload adopted this device's own cloud copy,
+     the trimmed copy then replaced the full one on the phone as well. Now the biggest
+     parts of a big save (chat, the activity log, completions…) go in documents of their
+     own, and nothing is trimmed:
+
+       users/{uid}                             → the rest, plus `parts`: the manifest
+       users/{uid}/parts/{dev}~{key}~{rev}~{i} → piece i of one part, gzipped, base64
+
+     A piece is written once and never changed. A part that changes gets a new rev and new
+     pieces, and the old pieces are deleted in the same batch that moves the manifest on;
+     the batch is atomic, so the manifest and the pieces never disagree. A part that hasn't
+     changed isn't uploaded again (for up to PART_FRESH_MS).
+
+     Pieces carry the writing device's id, and a device only ever deletes its own: another
+     device may be about to name pieces it already uploaded. Whatever is left behind is
+     swept by sweepParts() once it is two days old, well past the twelve hours anyone
+     reuses a piece for.
+
+     `state` in the main document stays readable on its own, for builds that predate this:
+     it is what they would have uploaded themselves (cloudCompat in the classic script).
+     They see a smaller save, as they did before. This build reads the manifest and puts
+     the whole thing back together.
+     -------------------------------------------------------------------------------- */
+  const PART_CHUNK = 900000;            // base64 chars a piece: ASCII, so bytes too, with room under 1 MiB
+  const PART_FRESH_MS = 12 * 3600000;   // reuse an uploaded part for at most this long
+  const PART_SWEEP_AGE = 2 * 86400000;  // an unnamed piece older than this is garbage
+  const partDoc = (uid, name) => doc(db, 'users', uid, 'parts', name);
+  const partName = (dev, key, rev, i) => `${dev}~${key}~${rev}~${i}`;
+  const myDev = () => String(window.HC_DEVICE_ID || 'nodevice').replace(/[^A-Za-z0-9-]/g, '') || 'nodevice';
+  // Base-36 time first, so the sweep can tell a piece's age from its name alone.
+  const newRev = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, '0');
+  const revTime = rev => parseInt(String(rev).slice(0, -4), 36) || 0;
+  let sentParts = {};                   // key → { key, json, dev, rev, n, at }: what this page uploaded last
+
+  // The whole save from a split document. Throws if a piece is missing: the manifest and
+  // its pieces are written in one batch, so a gap means something is wrong, and "I can't
+  // read this" must never come out as "there's no save".
+  async function readParts(uid, main, parts) {
+    const obj = JSON.parse(main);
+    await Promise.all(Object.keys(parts.keys).map(async key => {
+      const m = parts.keys[key];
+      const snaps = await Promise.all(Array.from({ length: m.n }, (_, i) => getDoc(partDoc(uid, partName(m.dev, key, m.rev, i)))));
+      if (snaps.some(s => !s.exists())) throw new Error(`Part of the cloud save is missing (${key}).`);
+      obj[key] = JSON.parse(await gunzipB64(snaps.map(s => s.data().z || '').join('')));
+    }));
+    Object.assign(obj, parts.keep || {});
+    return JSON.stringify(obj);
+  }
+  // Puts the pieces of every part that changed into `batch`, plus deletes for this page's
+  // pieces that nothing names any more, and returns the manifest.
+  async function stageParts(batch, uid, parts) {
+    const dev = myDev(), now = Date.now(), manifest = {}, next = {};
+    for (const key of Object.keys(parts)) {
+      const json = parts[key], prev = sentParts[key];
+      if (prev && prev.json === json && now - prev.at < PART_FRESH_MS) {
+        manifest[key] = { dev: prev.dev, rev: prev.rev, n: prev.n, len: json.length };
+        next[key] = prev;
+        continue;
+      }
+      const z = await gzipB64(json);
+      const rev = newRev(), n = Math.max(1, Math.ceil(z.length / PART_CHUNK));
+      for (let i = 0; i < n; i++) {
+        batch.set(partDoc(uid, partName(dev, key, rev, i)), { z: z.slice(i * PART_CHUNK, (i + 1) * PART_CHUNK), key, rev, i, n, at: now });
+      }
+      manifest[key] = { dev, rev, n, len: json.length };
+      next[key] = { key, json, dev, rev, n, at: now };
+    }
+    Object.values(sentParts).forEach(p => {
+      if (next[p.key] && next[p.key].rev === p.rev) return;
+      for (let i = 0; i < p.n; i++) batch.delete(partDoc(uid, partName(p.dev, p.key, p.rev, i)));
+    });
+    sentParts = next;
+    return manifest;
+  }
+  // Piece names the sweep may delete: not named by the manifest or by this page, the shape
+  // partName makes, and old enough that no writer could still be reusing them.
+  function partSweepTargets(names, named, now) {
+    return (names || []).filter(name => {
+      if (typeof name !== 'string' || named.has(name)) return false;
+      const bits = name.split('~');
+      if (bits.length !== 4 || !/^\d+$/.test(bits[3])) return false;
+      const t = revTime(bits[2]);
+      return t > 0 && t < now - PART_SWEEP_AGE;
+    });
   }
 
   // Firebase error codes → something a human can act on.
@@ -24319,28 +24850,96 @@ setInterval(() => {
 
   /* ---- debounced writer. save() fires after nearly every mutation, so writing each
      one would burn the daily write quota; batch them into one write per ~2.5s. ---- */
-  let pending = null, timer = null;
+  let pending = null, pendingMeta = null, timer = null, flushing = Promise.resolve();
   function scheduleFlush() { clearTimeout(timer); timer = setTimeout(flush, 2500); }
-  async function flush() {
-    clearTimeout(timer);
-    const json = pending; pending = null;
+  // One write at a time, in order: the next starts once this one is handed to Firestore,
+  // so two of them can't both decide a part is "already up there".
+  function flush() { clearTimeout(timer); flushing = flushing.then(flushNow, flushNow); return flushing; }
+  async function flushNow() {
+    const json = pending, meta = pendingMeta || {}; pending = null; pendingMeta = null;
     if (!json || !auth.currentUser) return;
+    const uid = auth.currentUser.uid;
+    let pack;
+    try { pack = window.HCCloudPack ? window.HCCloudPack(json, HAS_GZIP) : { main: json, parts: null }; }
+    catch (e) { console.warn('[cloud] could not pack the save', e); return; }
     let body;
-    try { body = await encodeDoc(json, 'state'); }
+    try { body = await encodeDoc(pack.main, 'state'); }
     catch (e) { console.warn('[cloud] encode failed', e); return; }
-    if (!auth.currentUser) return;          // signed out while that was compressing
+    const head = {
+      ...body,
+      // The SAVE's time, not the upload's: an upload stamped later than the save inside it
+      // reads as "newer" to every device, this one included (see HCCloudState).
+      updatedAt: meta.updatedAt || Date.now(), schema: body.enc ? 2 : 1, channel: window.HC_VERSION || '',
+      // '#db' while this device's save lives in its database. A build from before that
+      // can't read the database, and given its OWN id it would quietly adopt the cloud copy
+      // over the pointer; a different-looking id makes it ask first instead.
+      deviceId: window.HC_DEVICE_ID ? window.HC_DEVICE_ID + (meta.db ? '#db' : '') : null
+    };
+    let write;
+    if (!pack.parts) {
+      // Fits in one document — the format every build reads. Any pieces this page uploaded
+      // for an earlier, bigger save go in the same batch, now that nothing names them.
+      const old = Object.values(sentParts);
+      if (!auth.currentUser || auth.currentUser.uid !== uid) return;     // signed out meanwhile
+      if (!old.length) write = setDoc(userDoc(uid), head);
+      else {
+        const batch = writeBatch(db);
+        batch.set(userDoc(uid), head);
+        old.forEach(p => { for (let i = 0; i < p.n; i++) batch.delete(partDoc(uid, partName(p.dev, p.key, p.rev, i))); });
+        sentParts = {};
+        write = batch.commit();
+      }
+    } else {
+      const batch = writeBatch(db);
+      let keys;
+      try { keys = await stageParts(batch, uid, pack.parts); }
+      catch (e) { sentParts = {}; console.warn('[cloud] could not compress the save parts', e); return; }
+      if (!auth.currentUser || auth.currentUser.uid !== uid) { sentParts = {}; return; }
+      batch.set(userDoc(uid), { ...head, schema: 3, parts: { v: 1, keys, keep: pack.keep || {} } });
+      write = batch.commit();
+    }
     // Not awaited on purpose: offline, this promise stays unsettled until the network
     // returns, but the write is already durable in the IndexedDB queue.
-    setDoc(userDoc(auth.currentUser.uid), {
-      ...body, updatedAt: Date.now(), schema: body.enc ? 2 : 1, channel: window.HC_VERSION || '',
-      deviceId: window.HC_DEVICE_ID || null
-    }).then(() => {
+    write.then(() => {
       window.HCCloudSynced && window.HCCloudSynced();
     }).catch(e => {
+      sentParts = {};                       // what's up there is unknown now: upload every part next time
       const el = document.getElementById('cloudSaveState');
       if (el) { el.textContent = '⚠️ ' + friendly(e); el.style.color = 'var(--pink)'; }
       console.warn('[cloud] write failed', e);
     });
+  }
+  // Every document id in one of this account's subcollections, WITHOUT the payloads. The
+  // web SDK has no keys-only query: getDocs() would download every document in full, which
+  // for a few hundred of them is hundreds of MB on a phone. The REST API's runQuery takes a
+  // field mask, so selecting only __name__ returns names and nothing else. Same rules
+  // apply — it runs as this user with their ID token.
+  async function listNames(collectionId) {
+    const u = auth.currentUser; if (!u) return null;
+    const token = await u.getIdToken();
+    const parent = `projects/${firebaseConfig.projectId}/databases/(default)/documents/users/${u.uid}`;
+    let res;
+    try {
+      res = await fetch(`https://firestore.googleapis.com/v1/${parent}:runQuery`, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ structuredQuery: {
+          from: [{ collectionId }],
+          select: { fields: [{ fieldPath: '__name__' }] } } })
+      });
+    } catch (e) { throw new Error('Cannot reach the cloud right now.'); }
+    if (!res.ok) throw new Error(`Could not list cloud ${collectionId} (${res.status})`);
+    const rows = await res.json();
+    return (Array.isArray(rows) ? rows : [])
+      .filter(r => r && r.document && r.document.name)
+      .map(r => r.document.name.split('/').pop());
+  }
+  // A backup too big for one document keeps its first piece in its own document (so the
+  // index, the sweep and older builds still see one backup) and the rest here.
+  const backupPartDoc = (uid, id, i) => doc(db, 'users', uid, 'backupParts', `${id}~${i}`);
+  async function dropBackupDocs(uid, id, n) {
+    for (let i = 1; i < (n || 1); i++) await deleteDoc(backupPartDoc(uid, id, i));
+    await deleteDoc(backupDoc(uid, String(id)));
   }
 
   window.HCCloud = {
@@ -24386,8 +24985,24 @@ setInterval(() => {
         return true;
       },
     },
-    save(json) { pending = json; scheduleFlush(); },
+    save(json, meta) { pending = json; pendingMeta = meta || null; scheduleFlush(); },
     flush,
+    canSplit: HAS_GZIP,
+    // Delete leftover pieces of split saves. Re-reads the manifest now, since this decides
+    // what gets deleted.
+    async sweepParts() {
+      const u = auth.currentUser; if (!u) return 0;
+      const names = await listNames('parts');
+      if (!names || !names.length) return 0;
+      const snap = await getDoc(userDoc(u.uid));
+      const parts = (snap.exists() && snap.data().parts && snap.data().parts.keys) || {};
+      const named = new Set();
+      Object.keys(parts).forEach(k => { const m = parts[k]; for (let i = 0; i < m.n; i++) named.add(partName(m.dev, k, m.rev, i)); });
+      Object.values(sentParts).forEach(p => { for (let i = 0; i < p.n; i++) named.add(partName(p.dev, p.key, p.rev, i)); });
+      const doomed = partSweepTargets(names, named, Date.now()).slice(0, 300);
+      for (const name of doomed) await deleteDoc(partDoc(u.uid, name)).catch(e => console.warn('[cloud] could not delete a piece', name, e));
+      return doomed.length;
+    },
     async signInGoogle() {
       const provider = new GoogleAuthProvider();
       try {
@@ -24426,17 +25041,27 @@ setInterval(() => {
     // Read the cloud copy. Returns null when this account has never synced.
     async pull() {
       if (!auth.currentUser) return null;
-      let snap;
-      try { snap = await getDoc(userDoc(auth.currentUser.uid)); }
-      catch (e) { throw new Error(friendly(e)); }
-      if (!snap.exists()) return null;
-      // Everything above this module only ever sees plain JSON in `state`. Which format
-      // it was stored in is this layer's business, and decodeDoc throws rather than
-      // quietly returning null if it cannot read one — see the note there.
-      const data = snap.data();
-      const out = { ...data, state: await decodeDoc(data) };
-      delete out.stateZ;                    // no reason to keep the compressed copy in memory
-      return out;
+      const uid = auth.currentUser.uid;
+      for (let attempt = 0; ; attempt++) {
+        let snap;
+        try { snap = await getDoc(userDoc(uid)); }
+        catch (e) { throw new Error(friendly(e)); }
+        if (!snap.exists()) return null;
+        // Everything above this module only ever sees plain JSON in `state`. Which format
+        // it was stored in is this layer's business, and decodeDoc throws rather than
+        // quietly returning null if it cannot read one — see the note there.
+        const data = snap.data();
+        try {
+          const out = { ...data, state: await decodeDoc(data, uid) };
+          delete out.stateZ;                // no reason to keep the compressed copy in memory
+          delete out.parts;
+          return out;
+        } catch (e) {
+          // A split save can be caught between two writes from another device; one more
+          // read settles it. Anything else, or a second failure, is a real "can't read".
+          if (attempt >= 1 || !data.parts) throw e;
+        }
+      }
     },
 
     /* ---- Backups. Separate documents, separate subcollection, never debounced:
@@ -24454,27 +25079,51 @@ setInterval(() => {
       },
       async get(id) {
         if (!auth.currentUser) return null;
+        const uid = auth.currentUser.uid;
         let snap;
-        try { snap = await getDoc(backupDoc(auth.currentUser.uid, String(id))); }
+        try { snap = await getDoc(backupDoc(uid, String(id))); }
         catch (e) { throw new Error(friendly(e)); }
         if (!snap.exists()) return null;
         const d = snap.data();
         if (typeof d.raw === 'string' && d.raw) return d.raw;
         if (typeof d.rawZ === 'string' && d.rawZ) {
           if (!HAS_GZIP) throw new Error('This browser cannot open a compressed backup.');
-          return gunzipB64(d.rawZ);
+          let z = d.rawZ;
+          if (d.n > 1) {
+            let rest;
+            try { rest = await Promise.all(Array.from({ length: d.n - 1 }, (_, k) => getDoc(backupPartDoc(uid, id, k + 1)))); }
+            catch (e) { throw new Error(friendly(e)); }
+            if (rest.some(s => !s.exists())) throw new Error('Part of that backup is missing from the cloud.');
+            z += rest.map(s => s.data().z || '').join('');
+          }
+          return gunzipB64(z);
         }
         return null;
       },
       // Payload first, then the index: if the second write fails the orphan is invisible
       // and harmless, whereas the reverse would advertise a backup that isn't there.
+      // Resolves to the index as written — with `n` on a backup that took several documents.
       async put(meta, raw, items) {
         if (!auth.currentUser) return false;
         const uid = auth.currentUser.uid;
         try {
-          await setDoc(backupDoc(uid, String(meta.id)), { ...(await encodeDoc(raw, 'raw')), ts: meta.ts || Date.now() });
-          await setDoc(backupDoc(uid, 'index'), { items, updatedAt: Date.now() });
-          return true;
+          const body = await encodeDoc(raw, 'raw');
+          let n = 1;
+          if (body.raw ? body.raw.length <= 700000 : body.rawZ.length <= PART_CHUNK) {
+            await setDoc(backupDoc(uid, String(meta.id)), { ...body, ts: meta.ts || Date.now() });
+          } else {
+            // Too big for one document: compressed, in pieces, all in one batch.
+            if (!HAS_GZIP) throw new Error('That backup is too big for one cloud document.');
+            const z = body.rawZ || await gzipB64(raw);
+            n = Math.ceil(z.length / PART_CHUNK);
+            const batch = writeBatch(db);
+            for (let i = 1; i < n; i++) batch.set(backupPartDoc(uid, meta.id, i), { z: z.slice(i * PART_CHUNK, (i + 1) * PART_CHUNK), i, n });
+            batch.set(backupDoc(uid, String(meta.id)), { enc: 'gz', rawZ: z.slice(0, PART_CHUNK), n, ts: meta.ts || Date.now() });
+            await batch.commit();
+          }
+          const written = n > 1 ? items.map(it => it && it.id === meta.id ? { ...it, n } : it) : items;
+          await setDoc(backupDoc(uid, 'index'), { items: written, updatedAt: Date.now() });
+          return written;
         } catch (e) { throw new Error(friendly(e)); }
       },
       /* Every document id in the backups subcollection, WITHOUT the payloads.
@@ -24482,41 +25131,23 @@ setInterval(() => {
          there, which for a few hundred leftovers is hundreds of MB on a phone. The REST
          API's runQuery takes a field mask, so selecting only __name__ returns names and
          nothing else. Same rules apply — it runs as this user with their ID token. */
-      async listIds() {
-        const u = auth.currentUser; if (!u) return null;
-        const token = await u.getIdToken();
-        const parent = `projects/${firebaseConfig.projectId}/databases/(default)/documents/users/${u.uid}`;
-        let res;
-        try {
-          res = await fetch(`https://firestore.googleapis.com/v1/${parent}:runQuery`, {
-            method: 'POST',
-            headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ structuredQuery: {
-              from: [{ collectionId: 'backups' }],
-              select: { fields: [{ fieldPath: '__name__' }] } } })
-          });
-        } catch (e) { throw new Error('Cannot reach the cloud right now.'); }
-        if (!res.ok) throw new Error('Could not list cloud backups (' + res.status + ')');
-        const rows = await res.json();
-        return (Array.isArray(rows) ? rows : [])
-          .filter(r => r && r.document && r.document.name)
-          .map(r => r.document.name.split('/').pop());
-      },
+      listIds() { return listNames('backups'); },
       // Payload only — for a backup the index has ALREADY stopped listing. See
-      // cloudBackupOrphans in the classic script for why this exists.
-      async dropPayload(id) {
+      // cloudBackupOrphans in the classic script for why this exists. `n`, when the index
+      // had it, is how many documents the backup took.
+      async dropPayload(id, n) {
         if (!auth.currentUser || !id || String(id) === 'index') return false;
-        try { await deleteDoc(backupDoc(auth.currentUser.uid, String(id))); return true; }
+        try { await dropBackupDocs(auth.currentUser.uid, id, n); return true; }
         catch (e) { throw new Error(friendly(e)); }
       },
       // Index first here, for the same reason in reverse: drop the advertisement before
       // the payload, so a half-finished delete never points at a missing document.
-      async remove(id, items) {
+      async remove(id, items, n) {
         if (!auth.currentUser) return false;
         const uid = auth.currentUser.uid;
         try {
           await setDoc(backupDoc(uid, 'index'), { items, updatedAt: Date.now() });
-          await deleteDoc(backupDoc(uid, String(id)));
+          await dropBackupDocs(uid, id, n);
           return true;
         } catch (e) { throw new Error(friendly(e)); }
       }
