@@ -15670,7 +15670,11 @@ function goalWidgetData() {
     return row;
   }).filter(Boolean);
   const need = rec.need | 0, done = rows.filter(r => r.done).length;
-  return { date, kind: 'list', need, done: Math.min(done, need), met: !!rec.metAt, rows };
+  // Today's lock (THE LOCK), when it has one: the moment it closes (or closed), in ms. The
+  // widget counts down to it and turns itself to "Closed" then — the page isn't running at
+  // that moment, so it's sent ahead. Rows done after it already read as not done (metaPickDone).
+  const lockAt = metaLockAt(date);
+  return { date, kind: 'list', need, done: Math.min(done, need), met: !!rec.metAt, rows, ...(lockAt !== null ? { lockAt } : {}) };
 }
 function syncGoalWidget() {
   if (!HCBridge.present || !goalWidgetSupported) return;
