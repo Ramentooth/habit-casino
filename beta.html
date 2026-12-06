@@ -3651,11 +3651,18 @@
     }
     .mq-k { position: relative; display: flex; align-items: center; gap: 10px; }
     .mq-k > span { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 2.6px; text-transform: uppercase; color: #ffc27a; }
-    .mq-lv { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 9px; cursor: pointer;
-      border: 1px solid rgba(255,158,44,.45); background: rgba(0,0,0,.5); color: #ffc27a; font: inherit; font-weight: 700; font-size: 14px; }
-    .mq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
-    .mq-bars i { width: 3px; border-radius: 1px; background: currentColor; }
-    .mq-bars i:nth-child(1) { height: 5px; } .mq-bars i:nth-child(2) { height: 8px; } .mq-bars i:nth-child(3) { height: 12px; }
+    /* The lock (THE LOCK, in TODAY'S GOAL), top right where the level used to be: how long
+       until today's goal closes, when it closed, or Off. A tap opens its sheet. */
+    .mq-lk { margin-left: auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      min-width: 86px; min-height: 46px; padding: 5px 12px; border-radius: 12px; cursor: pointer;
+      border: 1px solid rgba(255,158,44,.6); background: rgba(0,0,0,.55); color: #fff0dc; font: inherit; line-height: 1; }
+    .mq-lk small { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 10.5px; letter-spacing: 1.8px; text-transform: uppercase; color: #ffc27a; }
+    .mq-lk b { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 18px; letter-spacing: .3px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .mq-lk.off { border-color: rgba(255,158,44,.3); }
+    .mq-lk.off b { font-size: 15px; color: #c9a27a; }
+    .mq-lk.shut { border-color: rgba(255,112,80,.75); box-shadow: 0 0 12px rgba(255,90,40,.25); }
+    .mq-lk.shut small { color: #ff9a7a; }
+    .mq-lk:active { transform: scale(.97); }
     .mq-title { position: relative; margin: 6px 0 12px; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.1;
       color: #fff4e6; text-shadow: 0 2px 12px rgba(0,0,0,.65); }
     .mq-sub { position: relative; margin: -4px 0 14px; font-size: 14px; line-height: 1.45; color: #f0d6b8; }
@@ -3697,8 +3704,11 @@
     .mq-mark { flex: 0 0 auto; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%;
       border: 2px solid rgba(255,255,255,.38); font-size: 14px; font-weight: 900; color: #1a0f02; }
     .mq-mark.on { border-color: var(--cyan); background: var(--cyan); box-shadow: 0 0 10px rgba(255,158,44,.6); }
+    /* Closed (THE LOCK): what wasn't done in time greys out and loses its buttons; what was stays lit. */
+    .mq-mark.lk { border-color: rgba(255,255,255,.2); font-size: 12px; filter: grayscale(1); }
+    .mq-card.locked .mq-row:not(.done) { opacity: .5; filter: grayscale(.7); }
     /* The count lives inside the bar, big enough to read at arm's length. */
-    .mq-bar { position: relative; height: 38px; margin: 14px 22px 2px; border-radius: 999px;
+    .mq-bar { position: relative; height: 38px; margin: 14px 0 2px; border-radius: 999px;
       background: rgba(0,0,0,.62); border: 1px solid rgba(255,255,255,.15); }
     .mq-bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: linear-gradient(180deg, #ffb347, #ff8a1f);
       transition: width .45s cubic-bezier(.22,.9,.3,1); }
@@ -3706,18 +3716,33 @@
       font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: 1px; color: #fff;
       text-shadow: 0 1px 4px rgba(0,0,0,.65); font-variant-numeric: tabular-nums; }
     .mq-bar.met { border-color: rgba(255,200,130,.95); box-shadow: 0 0 24px rgba(255,140,30,.55); }
-    .mq-bar.met::before, .mq-bar.met::after {
-      content: ''; position: absolute; top: 50%; width: 14px; height: 30px; margin-top: -15px; pointer-events: none;
-      background: linear-gradient(var(--cyan), var(--cyan)) 100% 50% / 12px 3px no-repeat,
-                  linear-gradient(32deg, transparent 45%, var(--cyan) 45% 62%, transparent 62%) 0 0 / 14px 11px no-repeat,
-                  linear-gradient(-32deg, transparent 45%, var(--cyan) 45% 62%, transparent 62%) 0 100% / 14px 11px no-repeat;
-    }
-    .mq-bar.met::before { left: -20px; }
-    .mq-bar.met::after { right: -20px; transform: scaleX(-1); }
     .mq-lock b.mq-pay { color: var(--gold); white-space: nowrap; }
     .mq-lock { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; padding-top: 10px;
       border-top: 1px solid rgba(255,255,255,.08); font-size: 14.5px; color: #e8d2b8; text-align: center; }
     .mq-extra { position: relative; margin-top: 12px; border-top: 1px solid rgba(255,255,255,.1); animation: fadeUp .3s ease; }
+    /* The lock's sheet: where today stands, then one card per lock time — the time, big, and
+       the days it holds on. A day another lock has is faded; tapping it moves it here. */
+    .lk-now { display: flex; align-items: center; gap: 10px; margin: 2px 0 4px; padding: 12px 14px; border-radius: 14px;
+      background: rgba(255,158,44,.08); border: 1px solid rgba(255,158,44,.22); font-size: 14px; line-height: 1.35; }
+    .lk-now b { color: #ffc27a; font-weight: 700; }
+    .lk-card { margin-top: 10px; padding: 10px 12px 14px 16px; border-radius: 16px; background: var(--gs-ctl); border: 1px solid rgba(255,255,255,.08); }
+    .lk-top { display: flex; align-items: center; gap: 8px; }
+    .lk-time { flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; background: transparent; color: #ffc27a; color-scheme: dark;
+      -webkit-appearance: none; appearance: none; text-align: left; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: .5px; }
+    .lk-time::-webkit-date-and-time-value { text-align: left; }
+    /* Past the app's blanket field styles (dark box, 16px on phones, both !important): this one
+       is the time itself, big and bare. Still over 16px, so iOS doesn't zoom on it. */
+    #gmSheet input.lk-time { background: transparent !important; border: 0 !important; color: #ffc27a !important; font-size: 32px !important; }
+    .lk-time::-webkit-calendar-picker-indicator { opacity: .45; cursor: pointer; }
+    .lk-del { flex: 0 0 auto; width: 36px; height: 36px; border-radius: 10px; border: 0; background: transparent; color: var(--ink-dim); font-size: 15px; cursor: pointer; }
+    .lk-del:active { background: rgba(255,255,255,.07); }
+    .lk-days { display: flex; justify-content: space-between; gap: 6px; margin-top: 6px; }
+    .lk-day { flex: 1 1 0; max-width: 40px; aspect-ratio: 1; padding: 0; border-radius: 50%; cursor: pointer;
+      border: 1px solid rgba(255,255,255,.16); background: transparent; color: var(--ink-dim); font: inherit; font-weight: 800; font-size: 13px; }
+    .lk-day.on { background: var(--cyan); border-color: var(--cyan); color: #1a0f02; box-shadow: 0 0 10px rgba(255,158,44,.45); }
+    .lk-day.taken { opacity: .32; }
+    .lk-hint { margin: 10px 0 0; font-size: 12.5px; color: var(--ink-dim); }
+    .sch-wide.lk-add { margin-top: 12px; }
     .mq-extra-h { display: flex; align-items: center; width: 100%; min-height: 42px; padding: 4px 2px; border: 0; background: transparent; cursor: pointer;
       font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 13.5px; letter-spacing: 2px; text-transform: uppercase; color: #e8d2b8; }
     .mq-extra-h span:first-child { flex: 1; text-align: left; }
@@ -4863,6 +4888,7 @@ function defaultState() {
     metaQuota: defaultMetaQuota(), // { level, min, max, up: { n, of }, down: { n, of }, since, curve }
     metaDays: {},         // 'YYYY-MM-DD' → { level, show, need, picks, extras, metAt, result, … } — 60 kept
     goalRest: {},         // { [habitId]: 1–6 } — days Today's Goal leaves a goal's habit alone after it's done
+    goalLocks: [],        // [{ id, at, days: [Sun … Sat], set }] — when Today's Goal closes, by weekday (THE LOCK). None = no lock
     habitTasks: {},       // { [habitId]: [questId…] } — quests filed inside a habit, in the list's order (HABIT FOLDERS)
     // Canvas Inbox: assignments waiting to be imported or dismissed, and what was decided.
     // The token is NOT here — see CANVAS INBOX.
@@ -5973,6 +5999,7 @@ function load(raw) {
     ['goalWeekDone', 'goalReceiptSeen'].forEach(k => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(merged[k] || ''))) merged[k] = ''; });
     merged.metaQuota = sanitizeMetaQuota(merged.metaQuota);
     merged.metaDays = sanitizeMetaDays(merged.metaDays, merged);
+    merged.goalLocks = sanitizeGoalLocks(merged.goalLocks);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(merged.metaDone || ''))) merged.metaDone = '';
     merged.canvasInbox = sanitizeCanvasInbox(merged.canvasInbox);
     return merged;
@@ -13040,10 +13067,12 @@ function goalMaxLevel(g) {
 /* ---- counting a week ---- */
 // Days in [from, to] the habit was done at `tier` or higher. A day counts once however
 // many reps and however high the tier: a quota is about showing up, not total hours.
-function quotaDoneDays(h, tier, from, to) {
+// `before` (a timestamp, optional) leaves out anything done at or after it: Today's Goal's lock.
+function quotaDoneDays(h, tier, from, to, before) {
   const days = new Set();
   (state.history || []).forEach(e => {
     if (!e || e.kind !== 'habit' || e.id !== h.id || !Number.isFinite(e.ts)) return;
+    if (Number.isFinite(before) && e.ts >= before) return;
     const d = dateStrFromTs(e.ts);
     if (d >= from && d <= to && (Number.isInteger(e.tierIndex) ? e.tierIndex + 1 : 1) >= tier) days.add(d);
   });
@@ -13429,7 +13458,7 @@ function renderGmSheet() {
   if (gmSheet.view === 'receipt' && !week) { gmSheet = null; return renderGmSheet(); }
   if (gmSheet.view === 'metaPick' && !metaPickOpen(gmSheet.id)) { gmSheet = null; return renderGmSheet(); }
   const key = gmSheet.view + ':' + (gmSheet.id || gmSheet.week || ''), keep = sh.dataset.view === key ? sh.scrollTop : 0;
-  sh.innerHTML = '<div class="sch-grab"></div>' + (gmSheet.view === 'meta' ? metaSheetHTML() : gmSheet.view === 'metaPick' ? metaPickSheetHTML(gmSheet.id) : gmSheet.view === 'modes' ? modeListHTML() : m ? modeEditHTML(m) : g ? goalEditHTML(g)
+  sh.innerHTML = '<div class="sch-grab"></div>' + (gmSheet.view === 'metaLock' ? metaLockSheetHTML() : gmSheet.view === 'meta' ? metaSheetHTML() : gmSheet.view === 'metaPick' ? metaPickSheetHTML(gmSheet.id) : gmSheet.view === 'modes' ? modeListHTML() : m ? modeEditHTML(m) : g ? goalEditHTML(g)
     : gmHead(`🧾 ${goalWeekRange(week.week)}`) + receiptHTML(week));
   sh.dataset.view = key;
   sh.classList.add('show'); scrim.classList.add('show'); sh.setAttribute('aria-hidden', 'false');
@@ -13447,6 +13476,15 @@ function onGmClick(e) {
     case 'modes': gmSheet = { view: 'modes' }; break;
     case 'toGoals': SFX.click(); switchView('goals'); return;
     case 'meta': gmSheet = { view: 'meta' }; break;
+    case 'metaLock': gmSheet = { view: 'metaLock' }; break;
+    case 'lockAdd': if (!goalLockAdd()) return; gmDirty = true; break;
+    case 'lockDay': if (!goalLockDay(b.dataset.id, parseInt(b.dataset.d, 10))) return; gmDirty = true; break;
+    case 'lockDel': {
+      const snap = undoSnapshot(), l = goalLockList().find(x => x.id === b.dataset.id);
+      if (!l || !goalLockDel(l.id)) return;
+      gmDirty = true; offerUndo(snap, `🔒 ${fmtMinOfDay(l.at)} lock`);
+      break;
+    }
     case 'metaLevel': if (!setMetaLevel(parseInt(b.dataset.v, 10))) return; metaSync(); gmDirty = true; break;
     case 'metaSet': if (!editMeta(b.dataset.f, parseInt(b.dataset.v, 10))) return; metaSync(); gmDirty = true; break;
     case 'metaStep': if (!editMeta(b.dataset.f, (metaCfg()[b.dataset.f] | 0) + parseInt(b.dataset.d, 10))) return; metaSync(); gmDirty = true; break;
@@ -13562,13 +13600,24 @@ $('#gmSheet').addEventListener('input', e => {
 });
 $('#gmSheet').addEventListener('change', e => {
   if (e.target.dataset.metaIn) { if (gmSheet) commitMetaTyped(e.target); return; }
+  // A lock's time (THE LOCK): saved as it's set. The sheet catches up when the field is
+  // left; until then only the "today" line and the card behind it move.
+  if (e.target.dataset.lkTime) {
+    const m = /^(\d{1,2}):(\d{2})/.exec(e.target.value || '');
+    if (m && goalLockTime(e.target.dataset.lkTime, (+m[1]) * 60 + (+m[2]))) {
+      gmDirty = true;
+      const now = $('#gmSheet [data-lk-now]'); if (now) now.innerHTML = metaLockNowHTML();
+      metaSync(); renderHomeMeta(); renderStacks();
+    }
+    return;
+  }
   const k = e.target.dataset.gmSel, g = gmSheet && goalById(gmSheet.id); if (!k || !g) return;
   g[k] = parseInt(e.target.value, 10) || g[k];
   save(); gmDirty = true; renderGmSheet();
 });
-$('#gmSheet').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.dataset.gmIn || e.target.dataset.metaIn)) e.target.blur(); });
+$('#gmSheet').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.dataset.gmIn || e.target.dataset.metaIn || e.target.dataset.lkTime)) e.target.blur(); });
 // Leaving a name or emoji field is when the rest of the sheet catches up with it.
-$('#gmSheet').addEventListener('focusout', e => { if (e.target.dataset && (e.target.dataset.gmIn || e.target.dataset.metaIn)) setTimeout(renderGmSheet, 0); });
+$('#gmSheet').addEventListener('focusout', e => { if (e.target.dataset && (e.target.dataset.gmIn || e.target.dataset.metaIn || e.target.dataset.lkTime)) setTimeout(renderGmSheet, 0); });
 $('#gmScrim').addEventListener('click', () => { SFX.click(); closeGm(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && gmSheet) closeGm(); });
 
@@ -13610,8 +13659,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && gmSheet) c
 
      · state.metaQuota { level, min, max, up: { n, of }, down: { n, of }, since, curve }
      · state.metaDays  { 'YYYY-MM-DD': { level, show, need, picks: [{ hid, tier, why, own }],
-                                         extras, subbed, metAt, result, done, newLevel, bonus } }
+                                         extras, subbed, metAt, result, done, newLevel, bonus, lockAt } }
      · state.metaDone  the last day judged
+     · state.goalLocks when the goal closes, by weekday — see THE LOCK
 
    Goal Speedrun is this list as a stack: speedrunStack() makes it on demand and
    stackById finds it. It is never saved into state.stacks, so nothing can edit it.
@@ -13659,6 +13709,7 @@ function sanitizeMetaDays(src, st) {
     if (Number.isInteger(r.done)) rec.done = r.done;
     if (Number.isInteger(r.newLevel)) rec.newLevel = r.newLevel;
     if (Number.isInteger(r.bonus) && r.bonus > 0) rec.bonus = r.bonus;    // what finishing it paid
+    if (Number.isFinite(r.lockAt)) rec.lockAt = r.lockAt;                  // when it closed (THE LOCK)
     out[d] = rec;
   });
   return out;
@@ -13774,12 +13825,124 @@ function metaTake(ranked, n, goalIds) {
   }
   return out;
 }
-// Done on `dateStr` at the tier the pick asks for, or higher.
+// Done on `dateStr` at the tier the pick asks for, or higher — and, on a day with a lock,
+// before it: anything done after the lock doesn't count toward that day (THE LOCK).
 function metaPickDone(p, dateStr) {
   const h = state.habits.find(x => x.id === p.hid);
-  return !!h && quotaDoneDays(h, p.tier, dateStr, dateStr) > 0;
+  return !!h && quotaDoneDays(h, p.tier, dateStr, dateStr, metaLockAt(dateStr)) > 0;
 }
 function metaPick(c) { return { hid: c.h.id, tier: c.tier, why: c.why }; }
+
+/* ---- THE LOCK (2026-12-05, the user's "Parkinson's law lock") ----
+   A deadline for today's goal. A lock is a time and the weekdays it holds on; a weekday
+   belongs to one lock at most, and there are none until the user makes one, so by default
+   nothing locks. When the time comes the goal closes: its tasks can't be started, ticked or
+   swapped from the card any more, Goal Speedrun goes, and anything done after it doesn't
+   count toward the day — not toward meeting it, its bonus, or the level (the user's call:
+   "Goal closes"). The habits themselves still work everywhere else, for their own tokens
+   and their weekly quotas.
+   Once the moment has passed it's kept on the day's record (`lockAt`), so changing the
+   settings afterwards can't reopen a day that has closed. A lock set or changed after its
+   own time has already gone by today (`set`) starts with the next day it's on.
+     · state.goalLocks [{ id, at: minutes after midnight, days: [Sun … Sat as booleans], set: ms }] */
+// load()'s pass. Self-contained, like the other sanitizers (see the boot dead-zone note).
+function sanitizeGoalLocks(src) {
+  const out = [], taken = [false, false, false, false, false, false, false];
+  (Array.isArray(src) ? src : []).slice(0, 7).forEach((l, i) => {
+    if (!l || typeof l !== 'object') return;
+    const days = [0, 1, 2, 3, 4, 5, 6].map(d => Array.isArray(l.days) && l.days[d] === true && !taken[d]);
+    days.forEach((on, d) => { if (on) taken[d] = true; });
+    out.push({ id: typeof l.id === 'string' && l.id ? l.id.slice(0, 40) : 'lk' + i,
+               at: Number.isInteger(l.at) ? Math.max(0, Math.min(1439, l.at)) : 21 * 60,
+               days, set: Number.isFinite(l.set) ? l.set : 0 });
+  });
+  return out;
+}
+function goalLockList() { if (!Array.isArray(state.goalLocks)) state.goalLocks = []; return state.goalLocks; }
+function goalLockOn(dow) { return goalLockList().find(l => l.days[dow]) || null; }
+// When `dateStr`'s lock falls, by the settings: null if no lock holds that weekday, or if
+// the one that does was set after that moment had already gone by.
+function goalLockMoment(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00'), l = goalLockOn(d.getDay()); if (!l) return null;
+  d.setHours(Math.floor(l.at / 60), l.at % 60, 0, 0);
+  const t = d.getTime();
+  return (l.set || 0) > t ? null : t;
+}
+// When the goal on `dateStr` closes, or closed: the day's own record, once it has.
+function metaLockAt(dateStr) {
+  const rec = metaDays()[dateStr];
+  return rec && Number.isFinite(rec.lockAt) ? rec.lockAt : goalLockMoment(dateStr);
+}
+function metaLocked() { const t = metaLockAt(todayStr()); return t !== null && Date.now() >= t; }
+// The card's corner: how long until it closes, when it did, or Off.
+function metaLockChip() {
+  const t = metaLockAt(todayStr());
+  if (t === null) return { cls: 'off', k: 'Lock', v: 'Off' };
+  const left = t - Date.now(), at = new Date(t);
+  if (left <= 0) return { cls: 'shut', k: 'Locked', v: fmtMinOfDay(at.getHours() * 60 + at.getMinutes()) };
+  const m = Math.ceil(left / 60000), h = Math.floor(m / 60);
+  return { cls: '', k: 'Locks in', v: h ? `${h}h ${m % 60}m` : `${m}m` };
+}
+// The sheet's edits. Each one that could put a lock on today stamps `set`, so a time already
+// gone by today waits for the next day it's on rather than closing today on the spot.
+function goalLockAdd() {
+  const list = goalLockList(); if (list.length >= 7) return null;
+  const used = new Set(list.map(l => l.at));
+  let at = 21 * 60; while (used.has(at) && at < 23 * 60) at += 60;
+  const l = { id: uid(), at, days: [false, false, false, false, false, false, false], set: Date.now() };
+  list.push(l); save();
+  return l;
+}
+// A weekday on lock `id`, or off it. Put on, it leaves whichever lock had it.
+function goalLockDay(id, d) {
+  const list = goalLockList(), l = list.find(x => x.id === id);
+  if (!l || !(Number.isInteger(d) && d >= 0 && d < 7)) return false;
+  const on = !l.days[d];
+  if (on) { list.forEach(x => { if (x !== l) x.days[d] = false; }); l.set = Date.now(); }
+  l.days[d] = on;
+  save();
+  return true;
+}
+function goalLockTime(id, at) {
+  const l = goalLockList().find(x => x.id === id); if (!l || !Number.isInteger(at)) return false;
+  l.at = clamp(at, 0, 1439); l.set = Date.now();
+  save();
+  return true;
+}
+function goalLockDel(id) {
+  const list = goalLockList(), i = list.findIndex(x => x.id === id); if (i < 0) return false;
+  list.splice(i, 1); save();
+  return true;
+}
+// The sheet: where today stands, one card per lock (time + days), and ＋ to add one.
+function metaLockNowHTML() {
+  const today = todayStr(), t = metaLockAt(today), at = t === null ? null : new Date(t);
+  if (at) {
+    const when = fmtMinOfDay(at.getHours() * 60 + at.getMinutes());
+    return Date.now() >= t ? `<span aria-hidden="true">🔒</span><span>Today's goal <b>closed at ${when}</b></span>`
+      : `<span aria-hidden="true">⏳</span><span>Today's goal closes at <b>${when}</b> — in ${metaLockChip().v}</span>`;
+  }
+  const l = goalLockOn(new Date(today + 'T00:00:00').getDay());
+  return l ? `<span aria-hidden="true">🔓</span><span>No lock today — ${fmtMinOfDay(l.at)} had already passed. It starts next time.</span>`
+    : '<span aria-hidden="true">🔓</span><span>No lock today</span>';
+}
+function metaLockSheetHTML() {
+  const list = goalLockList().slice().sort((a, b) => a.at - b.at), owner = d => list.find(l => l.days[d]) || null;
+  const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const cards = list.map(l => `<div class="lk-card">
+      <div class="lk-top"><input class="lk-time" type="time" data-lk-time="${l.id}" value="${hhmm(l.at)}" aria-label="Lock time">
+        <button class="lk-del" data-gm="lockDel" data-id="${l.id}" aria-label="Remove the ${fmtMinOfDay(l.at)} lock">✕</button></div>
+      <div class="lk-days" role="group" aria-label="Days it locks">${DOW.map((c, d) => {
+        const o = owner(d), on = o === l, taken = !!o && !on;
+        return `<button class="lk-day${on ? ' on' : taken ? ' taken' : ''}" data-gm="lockDay" data-id="${l.id}" data-d="${d}" aria-pressed="${on}" aria-label="${NAMES[d]}${taken ? `, locks at ${fmtMinOfDay(o.at)}` : ''}">${c}</button>`;
+      }).join('')}</div>
+      ${l.days.some(Boolean) ? '' : '<p class="lk-hint">Pick the days it locks.</p>'}
+    </div>`).join('');
+  return gmHead('Lock') + `<div class="lk-now" data-lk-now>${metaLockNowHTML()}</div>${cards}
+    ${list.length < 7 ? '<button class="sch-wide lk-add" data-gm="lockAdd">＋ Add a lock time</button>' : ''}
+    <p class="sch-note">At its lock time today's goal closes: its tasks can't be started from the card, and nothing done after counts toward it.</p>`;
+}
 
 /* ---- today's list ----
    Made if there isn't one, kept honest if there is. Returns true (having saved) when
@@ -13789,6 +13952,11 @@ let metaJustMet = 0;          // when today's goal was met with the app open: th
 function metaSync() {
   const today = todayStr(), cfg = metaCfg(), days = metaDays();
   let rec = days[today], changed = false;
+  // Past the lock (THE LOCK), a list made before it stays exactly as it was: nothing done
+  // since counts, so nothing on it may move. Only a finish from before the lock that the
+  // page hadn't seen yet (a Lock Screen tick at 8:59) can still meet it. A list first made
+  // after the lock — the app wasn't opened in time — is still made, once, to be judged by.
+  const lockAt = metaLockAt(today), closed = lockAt !== null && Date.now() >= lockAt, hold = closed && !!rec;
   if (!rec) {
     if (!goalList().length) return false;
     const size = metaSize(cfg.level);
@@ -13803,6 +13971,8 @@ function metaSync() {
   }
   if (!Array.isArray(rec.picks)) rec.picks = [];
   if (!Array.isArray(rec.extras)) rec.extras = [];
+  if (closed && !Number.isFinite(rec.lockAt)) { rec.lockAt = lockAt; changed = true; }
+  if (hold) { if (metaMeet(rec, today)) changed = true; if (changed) save(); return changed; }
   const cands = new Map(metaCandidates(today).map(c => [c.h.id, c]));
   const before = JSON.stringify([rec.picks, rec.extras, rec.need, rec.level]);
   const subbed = new Set(rec.subbed || []);
@@ -13827,16 +13997,7 @@ function metaSync() {
       .forEach(c => rec.picks.push(metaPick(c)));
   }
   if (!rec.metAt) rec.need = Math.min(metaSize(rec.level).need, rec.picks.length);
-  const done = rec.picks.filter(p => metaPickDone(p, today)).length;
-  if (!rec.metAt && rec.need > 0 && done >= rec.need) {
-    rec.metAt = Date.now(); metaJustMet = Date.now(); changed = true;
-    // The bonus, paid here and only here. metAt is set once a day and never cleared (undoing
-    // a pick leaves the day met), so it can't be paid twice. The card shows it and moves the
-    // balance (renderHomeMeta); `rec.bonus` remembers what this day paid.
-    const bonus = metaBonusFor(rec.need);
-    if (bonus > 0) { rec.bonus = bonus; state.tokens = (state.tokens || 0) + bonus; }
-    logEvent('meta_quota_met', { date: today, level: rec.level, need: rec.need, shown: rec.picks.length, bonus });
-  }
+  if (metaMeet(rec, today)) changed = true;
   // Extra: unlocked once the day is met. The same kind of list — kept, and only topped
   // up when something on it stops being possible today.
   // Resting habits (rest days set in their goal) go on too, after the rest: never asked for,
@@ -13863,6 +14024,19 @@ function metaSync() {
   return changed;
 }
 
+// Met the moment enough picks are done — before the lock, on a day with one. The bonus is
+// paid here and only here: metAt is set once a day and never cleared (undoing a pick leaves
+// the day met), so it can't be paid twice. The card shows it and moves the balance
+// (renderHomeMeta); `rec.bonus` remembers what this day paid.
+function metaMeet(rec, today) {
+  if (rec.metAt || !(rec.need > 0) || rec.picks.filter(p => metaPickDone(p, today)).length < rec.need) return false;
+  rec.metAt = Date.now(); metaJustMet = Date.now();
+  const bonus = metaBonusFor(rec.need);
+  if (bonus > 0) { rec.bonus = bonus; state.tokens = (state.tokens || 0) + bonus; }
+  logEvent('meta_quota_met', { date: today, level: rec.level, need: rec.need, shown: rec.picks.length, bonus });
+  return true;
+}
+
 /* ---- substituting a pick ----
    For a pick that can't be done today: the habit the list would have filled the gap with
    — the next most urgent, spread across goals like the rest — takes its place, in the same
@@ -13877,7 +14051,7 @@ function metaSubNext(hid) {
 }
 // A pick a tap can still swap or change: on today's list, not done, the day not met yet.
 function metaPickOpen(hid) {
-  const rec = metaToday(), p = rec && !rec.metAt && (rec.picks || []).find(x => x.hid === hid);
+  const rec = metaToday(), p = rec && !rec.metAt && !metaLocked() && (rec.picks || []).find(x => x.hid === hid);
   return !!p && !!state.habits.find(x => x.id === hid) && !metaPickDone(p, todayStr());
 }
 // Returns the habit swapped in, or null when nothing changed.
@@ -13970,7 +14144,8 @@ function editMeta(field, v) {
    Before the day is met: the picks. After: the picks (the ones left are optional now)
    and then the extras — the card's list, in the card's order. */
 function speedrunStack() {
-  const rec = metaToday(); if (!rec || !Array.isArray(rec.picks) || !rec.picks.length) return null;
+  // Closed by the lock: no speedrun either — a run already going ends with it (stackRun).
+  const rec = metaToday(); if (!rec || !Array.isArray(rec.picks) || !rec.picks.length || metaLocked()) return null;
   const ids = rec.picks.map(p => p.hid);
   if (rec.metAt) (rec.extras || []).forEach(p => { if (!ids.includes(p.hid) && !metaResting(p.hid)) ids.push(p.hid); });
   return { id: 'speedrun', name: 'Goal Speedrun', habitIds: ids, on: true, auto: true };
@@ -14025,7 +14200,7 @@ function metaSetTier(hid, i) {
 }
 function metaRowHTML(p) {
   const h = state.habits.find(x => x.id === p.hid); if (!h) return '';
-  const done = metaPickDone(p, todayStr()), t = h.timer, lv = habitLevels(h);
+  const done = metaPickDone(p, todayStr()), t = h.timer, lv = habitLevels(h), shut = metaLocked();
   const idx = metaTierIdx(p, h), want = lv ? clamp(p.tier - 1, 0, lv.length - 1) : 0;
   // Resting (rest days set in its goal): the whole row greys and says when it's due again,
   // in place of its tier and length. Every button still works — it can be done anyway.
@@ -14042,8 +14217,10 @@ function metaRowHTML(p) {
   let right;
   const clock = t ? `<small class="mq-live">⏱ ${timerClockB('data-timer-elapsed', h.id, t, setMinutesFor(h, 'habit'))}${t.pausedAt ? ' ⏸' : ''}</small>` : '';
   // Quests filed in it (HABIT FOLDERS): how many, or the one it's on — a tap opens the list.
-  const filedN = habitTasksOf(h.id).length, folder = done ? '' : habitTaskChipHTML(h, 'data-mq="tasks"');
-  if (t) {
+  const filedN = habitTasksOf(h.id).length, folder = done || shut ? '' : habitTaskChipHTML(h, 'data-mq="tasks"');
+  // Closed by the lock: nothing left to tap. One done in time keeps its ✓.
+  if (shut && !done) right = '<span class="mq-mark lk" aria-label="Locked">🔒</span>';
+  else if (t) {
     right = `<button class="hrow-check timer-btn" data-mq="pause" aria-label="${t.pausedAt ? 'Resume' : 'Pause'} ${label}" style="color:var(--cyan)">${t.pausedAt ? '▶' : '⏸'}</button>
       <button class="hrow-check timer-btn" data-mq="cancel" aria-label="Undo start" title="Undo start — no tokens, nothing logged" style="color:var(--ink-dim)">↺</button>
       <button class="hrow-check timer-btn" data-mq="finish" aria-label="Finish ${label}" style="color:var(--green)">⏹</button>`;
@@ -14075,7 +14252,7 @@ function metaRowHTML(p) {
     return `<span class="mq-n"><b>${escapeHtml(nm)}</b><span class="mq-meta">${meta}</span></span>${ch}`;
   };
   // Swipeable while it's still to do. Done or running, the row shows the one rung that matters.
-  const body = lv && lv.length > 1 && !done && !t && !isComplete(h)
+  const body = lv && lv.length > 1 && !done && !t && !isComplete(h) && !shut
     ? `<div class="mq-swipe"><div class="mq-track" data-idx="${idx}" style="transform:translateX(${-idx * 100}%)">${
         lv.map((l, i) => `<div class="mq-pane">${pane(i, true)}</div>`).join('')}</div></div>`
     : pane(lv && !done ? idx : 0, false);
@@ -14086,11 +14263,14 @@ function metaRowHTML(p) {
 }
 function renderHomeMeta() {
   const box = $('#homeMeta'); if (!box) return;
-  const cfg = metaCfg(), rec = metaToday();
-  const lv = `<button class="mq-lv" data-gm="meta" aria-label="Today's goal, Level ${cfg.level}: rules and limits"><span class="mq-bars" aria-hidden="true"><i></i><i></i><i></i></span>Lv ${cfg.level}</button>`;
-  const head = `<div class="mq-k"><span>Today's goal</span>${lv}</div>`;
+  const rec = metaToday();
+  // Top right: the lock (THE LOCK). The level used to sit beside the heading; its settings
+  // open from the Goals sheet ("Today's goal · Level N — rules & limits").
+  const lk = metaLockChip(), shut = lk.cls === 'shut';
+  const chip = `<button class="mq-lk${lk.cls ? ` ${lk.cls}` : ''}" data-gm="metaLock" aria-label="${shut ? `Today's goal locked at ${lk.v}` : lk.cls === 'off' ? 'Lock: off' : `Today's goal locks in ${lk.v}`} — lock settings"><small>${lk.k}</small><b>${lk.v}</b></button>`;
+  const head = `<div class="mq-k"><span>Today's goal</span>${chip}</div>`;
   if (!goalList().length) {
-    box.innerHTML = `<div class="mq-card">${head}<div class="mq-title">Set your first goal</div>
+    box.innerHTML = `<div class="mq-card"><div class="mq-k"><span>Today's goal</span></div><div class="mq-title">Set your first goal</div>
       <p class="mq-sub">Put a few habits in a goal with a weekly quota, and this card picks the ones worth doing each day.</p>
       <button class="mq-cta" data-gm="newGoal">＋ New goal</button></div>`;
     return;
@@ -14109,14 +14289,15 @@ function renderHomeMeta() {
   const pay = metaBonusFor(need);
   // "Finish both for +10": the bonus comes for the whole card, so the line says so.
   const all = need === 1 ? 'Finish it' : need === 2 ? 'Finish both' : `Finish all ${need}`;
-  if (!met) after = `<div class="mq-lock"><span aria-hidden="true">🔒</span> <span>${pay ? `${all} for <b class="mq-pay">+${pay} ${TOK_ICON}</b> and` : 'Complete today\'s goal to unlock'} extra progress</span> <span aria-hidden="true">↓</span></div>`;
+  if (!met && shut) after = `<div class="mq-lock"><span aria-hidden="true">🔒</span> <span>Closed at ${lk.v} — ${shown ? `${shown} of ${need}` : 'none'} done in time</span></div>`;
+  else if (!met) after = `<div class="mq-lock"><span aria-hidden="true">🔒</span> <span>${pay ? `${all} for <b class="mq-pay">+${pay} ${TOK_ICON}</b> and` : 'Complete today\'s goal to unlock'} extra progress</span> <span aria-hidden="true">↓</span></div>`;
   else {
     const rows = (rec.extras || []).slice().sort((a, b) => metaResting(a.hid) - metaResting(b.hid)).map(metaRowHTML).join('');
     after = `<div class="mq-extra"><button class="mq-extra-h" data-mq="extras" aria-expanded="${metaExtrasOpen}">
         <span>Extra progress (optional)</span><span class="mq-caret${metaExtrasOpen ? ' up' : ''}" aria-hidden="true">⌃</span></button>
       ${metaExtrasOpen ? rows || '<div class="mq-none">Nothing else is left for today. The rest of the day is yours.</div>' : ''}</div>`;
   }
-  box.innerHTML = `<div class="mq-card${met ? ' met' : ''}">${head}<div class="mq-title">${title}</div>
+  box.innerHTML = `<div class="mq-card${met ? ' met' : ''}${shut ? ' locked' : ''}">${head}<div class="mq-title">${title}</div>
     <div class="mq-rows">${rec.picks.map(metaRowHTML).join('')}</div>${bar}${after}</div>`;
   const fresh = met && metaJustMet && Date.now() - metaJustMet < 4000;
   // metaSync already added the bonus; the balance shows it here. Outside the once-a-day
@@ -14162,6 +14343,8 @@ $('#homeMeta').addEventListener('click', e => {
   if (b) {
     e.stopPropagation();
     const hid = b.closest('[data-hid]')?.dataset.hid;
+    // Closed by the lock (THE LOCK): the card's habits stay shut until tomorrow.
+    if (b.dataset.mq !== 'extras' && metaLocked()) { SFX.lose(); toast(`🔒 Today's goal closed at ${metaLockChip().v}`, 'var(--pink)'); return; }
     switch (b.dataset.mq) {
       case 'do': metaDo(hid); break;
       case 'start': metaStart(hid, b.closest('.mq-row')); break;
