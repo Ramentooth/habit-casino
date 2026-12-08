@@ -3665,6 +3665,10 @@
     .mq-lk:active { transform: scale(.97); }
     .mq-title { position: relative; margin: 6px 0 12px; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 28px; line-height: 1.1;
       color: #fff4e6; text-shadow: 0 2px 12px rgba(0,0,0,.65); }
+    /* The heading is a button: a tap opens how many tasks it asks for (metaSizeSheetHTML). */
+    button.mq-title { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer;
+      -webkit-tap-highlight-color: transparent; }
+    button.mq-title:active { opacity: .7; }
     .mq-sub { position: relative; margin: -4px 0 14px; font-size: 14px; line-height: 1.45; color: #f0d6b8; }
     .mq-cta { position: relative; height: 46px; padding: 0 18px; border-radius: 14px; border: 0; cursor: pointer;
       background: var(--cyan); color: #1a0f02; font: inherit; font-weight: 800; font-size: 15.5px; }
@@ -3770,6 +3774,19 @@
     .mq-why li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--gs-edge); }
     .mq-why b { display: block; font-size: 14.5px; }
     .mq-why small { display: block; font-size: 12.5px; color: var(--ink-dim); }
+    .mq-why li.done small { color: var(--cyan); }
+    /* The size picker: one button per level, the number of tasks big. */
+    .mq-lvps { display: flex; gap: 8px; margin-top: 8px; }
+    .mq-lvp { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      height: 66px; padding: 0; border-radius: 14px; cursor: pointer; border: 1px solid var(--gs-edge-hi); background: var(--gs-ctl);
+      color: var(--ink); font: inherit; -webkit-tap-highlight-color: transparent; }
+    .mq-lvp b { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; }
+    .mq-lvp small { font-size: 10.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--ink-dim); }
+    .mq-lvp.on { background: var(--cyan); border-color: var(--cyan); color: #1a0f02; box-shadow: 0 0 12px rgba(255,158,44,.45); }
+    .mq-lvp.on small { color: #1a0f02; opacity: .7; }
+    .mq-lvp:active { transform: scale(.96); }
+    .mq-lvp-cap { margin: 10px 2px 12px; font-size: 14px; color: var(--ink-dim); }
+    .mq-lvp-cap b { color: var(--ink); }
     /* The two headings under it: the week, then the routines. */
     .hx-head { display: flex; align-items: center; gap: 10px; margin: 0 2px 10px; }
     .hx-title { flex: 1; min-width: 0; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 22px; color: var(--ink); }
@@ -6794,6 +6811,7 @@ function performUndo() {
   $('#undoBar').classList.remove('show');
   save();
   fullRender();
+  if (gmSheet) renderGmSheet();   // an undo bar offered from a goal sheet: the sheet shows the state put back
   toast('↩ Undone', 'var(--cyan)');
 }
 $('#undoBarBtn').addEventListener('click', () => { SFX.click(); performUndo(); });
@@ -13628,7 +13646,7 @@ function renderHomeGoals() {
 }
 
 /* ---- the sheet: choosing a mode, editing one, editing a goal, a receipt ---- */
-let gmSheet = null;       // null, or { view: 'modes' | 'mode' | 'goal' | 'receipt' | 'meta' | 'metaPick', id, adding, week }
+let gmSheet = null;       // null, or { view: 'modes' | 'mode' | 'goal' | 'receipt' | 'meta' | 'metaSize' | 'metaPick' | 'metaLock', id, adding, week, back }
 let gmDirty = false;      // something behind the sheet changed: repaint everything on close
 let gmInputSave = null;
 function openGm(view, id) { gmSheet = { view, id: id || null }; renderGmSheet(); }
@@ -13748,7 +13766,7 @@ function renderGmSheet() {
   if (gmSheet.view === 'receipt' && !week) { gmSheet = null; return renderGmSheet(); }
   if (gmSheet.view === 'metaPick' && !metaPickOpen(gmSheet.id)) { gmSheet = null; return renderGmSheet(); }
   const key = gmSheet.view + ':' + (gmSheet.id || gmSheet.week || ''), keep = sh.dataset.view === key ? sh.scrollTop : 0;
-  sh.innerHTML = '<div class="sch-grab"></div>' + (gmSheet.view === 'metaLock' ? metaLockSheetHTML() : gmSheet.view === 'meta' ? metaSheetHTML() : gmSheet.view === 'metaPick' ? metaPickSheetHTML(gmSheet.id) : gmSheet.view === 'modes' ? modeListHTML() : m ? modeEditHTML(m) : g ? goalEditHTML(g)
+  sh.innerHTML = '<div class="sch-grab"></div>' + (gmSheet.view === 'metaLock' ? metaLockSheetHTML() : gmSheet.view === 'metaSize' ? metaSizeSheetHTML() : gmSheet.view === 'meta' ? metaSheetHTML() : gmSheet.view === 'metaPick' ? metaPickSheetHTML(gmSheet.id) : gmSheet.view === 'modes' ? modeListHTML() : m ? modeEditHTML(m) : g ? goalEditHTML(g)
     : gmHead(`🧾 ${goalWeekRange(week.week)}`) + receiptHTML(week));
   sh.dataset.view = key;
   sh.classList.add('show'); scrim.classList.add('show'); sh.setAttribute('aria-hidden', 'false');
@@ -13776,6 +13794,18 @@ function onGmClick(e) {
       break;
     }
     case 'metaLevel': if (!setMetaLevel(parseInt(b.dataset.v, 10))) return; metaSync(); gmDirty = true; break;
+    case 'metaSize': gmSheet = { view: 'metaSize' }; break;
+    case 'metaRules': gmSheet = { view: 'meta', back: 'metaSize' }; break;
+    case 'metaLv': {
+      // Fewer than are done already meets today's goal for good (bonus included): undoable.
+      const v = parseInt(b.dataset.v, 10), was = metaToday(), wasMet = !!(was && was.metAt);
+      const snap = v < metaCfg().level && !wasMet ? undoSnapshot() : null;
+      if (!setMetaLevel(v, true)) return;
+      metaSync(); gmDirty = true;
+      const rec = metaToday();
+      if (snap && rec && rec.metAt) offerUndo(snap, `🎯 Down to ${rec.need}`);
+      break;
+    }
     case 'metaSet': if (!editMeta(b.dataset.f, parseInt(b.dataset.v, 10))) return; metaSync(); gmDirty = true; break;
     case 'metaStep': if (!editMeta(b.dataset.f, (metaCfg()[b.dataset.f] | 0) + parseInt(b.dataset.d, 10))) return; metaSync(); gmDirty = true; break;
     case 'metaSub': {
@@ -14274,9 +14304,13 @@ function metaSync() {
   rec.picks = rec.picks.filter(p => metaPickDone(p, today)
     || (cands.has(p.hid) && cands.get(p.hid).left > 0 && !(cands.get(p.hid).restLeft > 0) && !subbed.has(p.hid)));
   rec.picks.forEach(p => { const c = cands.get(p.hid); if (c && !metaPickDone(p, today)) { p.tier = c.tier; if (!p.why) p.why = metaWhy(c, metaScore(c, [new Set(), new Set()])); } });
-  // Too many: the undone ones at the end — the list is in ranked order — leave first.
+  // Too many: the undone ones at the end — the list is in ranked order — leave first. One
+  // that's running stays while anything else can go: a smaller goal picked mid-task
+  // shouldn't take the task in hand off the card.
   while (rec.picks.length > rec.show) {
-    const i = rec.picks.map(p => metaPickDone(p, today)).lastIndexOf(false);
+    const open = rec.picks.map(p => !metaPickDone(p, today));
+    let i = rec.picks.map((p, k) => open[k] && !(state.habits.find(h => h.id === p.hid) || {}).timer).lastIndexOf(true);
+    if (i < 0) i = open.lastIndexOf(true);
     if (i < 0) break;
     rec.picks.splice(i, 1);
   }
@@ -14405,11 +14439,15 @@ function metaProgress() {
 }
 
 /* ---- the user's controls ---- */
-// A level set by hand starts a fresh count, today included.
-function setMetaLevel(level) {
-  const cfg = metaCfg(), to = clamp(level, cfg.min, cfg.max);
+// A level set by hand starts a fresh count, today included. `stretch` is the size picker on
+// the card (metaSizeSheetHTML): any level on the curve, the floor or ceiling moving with it,
+// since the user picked that number on purpose. The rules sheet's stepper stays inside them.
+function setMetaLevel(level, stretch) {
+  const cfg = metaCfg(), to = stretch ? clamp(level, 1, metaCurve().length) : clamp(level, cfg.min, cfg.max);
   if (to === cfg.level) return false;
   logEvent('meta_level_set', { from: cfg.level, to });
+  if (to > cfg.max) cfg.max = to;
+  if (to < cfg.min) cfg.min = to;
   cfg.level = to; cfg.since = addDays(todayStr(), -1);
   save();
   return true;
@@ -14565,8 +14603,11 @@ function renderHomeMeta() {
       <button class="mq-cta" data-gm="newGoal">＋ New goal</button></div>`;
     return;
   }
+  // The heading is the way in to how many it asks for (metaSizeSheetHTML): a tap on
+  // "Complete 3 tasks" opens the size picker.
+  const sizeBtn = (text, label) => `<button class="mq-title" data-gm="metaSize" aria-label="${label} — change how many tasks today's goal asks for">${text}</button>`;
   if (!rec || !rec.picks.length) {
-    box.innerHTML = `<div class="mq-card">${head}<div class="mq-title">Nothing needed today</div>
+    box.innerHTML = `<div class="mq-card">${head}${sizeBtn('Nothing needed today', 'Nothing needed today')}
       <p class="mq-sub">Every quota is met for the week, or nothing in a goal is on today. Today counts neither way.</p></div>`;
     return;
   }
@@ -14587,7 +14628,7 @@ function renderHomeMeta() {
         <span>Extra progress (optional)</span><span class="mq-caret${metaExtrasOpen ? ' up' : ''}" aria-hidden="true">⌃</span></button>
       ${metaExtrasOpen ? rows || '<div class="mq-none">Nothing else is left for today. The rest of the day is yours.</div>' : ''}</div>`;
   }
-  box.innerHTML = `<div class="mq-card${met ? ' met' : ''}${shut ? ' locked' : ''}">${head}<div class="mq-title">${title}</div>
+  box.innerHTML = `<div class="mq-card${met ? ' met' : ''}${shut ? ' locked' : ''}">${head}${sizeBtn(title, title)}
     <div class="mq-rows">${rec.picks.map(metaRowHTML).join('')}</div>${bar}${after}</div>`;
   const fresh = met && metaJustMet && Date.now() - metaJustMet < 4000;
   // metaSync already added the bonus; the balance shows it here. Outside the once-a-day
@@ -14666,6 +14707,48 @@ function metaPickSheetHTML(hid) {
       <p class="sch-note">For a day it can't be done. It stays off today's goal until tomorrow, and still counts toward its weekly quota if you do it anyway.</p>`;
 }
 
+/* ---- how many it asks for: a tap on "Complete 3 tasks" (2026-12-07, the user's request) ----
+   The level, picked straight off the card instead of waiting for it to climb: one button
+   per level, each showing how many tasks it asks for. Today's card takes the new size the
+   moment it's picked (metaSync grows or shrinks the list) — unless today's goal is already
+   done or closed (THE LOCK), when it starts tomorrow. A level past the floor or ceiling
+   moves them with it (setMetaLevel's `stretch`). Picking fewer than are already done meets
+   the day, bonus and all, and a met day stays met: that one goes on the undo bar. */
+function metaSizeNowHTML() {
+  const cfg = metaCfg(), rec = metaToday(), today = todayStr(), want = metaSize(cfg.level).need;
+  const tasks = k => `${k} task${k === 1 ? '' : 's'}`;
+  const next = rec && rec.level === cfg.level ? 'A new number starts tomorrow.' : `Tomorrow's asks for <b>${tasks(want)}</b>.`;
+  if (!rec || !rec.picks.length) return `Nothing is needed today. Tomorrow's asks for <b>${tasks(want)}</b>.`;
+  if (rec.metAt) return `Today's goal is done ✓ ${next} Extra progress is open if you want more today.`;
+  if (metaLocked()) return `Today's goal closed at ${metaLockChip().v}. ${next}`;
+  const done = rec.picks.filter(p => metaPickDone(p, today)).length, n = rec.picks.length;
+  const short = n < rec.show ? ` Only ${n} habit${n === 1 ? ' is' : 's are'} wanted today, so it can't ask for more.` : '';
+  return `Today's card changes as you pick: it asks for <b>${tasks(rec.need)}</b>, ${done} done so far.${short}`;
+}
+function metaSizeSheetHTML() {
+  const cfg = metaCfg(), top = metaCurve().length, rec = metaToday(), today = todayStr(), size = metaSize(cfg.level);
+  const tasks = k => `${k} task${k === 1 ? '' : 's'}`, days = k => `${k} day${k === 1 ? '' : 's'}`;
+  let lvs = '';
+  for (let L = 1; L <= top; L++) {
+    const z = metaSize(L), on = L === cfg.level;
+    lvs += `<button class="mq-lvp${on ? ' on' : ''}" data-gm="metaLv" data-v="${L}" role="radio" aria-checked="${on}" aria-label="Level ${L}: ${tasks(z.need)} a day"><b>${z.need}</b><small>Lv ${L}</small></button>`;
+  }
+  const list = rec ? rec.picks.map(p => {
+    const h = state.habits.find(x => x.id === p.hid); if (!h) return '';
+    const done = metaPickDone(p, today);
+    return `<li${done ? ' class="done"' : ''}><span class="stk-emoji" aria-hidden="true">${escapeHtml(h.emoji || '⭐')}</span>
+      <span><b>${escapeHtml(metaName(p, h).name)}</b><small>${done ? 'Done ✓' : h.timer ? 'Running' : 'To do'}</small></span></li>`;
+  }).join('') : '';
+  return gmHead('Today\'s goal')
+    + `<div class="stk-ed-h">Tasks a day</div>
+      <div class="mq-lvps" role="radiogroup" aria-label="Tasks a day">${lvs}</div>
+      <div class="mq-lvp-cap"><b>Level ${cfg.level}</b> · ${size.show > size.need ? `shows ${size.show}, asks for ${size.need}` : `${tasks(size.need)} a day`}</div>
+      <div class="lk-now"><span>${metaSizeNowHTML()}</span></div>
+      ${list ? `<div class="stk-ed-h">On today's card</div><ul class="mq-why">${list}</ul>` : ''}
+      <p class="sch-note">It still moves by itself between Level ${cfg.min} and Level ${cfg.max}: up after ${days(cfg.up.n)} you finish it in any ${days(cfg.up.of)}, down after ${days(cfg.down.n)} you miss it in any ${days(cfg.down.of)}. Picking a number here starts that count again, and one past those limits moves the limit with it.</p>
+      <button class="sch-wide" data-gm="metaRules">Rules &amp; limits <span aria-hidden="true">›</span></button>`;
+}
+
 /* ---- the sheet: rules and limits ---- */
 function metaSheetHTML() {
   const cfg = metaCfg(), size = metaSize(cfg.level), pr = metaProgress(), rec = metaToday(), top = metaCurve().length;
@@ -14684,7 +14767,7 @@ function metaSheetHTML() {
     return `<li><span class="stk-emoji" aria-hidden="true">${escapeHtml(h.emoji || '⭐')}</span>
       <span><b>${escapeHtml(metaName(p, h).name)}</b><small>${escapeHtml(p.why ? p.why.text : 'Picked earlier today')}</small></span></li>`;
   }).join('') : '';
-  return gmHead('Today\'s goal')
+  return gmHead('Today\'s goal', gmSheet && gmSheet.back)
     + `<div class="gm-level"><span><b>Level ${cfg.level}</b><small>${size.show > size.need ? `Shows ${size.show}, asks for ${size.need}` : `${size.need} task${size.need === 1 ? '' : 's'} a day`}</small></span>
         <span class="gm-stepper"><button data-gm="metaLevel" data-v="${cfg.level - 1}" ${cfg.level > cfg.min ? '' : 'disabled'} aria-label="Level down">−</button><button data-gm="metaLevel" data-v="${cfg.level + 1}" ${cfg.level < cfg.max ? '' : 'disabled'} aria-label="Level up">+</button></span></div>
       <div class="stk-ed-h">What makes it harder</div>
