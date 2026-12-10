@@ -3791,6 +3791,87 @@
     .mq-lvp:active { transform: scale(.96); }
     .mq-lvp-cap { margin: 10px 2px 12px; font-size: 14px; color: var(--ink-dim); }
     .mq-lvp-cap b { color: var(--ink); }
+    /* ---------- Today's Goal, redesigned 2026-12-09 (the user's mockup) ----------
+       The top: the heading with ⚙ beside the level box ("LEVEL 4 / ≈ 1h 45m": about how long
+       today's tasks take), the title under it, and the lock (THE LOCK) under the level box
+       on a day that has one. */
+    .mq-head { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; align-items: center; }
+    .mq-head > .mq-k { grid-area: 1 / 1; }
+    .mq-head > .mq-lvb { grid-area: 1 / 2 / 3 / 3; align-self: start; }
+    .mq-head.lk > .mq-lvb { grid-area: 1 / 2; }
+    .mq-head > .mq-title { grid-area: 2 / 1; }
+    .mq-head > .mq-lk:not(.mq-lvb) { grid-area: 2 / 2; margin: 6px 0 12px; }
+    .mq-head > .mq-sub { grid-area: 3 / 1 / 4 / 3; }
+    .mq-gear { margin-left: auto; flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 11px; cursor: pointer;
+      border: 1px solid rgba(255,158,44,.55); background: rgba(0,0,0,.55); color: #ffc27a; }
+    .mq-gear svg { width: 20px; height: 20px; }
+    .mq-gear:active { transform: scale(.95); }
+    .mq-lvb b { font-size: 19px; }
+    /* A 320px phone: the heading, ⚙ and the level box share one line. */
+    @media (max-width: 350px) {
+      .mq-head { column-gap: 8px; }
+      .mq-head .mq-k { gap: 6px; }
+      .mq-head .mq-k > span { font-size: 13px; letter-spacing: 1.6px; white-space: nowrap; }
+      .mq-gear { width: 34px; height: 34px; }
+      .mq-head .mq-lk { min-width: 76px; padding: 5px 8px; }
+      .mq-head .mq-title { font-size: 24px; }
+    }
+    /* A row: the name with its length, then (only when the pick was unusual) why, then pay and tier. */
+    .mq-nl { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+    .mq-len { flex: 0 0 auto; font-size: 15px; font-weight: 700; color: var(--cyan); white-space: nowrap; }
+    .mq-len.est { color: #c9a27a; font-weight: 600; }
+    .mq-rsn { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12.5px; line-height: 1.2; color: #d9c2a6; }
+    .mq-rsn svg { flex: 0 0 auto; width: 13px; height: 13px; opacity: .85; }
+    .mq-rsn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .mq-rsn.over { color: #ffb38a; }
+    /* Done sinks to the bottom, struck through. */
+    .mq-row.done .mq-nl b { color: #b9a58f; text-decoration: line-through; text-decoration-color: rgba(255,240,220,.55); }
+    .mq-row.done .mq-len { color: #b9a58f; opacity: .75; }
+    /* Workload's capacity picker: one big − time + instead of a button per level. */
+    .mq-capst { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 10px; border-radius: 16px;
+      background: var(--gs-ctl); border: 1px solid var(--gs-edge); }
+    .mq-capst button { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 14px; border: 1px solid rgba(255,158,44,.5); background: transparent;
+      color: var(--cyan); font: inherit; font-size: 26px; font-weight: 800; cursor: pointer; }
+    .mq-capst button:disabled { opacity: .3; cursor: default; }
+    .mq-capst span { flex: 1; text-align: center; }
+    .mq-capst b { display: block; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 34px; line-height: 1.05; color: var(--cyan); font-variant-numeric: tabular-nums; }
+    .mq-capst small { font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--ink-dim); }
+    /* The settings sheet (the ⚙): the mode, its settings, then the bonus and the lock. */
+    .mq-set-h { margin: 18px 2px 4px; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 22px; line-height: 1.15; color: var(--ink); }
+    .mq-set-h.top { margin-top: 4px; }
+    .mq-set-p { margin: 0 2px 12px; font-size: 14px; line-height: 1.4; color: var(--ink-dim); }
+    .mq-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--gs-ctl); border: 1px solid var(--gs-edge); }
+    .mq-seg button { height: 44px; border: 0; border-radius: 11px; background: transparent; color: var(--ink); cursor: pointer;
+      font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 19px; }
+    .mq-seg button.on { background: var(--cyan); color: #1a0f02; box-shadow: 0 0 12px rgba(255,158,44,.45); }
+    .mq-mode { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 10px; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,.12); background: var(--gs-ctl); color: var(--ink); font: inherit; text-align: left; }
+    .mq-mode.on { border: 2px solid var(--cyan); padding: 11px 13px; box-shadow: 0 0 14px rgba(255,158,44,.28); }
+    .mq-mode-i { flex: 0 0 34px; display: grid; place-items: center; color: var(--ink-dim); }
+    .mq-mode.on .mq-mode-i { color: var(--cyan); }
+    .mq-mode-i svg { width: 30px; height: 30px; }
+    .mq-mode b { display: block; font-size: 16.5px; font-weight: 800; }
+    .mq-mode b i { font-style: normal; font-weight: 600; color: var(--cyan); }
+    .mq-mode small { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.35; color: var(--ink-dim); }
+    .mq-mode:active { transform: scale(.99); }
+    .mq-sets { border-bottom: 1px solid var(--gs-edge); }
+    .mq-set { border-top: 1px solid var(--gs-edge); }
+    .mq-set-r { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 6px 2px; border: 0; background: transparent;
+      color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+    .mq-set-r:disabled { cursor: default; opacity: 1; }
+    .mq-set-i { flex: 0 0 24px; display: grid; place-items: center; color: var(--cyan); }
+    .mq-set-i svg { width: 22px; height: 22px; }
+    .mq-set-l { flex: 1; min-width: 0; font-size: 15px; }
+    .mq-set-v { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; color: var(--cyan); font-weight: 600; font-size: 15px; white-space: nowrap; }
+    .mq-set-v i { font-style: normal; font-size: 19px; line-height: 1; opacity: .8; transition: transform .2s; }
+    .mq-set.open .mq-set-v i { transform: rotate(90deg); }
+    .mq-set-ed { padding: 0 2px 14px 38px; animation: fadeUp .2s ease; }
+    .mq-set-ed .mq-ctls { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
+    .mq-set-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--ink-dim); }
+    .mq-info { display: flex; align-items: flex-start; gap: 12px; margin: 14px 0 4px; padding: 12px 14px; border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); font-size: 13.5px; line-height: 1.45; color: var(--ink-dim); }
+    .mq-info svg { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; }
+    .mq-info b { display: block; margin-top: 6px; color: #ffc27a; font-weight: 600; }
     /* The two headings under it: the week, then the routines. */
     .hx-head { display: flex; align-items: center; gap: 10px; margin: 0 2px 10px; }
     .hx-title { flex: 1; min-width: 0; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 22px; color: var(--ink); }
@@ -4907,6 +4988,7 @@ function defaultState() {
     goalReceiptSeen: '',  // the Monday of the last receipt shown on Home
     // Today's Goal, the Daily Meta Quota (see TODAY'S GOAL). Top-level like the goals.
     metaQuota: defaultMetaQuota(), // { level, min, max, up: { n, of }, down: { n, of }, since, curve }
+    metaWork: defaultMetaWork(),   // { mode: 'slots' | 'workload', level, since, start, inc, max, up, down } — see WORKLOAD
     metaDays: {},         // 'YYYY-MM-DD' → { level, show, need, picks, extras, metAt, result, … } — 60 kept
     goalRest: {},         // { [habitId]: 1–6 } — days Today's Goal leaves a goal's habit alone after it's done
     goalLocks: [],        // [{ id, at, days: [Sun … Sat], set }] — when Today's Goal closes, by weekday (THE LOCK). None = no lock
@@ -6226,6 +6308,7 @@ function load(raw) {
       .filter(w => w && /^\d{4}-\d{2}-\d{2}$/.test(String(w.week || '')) && Array.isArray(w.goals)).slice(-26);
     ['goalWeekDone', 'goalReceiptSeen'].forEach(k => { if (!/^\d{4}-\d{2}-\d{2}$/.test(String(merged[k] || ''))) merged[k] = ''; });
     merged.metaQuota = sanitizeMetaQuota(merged.metaQuota);
+    merged.metaWork = sanitizeMetaWork(merged.metaWork);
     merged.metaDays = sanitizeMetaDays(merged.metaDays, merged);
     merged.goalLocks = sanitizeGoalLocks(merged.goalLocks);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(merged.metaDone || ''))) merged.metaDone = '';
@@ -13597,7 +13680,7 @@ function renderGoals() {
           `<button data-gm="goal" data-id="${g.id}">${escapeHtml(goalEmoji(g))} ${escapeHtml(goalName(g))}</button>`).join('')}</div>` : '')
       + (goals.length ? '' : '<div class="gl-empty">No goals yet. A goal is an area you want to keep alive — Cello, French, Fitness — made of habits you already have, each with a weekly quota.</div>')
       + '<button class="sch-wide go" data-gm="newGoal">＋ New goal</button>'
-      + `<button class="sch-wide" data-gm="meta">🎯 Today's goal · Level ${metaCfg().level} — rules &amp; limits</button>`;
+      + `<button class="sch-wide" data-gm="metaSettings">🎯 Today's goal · ${metaMode() === 'workload' ? `${metaMins(metaCapAt(metaWork().level))} a day` : `Level ${metaCfg().level}`} — settings</button>`;
   }
   // The Mode button sits beside the title rather than after it: the description has to
   // follow the title directly to fold behind its ⓘ.
@@ -13650,7 +13733,7 @@ function renderHomeGoals() {
 }
 
 /* ---- the sheet: choosing a mode, editing one, editing a goal, a receipt ---- */
-let gmSheet = null;       // null, or { view: 'modes' | 'mode' | 'goal' | 'receipt' | 'meta' | 'metaSize' | 'metaPick' | 'metaLock', id, adding, week, back }
+let gmSheet = null;       // null, or { view: 'modes' | 'mode' | 'goal' | 'receipt' | 'meta' | 'metaSize' | 'metaPick' | 'metaLock' | 'metaSettings', id, adding, week, back }
 let gmDirty = false;      // something behind the sheet changed: repaint everything on close
 let gmInputSave = null;
 function openGm(view, id) { gmSheet = { view, id: id || null }; renderGmSheet(); }
@@ -13770,7 +13853,7 @@ function renderGmSheet() {
   if (gmSheet.view === 'receipt' && !week) { gmSheet = null; return renderGmSheet(); }
   if (gmSheet.view === 'metaPick' && !metaPickOpen(gmSheet.id)) { gmSheet = null; return renderGmSheet(); }
   const key = gmSheet.view + ':' + (gmSheet.id || gmSheet.week || ''), keep = sh.dataset.view === key ? sh.scrollTop : 0;
-  sh.innerHTML = '<div class="sch-grab"></div>' + (gmSheet.view === 'metaLock' ? metaLockSheetHTML() : gmSheet.view === 'metaSize' ? metaSizeSheetHTML() : gmSheet.view === 'meta' ? metaSheetHTML() : gmSheet.view === 'metaPick' ? metaPickSheetHTML(gmSheet.id) : gmSheet.view === 'modes' ? modeListHTML() : m ? modeEditHTML(m) : g ? goalEditHTML(g)
+  sh.innerHTML = '<div class="sch-grab"></div>' + (gmSheet.view === 'metaLock' ? metaLockSheetHTML() : gmSheet.view === 'metaSettings' ? metaSettingsHTML() : gmSheet.view === 'metaSize' ? metaSizeSheetHTML() : gmSheet.view === 'meta' ? metaSheetHTML() : gmSheet.view === 'metaPick' ? metaPickSheetHTML(gmSheet.id) : gmSheet.view === 'modes' ? modeListHTML() : m ? modeEditHTML(m) : g ? goalEditHTML(g)
     : gmHead(`🧾 ${goalWeekRange(week.week)}`) + receiptHTML(week));
   sh.dataset.view = key;
   sh.classList.add('show'); scrim.classList.add('show'); sh.setAttribute('aria-hidden', 'false');
@@ -13788,7 +13871,29 @@ function onGmClick(e) {
     case 'modes': gmSheet = { view: 'modes' }; break;
     case 'toGoals': SFX.click(); switchView('goals'); return;
     case 'meta': gmSheet = { view: 'meta' }; break;
-    case 'metaLock': gmSheet = { view: 'metaLock' }; break;
+    case 'metaLock': gmSheet = { view: 'metaLock', back: b.dataset.back || null }; break;
+    // Today's goal settings (the ⚙): a fresh open starts with every row folded.
+    case 'metaSettings': if (!gmSheet || gmSheet.view !== 'metaSettings') metaSetOpen = ''; gmSheet = { view: 'metaSettings', back: b.dataset.back || null }; break;
+    case 'metaSetRow': metaSetOpen = metaSetOpen === b.dataset.k ? '' : b.dataset.k; break;
+    case 'metaMode': {
+      if (!setMetaMode(b.dataset.v)) return;
+      metaSetOpen = ''; metaSync(); gmDirty = true;
+      const rec = metaToday(), wl = metaMode() === 'workload';
+      if (rec && rec.picks.length && metaRecMode(rec) === metaMode() && !rec.metAt)
+        toast(wl ? `⏱ Workload — today's card fills ${metaMins(rec.cap | 0)}` : `🎯 Slots — today's card asks for ${rec.need}`, 'var(--cyan)');
+      break;
+    }
+    case 'workSet': if (!editMetaWork(b.dataset.f, parseInt(b.dataset.v, 10))) return; metaSync(); gmDirty = true; break;
+    case 'workLv': {
+      // Less time than is done already meets today's goal for good (bonus included): undoable.
+      const v = parseInt(b.dataset.v, 10), was = metaToday(), wasMet = !!(was && was.metAt);
+      const snap = v < metaWork().level && !wasMet ? undoSnapshot() : null;
+      if (!setMetaWorkLevel(v)) return;
+      metaSync(); gmDirty = true;
+      const rec = metaToday();
+      if (snap && rec && rec.metAt) offerUndo(snap, `🎯 Down to ${metaMins(rec.cap | 0)}`);
+      break;
+    }
     case 'lockAdd': if (!goalLockAdd()) return; gmDirty = true; break;
     case 'lockDay': if (!goalLockDay(b.dataset.id, parseInt(b.dataset.d, 10))) return; gmDirty = true; break;
     case 'lockDel': {
@@ -13798,7 +13903,7 @@ function onGmClick(e) {
       break;
     }
     case 'metaLevel': if (!setMetaLevel(parseInt(b.dataset.v, 10))) return; metaSync(); gmDirty = true; break;
-    case 'metaSize': gmSheet = { view: 'metaSize' }; break;
+    case 'metaSize': gmSheet = { view: 'metaSize', back: b.dataset.back || null }; break;
     case 'metaRules': gmSheet = { view: 'meta', back: 'metaSize' }; break;
     case 'metaLv': {
       // Fewer than are done already meets today's goal for good (bonus included): undoable.
@@ -13986,6 +14091,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && gmSheet) c
                                          extras, subbed, metAt, result, done, newLevel, bonus, lockAt } }
      · state.metaDone  the last day judged
      · state.goalLocks when the goal closes, by weekday — see THE LOCK
+     · state.metaWork  Slots or Workload, and Workload's own level — see WORKLOAD
 
    Goal Speedrun is this list as a stack: speedrunStack() makes it on demand and
    stackById finds it. It is never saved into state.stacks, so nothing can edit it.
@@ -14020,7 +14126,8 @@ function sanitizeMetaDays(src, st) {
     const seen = new Set();
     return (Array.isArray(a) ? a : []).filter(p => p && typeof p.hid === 'string' && known.has(p.hid) && !seen.has(p.hid) && seen.add(p.hid))
       .map(p => Object.assign({ hid: p.hid, tier: int(p.tier, 1, 1),
-                   why: p.why && typeof p.why.text === 'string' ? { k: String(p.why.k || ''), text: p.why.text.slice(0, 120) } : null },
+                   why: p.why && typeof p.why.text === 'string' ? Object.assign({ k: String(p.why.k || ''), text: p.why.text.slice(0, 120) },
+                     typeof p.why.s === 'string' && p.why.s ? { s: p.why.s.slice(0, 60) } : {}) : null },   // s: the card's short line (metaWhy)
                    p.own === true ? { own: true } : {}));   // the user swiped this row's tier
   };
   Object.keys(src).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && src[d] && typeof src[d] === 'object').sort().slice(-60).forEach(d => {
@@ -14034,9 +14141,124 @@ function sanitizeMetaDays(src, st) {
     if (Number.isInteger(r.newLevel)) rec.newLevel = r.newLevel;
     if (Number.isInteger(r.bonus) && r.bonus > 0) rec.bonus = r.bonus;    // what finishing it paid
     if (Number.isFinite(r.lockAt)) rec.lockAt = r.lockAt;                  // when it closed (THE LOCK)
+    // A day made in Workload (WORKLOAD): the mode and the minutes it was filled to. A Slots
+    // day carries neither, exactly as before Workload existed.
+    if (r.mode === 'workload') { rec.mode = 'workload'; rec.cap = int(r.cap, 1, 60); }
     out[d] = rec;
   });
   return out;
+}
+
+/* ---- WORKLOAD (2026-12-09, from the user's "Today's Goal Settings" mockup) ----
+   Two ways for today's goal to grow, picked in its settings (the ⚙ on the card):
+     · Slots — the original, untouched: each level asks for one more task (the curve).
+     · Workload — each level adds time instead (by default 1h to start, +15 min a level, up
+       after 2 good days in a row, never past 3h). Today's list is filled most urgent first
+       with whatever fits in the day's capacity, each task counted at the length of the tier
+       its quota asks for (metaMinsAt) — so a day of short tasks asks for more of them, and a
+       day with long ones asks for fewer. Nothing smarter than that yet: no time of day, no
+       calendar. When nothing fits, the most urgent goes on anyway, so a day is never empty.
+   Each mode keeps its own level and its own count toward the next (Slots' in metaQuota,
+   Workload's here), so switching back and forth loses nothing: a day counts only toward the
+   mode it was made in, and a day of the other mode counts neither way (metaCount). The
+   day's record says which (`mode`, `cap`). A switch made once something on today's card
+   is done waits until tomorrow, so a switch can't finish a day (and pay its bonus) by itself.
+     · state.metaWork { mode: 'slots' | 'workload', level, since,
+                        start, inc, max (minutes), up: { n, of }, down: { n, of } }
+   Top-level, so a build from before it leaves it alone and simply stays on Slots. */
+function defaultMetaWork() {
+  return { mode: 'slots', level: 1, since: '', start: 60, inc: 15, max: 180, up: { n: 2, of: 2 }, down: { n: 2, of: 3 } };
+}
+// load()'s pass. Self-contained, like the others (see the boot dead-zone note).
+function sanitizeMetaWork(src) {
+  const d = defaultMetaWork(), s = src && typeof src === 'object' && !Array.isArray(src) ? src : {};
+  const int = (v, lo, hi, def) => Number.isInteger(v) ? Math.max(lo, Math.min(hi, v)) : def;
+  const start = int(s.start, 5, 720, d.start), inc = int(s.inc, 5, 240, d.inc), max = int(s.max, start, 960, Math.max(start, d.max));
+  const top = 1 + Math.ceil((max - start) / inc);
+  const rule = (r, dr) => { const of = int(r && r.of, 1, 14, dr.of); return { n: int(r && r.n, 1, of, Math.min(dr.n, of)), of }; };
+  return { mode: s.mode === 'workload' ? 'workload' : 'slots', level: int(s.level, 1, top, 1),
+           since: /^\d{4}-\d{2}-\d{2}$/.test(String(s.since || '')) ? s.since : '',
+           start, inc, max, up: rule(s.up, d.up), down: rule(s.down, d.down) };
+}
+function metaWork() {
+  if (!state.metaWork || typeof state.metaWork !== 'object' || Array.isArray(state.metaWork)) state.metaWork = defaultMetaWork();
+  return state.metaWork;
+}
+function metaMode() { return metaWork().mode === 'workload' ? 'workload' : 'slots'; }
+function metaRecMode(rec) { return rec && rec.mode === 'workload' ? 'workload' : 'slots'; }
+// Workload's levels: Level 1 is the starting capacity, each one up adds `inc`, the last is the most.
+function metaWorkTop(w) { w = w || metaWork(); return 1 + Math.ceil((w.max - w.start) / w.inc); }
+function metaCapAt(level, w) { w = w || metaWork(); return Math.min(w.max, w.start + (clamp(level, 1, metaWorkTop(w)) - 1) * w.inc); }
+// What a mode's level moves by — Slots: metaQuota, Workload: metaWork. Both have level,
+// since, up and down; the bounds differ (Slots has its own floor and ceiling).
+function metaProg(mode) { return mode === 'workload' ? metaWork() : metaCfg(); }
+function metaBounds(mode) { return mode === 'workload' ? { min: 1, max: metaWorkTop() } : { min: metaCfg().min, max: metaCfg().max }; }
+// A habit with no length anywhere counts as this many minutes toward a day's capacity.
+function metaUntimedMins() { return 15; }
+// How long a habit takes at a tier (1 = its easiest): that tier's length, else a length in
+// its name ("Cello 40 min"), else metaUntimedMins() — marked `est`, so the card can say "~".
+function metaMinsAt(h, tier) {
+  const lv = habitLevels(h), l = lv ? lv[clamp((tier | 0) - 1, 0, lv.length - 1)] : null;
+  const m = l ? l.minutes || 0 : h.timedMinutes || 0;
+  if (m > 0) return { mins: m, est: false };
+  const n = detectMinutes(l ? l.name || h.name : h.name);
+  return n > 0 ? { mins: n, est: false } : { mins: metaUntimedMins(), est: true };
+}
+// What the picks take at the tiers they ask for — what a Workload day is filled against.
+function metaPlanMins(rec) {
+  return ((rec && rec.picks) || []).reduce((sum, p) => {
+    const h = state.habits.find(x => x.id === p.hid);
+    return h ? sum + metaMinsAt(h, p.tier).mins : sum;
+  }, 0);
+}
+// Like metaTake, but only what fits in `room` minutes: the best that still fits each time,
+// spread across goals the same way. Short tasks can fill the gaps a long one leaves.
+function metaTakeFit(ranked, room, goalIds) {
+  const per = new Map(), pool = ranked.map(c => ({ c, m: metaMinsAt(c.h, c.tier).mins })), out = [];
+  const adj = x => x.c.score - 1.5 * (per.get(x.c.g.id) || 0);
+  (goalIds || []).forEach(id => per.set(id, (per.get(id) || 0) + 1));
+  for (;;) {
+    let best = -1;
+    pool.forEach((x, i) => { if (x.m <= room && (best < 0 || adj(x) > adj(pool[best]))) best = i; });
+    if (best < 0) break;
+    const x = pool.splice(best, 1)[0];
+    out.push(x.c); room -= x.m; per.set(x.c.g.id, (per.get(x.c.g.id) || 0) + 1);
+  }
+  return out;
+}
+// The user's controls. A level picked by hand starts a fresh count, as Slots' does.
+function setMetaMode(mode) {
+  const w = metaWork(), to = mode === 'workload' ? 'workload' : 'slots';
+  if (w.mode === to) return false;
+  logEvent('meta_mode_set', { from: w.mode, to });
+  w.mode = to; save();
+  return true;
+}
+function setMetaWorkLevel(level) {
+  const w = metaWork(), to = clamp(level, 1, metaWorkTop(w));
+  if (to === w.level) return false;
+  logEvent('meta_level_set', { mode: 'workload', from: w.level, to });
+  w.level = to; w.since = addDays(todayStr(), -1);
+  save();
+  return true;
+}
+// Changing the start, the step or the most keeps the capacity already earned — the level
+// moves so today's stays as near as it can — except at Level 1, which follows the start.
+function editMetaWork(field, v) {
+  const w = metaWork(), was = w.level, cap = metaCapAt(w.level, w);
+  if (!Number.isInteger(v)) return false;
+  if (field === 'start') { w.start = clamp(v, 5, 720); if (w.max < w.start) w.max = w.start; }
+  else if (field === 'inc') w.inc = clamp(v, 5, 240);
+  else if (field === 'max') w.max = clamp(v, w.start, 960);
+  else if (field === 'upN') w.up.n = clamp(v, 1, w.up.of);
+  else if (field === 'upOf') { w.up.of = clamp(v, 1, 14); w.up.n = Math.min(w.up.n, w.up.of); }
+  else if (field === 'downN') w.down.n = clamp(v, 1, w.down.of);
+  else if (field === 'downOf') { w.down.of = clamp(v, 1, 14); w.down.n = Math.min(w.down.n, w.down.of); }
+  else return false;
+  if (field === 'start' || field === 'inc' || field === 'max') w.level = was === 1 ? 1 : clamp(1 + Math.round((cap - w.start) / w.inc), 1, metaWorkTop(w));
+  if (metaCapAt(w.level, w) !== cap) w.since = addDays(todayStr(), -1);
+  save();
+  return true;
 }
 
 function metaCfg() {
@@ -14115,13 +14337,16 @@ function metaScore(c, recent) {
   const repeat = urgency >= 0.75 ? 0 : (recent[0].has(c.h.id) ? 1 : 0) + (recent[1].has(c.h.id) ? 0.5 : 0);
   return { urgency, pace, dormancy, repeat, score: 10 * urgency + 4 * pace + 1.5 * dormancy - 1.5 * repeat };
 }
-// Why a habit made the list, in words — the strongest reason only.
+// Why a habit made the list, in words — the strongest reason only. The unusual ones (a
+// deadline close, behind, gone quiet) also get `s`, a few words short enough for the card's
+// row (2026-12-09); the usual ones ("3 more this week") say nothing on the card.
 function metaWhy(c, s) {
   const days = n => n >= 7 ? 'a week or more' : `${n} day${n === 1 ? '' : 's'}`;
-  if (c.left <= 0) return { k: 'dormant', text: `Quota met — but not done in ${days(c.gap)}` };
-  if (s.urgency >= 1) return { k: 'tight', text: `${c.left} more needed and ${c.ahead} day${c.ahead === 1 ? '' : 's'} left to do ${c.left === 1 ? 'it' : 'them'}` };
-  if (s.pace > 0.15) return { k: 'behind', text: `Behind this week — ${c.before} of ${c.freq} so far` };
-  if (s.dormancy >= 0.6) return { k: 'dormant', text: `Not done in ${days(c.gap)}` };
+  if (c.left <= 0) return { k: 'dormant', text: `Quota met — but not done in ${days(c.gap)}`, s: `Not done in ${days(c.gap)}` };
+  if (s.urgency >= 1) return { k: 'tight', text: `${c.left} more needed and ${c.ahead} day${c.ahead === 1 ? '' : 's'} left to do ${c.left === 1 ? 'it' : 'them'}`,
+                               s: c.ahead <= 1 ? 'Last chance this week' : `${c.left} more · ${c.ahead} days left` };
+  if (s.pace > 0.15) return { k: 'behind', text: `Behind this week — ${c.before} of ${c.freq} so far`, s: `Behind · ${c.before} of ${c.freq} this week` };
+  if (s.dormancy >= 0.6) return { k: 'dormant', text: `Not done in ${days(c.gap)}`, s: `Not done in ${days(c.gap)}` };
   if (s.pace < -0.15) return { k: 'ahead', text: `Ahead this week — ${c.left} more to go` };
   return { k: 'left', text: `${c.left} more this week` };
 }
@@ -14263,7 +14488,7 @@ function metaLockSheetHTML() {
       }).join('')}</div>
       ${l.days.some(Boolean) ? '' : '<p class="lk-hint">Pick the days it locks.</p>'}
     </div>`).join('');
-  return gmHead('Lock') + `<div class="lk-now" data-lk-now>${metaLockNowHTML()}</div>${cards}
+  return gmHead('Lock', gmSheet && gmSheet.back) + `<div class="lk-now" data-lk-now>${metaLockNowHTML()}</div>${cards}
     ${list.length < 7 ? '<button class="sch-wide lk-add" data-gm="lockAdd">＋ Add a lock time</button>' : ''}
     <p class="sch-note">At its lock time today's goal closes: its tasks can't be started from the card, and nothing done after counts toward it.</p>`;
 }
@@ -14274,7 +14499,7 @@ function metaLockSheetHTML() {
    completion anywhere — the Habits tab, a stack, the Lock Screen — lands here. */
 let metaJustMet = 0;          // when today's goal was met with the app open: the celebration
 function metaSync() {
-  const today = todayStr(), cfg = metaCfg(), days = metaDays();
+  const today = todayStr(), cfg = metaCfg(), days = metaDays(), mode = metaMode(), w = metaWork();
   let rec = days[today], changed = false;
   // Past the lock (THE LOCK), a list made before it stays exactly as it was: nothing done
   // since counts, so nothing on it may move. Only a finish from before the lock that the
@@ -14284,13 +14509,22 @@ function metaSync() {
   if (!rec) {
     if (!goalList().length) return false;
     const size = metaSize(cfg.level);
-    rec = days[today] = { level: cfg.level, show: size.show, need: size.need, picks: [], extras: [], metAt: null };
+    // A Workload day (WORKLOAD) says so, with the minutes it's filled to; a Slots day is
+    // exactly what it always was.
+    rec = days[today] = mode === 'workload'
+      ? { mode: 'workload', level: w.level, cap: metaCapAt(w.level, w), show: 0, need: 0, picks: [], extras: [], metAt: null }
+      : { level: cfg.level, show: size.show, need: size.need, picks: [], extras: [], metAt: null };
     // Made after some of the day has gone by (the app opened late, a tick on the Lock
-    // Screen): what was already done today and was still wanted goes on first, so it counts.
+    // Screen): what was already done today and was still wanted goes on first, so it counts
+    // — as many as the day holds (in Workload, as many as fit).
     const none = [new Set(), new Set()];
-    metaCandidates(today).filter(c => c.doneToday && c.before < c.freq)
+    const early = metaCandidates(today).filter(c => c.doneToday && c.before < c.freq)
       .map(c => { const was = { ...c, left: c.left + 1 }; return { ...was, ...metaScore(was, none), why: metaWhy(was, metaScore(was, none)) }; })
-      .sort((a, b) => b.score - a.score).slice(0, size.show).forEach(c => rec.picks.push(metaPick(c)));
+      .sort((a, b) => b.score - a.score);
+    if (mode === 'workload') {
+      let room = rec.cap;
+      early.forEach(c => { const m = metaMinsAt(c.h, c.tier).mins; if (m <= room) { rec.picks.push(metaPick(c)); room -= m; } });
+    } else early.slice(0, size.show).forEach(c => rec.picks.push(metaPick(c)));
     changed = true;
   }
   if (!Array.isArray(rec.picks)) rec.picks = [];
@@ -14298,11 +14532,25 @@ function metaSync() {
   if (closed && !Number.isFinite(rec.lockAt)) { rec.lockAt = lockAt; changed = true; }
   if (hold) { if (metaMeet(rec, today)) changed = true; if (changed) save(); return changed; }
   const cands = new Map(metaCandidates(today).map(c => [c.h.id, c]));
-  const before = JSON.stringify([rec.picks, rec.extras, rec.need, rec.level]);
+  const before = JSON.stringify([rec.picks, rec.extras, rec.need, rec.level, rec.mode, rec.cap]);
   const subbed = new Set(rec.subbed || []);
+  const running = p => !!(state.habits.find(h => h.id === p.hid) || {}).timer;
+  // Switched between Slots and Workload (WORKLOAD): today's card follows while nothing on it
+  // is done — remade in the new mode, keeping only a task already running. Once something
+  // on it is done, the switch waits for tomorrow, so it can't finish the day by itself.
+  if (!rec.metAt && metaRecMode(rec) !== mode && !rec.picks.some(p => metaPickDone(p, today))) {
+    if (mode === 'workload') Object.assign(rec, { mode: 'workload', level: w.level, cap: metaCapAt(w.level, w), show: 0 });
+    else { delete rec.mode; delete rec.cap; Object.assign(rec, { level: cfg.level, show: metaSize(cfg.level).show }); }
+    rec.picks = rec.picks.filter(running);
+  }
+  const wl = metaRecMode(rec) === 'workload';
   // The level was changed by hand today, or a list made by an older build carries a spare:
-  // the list takes its new size, unless it's met.
-  if (!rec.metAt) { const size = metaSize(cfg.level); if (rec.level !== cfg.level || rec.show !== size.show) Object.assign(rec, { level: cfg.level, show: size.show }); }
+  // the list takes its new size, unless it's met. A Workload day follows Workload's level.
+  let shrink = false;
+  if (!rec.metAt) {
+    if (wl) { const cap = metaCapAt(w.level, w); if (rec.level !== w.level || rec.cap !== cap) { Object.assign(rec, { level: w.level, cap }); shrink = true; } }
+    else { const size = metaSize(cfg.level); if (rec.level !== cfg.level || rec.show !== size.show) Object.assign(rec, { level: cfg.level, show: size.show }); }
+  }
   // A pick stays if it's done, or if it's still on today, its quota still wants it, it isn't
   // resting (rest days set on it since the list was made), and it wasn't substituted.
   rec.picks = rec.picks.filter(p => metaPickDone(p, today)
@@ -14311,20 +14559,31 @@ function metaSync() {
   // Too many: the undone ones at the end — the list is in ranked order — leave first. One
   // that's running stays while anything else can go: a smaller goal picked mid-task
   // shouldn't take the task in hand off the card.
-  while (rec.picks.length > rec.show) {
+  const dropAt = () => {
     const open = rec.picks.map(p => !metaPickDone(p, today));
-    let i = rec.picks.map((p, k) => open[k] && !(state.habits.find(h => h.id === p.hid) || {}).timer).lastIndexOf(true);
-    if (i < 0) i = open.lastIndexOf(true);
-    if (i < 0) break;
-    rec.picks.splice(i, 1);
-  }
-  if (!rec.metAt && rec.picks.length < rec.show) {
+    const i = rec.picks.map((p, k) => open[k] && !running(p)).lastIndexOf(true);
+    return i < 0 ? open.lastIndexOf(true) : i;
+  };
+  // Workload made smaller by hand today: undone ones leave until what's left fits. One pick
+  // always stays — a single task longer than the day is still the day's task.
+  if (wl) while (shrink && rec.picks.length > 1 && metaPlanMins(rec) > rec.cap) { const i = dropAt(); if (i < 0) break; rec.picks.splice(i, 1); }
+  else while (rec.picks.length > rec.show) { const i = dropAt(); if (i < 0) break; rec.picks.splice(i, 1); }
+  if (!rec.metAt) {
     const have = new Set(rec.picks.map(p => p.hid));
     const goalIds = rec.picks.map(p => (goalOfHabit(p.hid) || {}).id).filter(Boolean);
-    metaTake(metaRanked(today).filter(c => !have.has(c.h.id) && !subbed.has(c.h.id)), rec.show - rec.picks.length, goalIds)
-      .forEach(c => rec.picks.push(metaPick(c)));
+    if (wl) {
+      // Workload: whatever still fits in the day, most urgent first. If nothing fits and the
+      // card is empty, the most urgent goes on anyway, so the day still asks for something.
+      const pool = metaRanked(today).filter(c => !have.has(c.h.id) && !subbed.has(c.h.id));
+      metaTakeFit(pool, rec.cap - metaPlanMins(rec), goalIds).forEach(c => rec.picks.push(metaPick(c)));
+      if (!rec.picks.length) metaTake(pool, 1).forEach(c => rec.picks.push(metaPick(c)));
+    } else if (rec.picks.length < rec.show) {
+      metaTake(metaRanked(today).filter(c => !have.has(c.h.id) && !subbed.has(c.h.id)), rec.show - rec.picks.length, goalIds)
+        .forEach(c => rec.picks.push(metaPick(c)));
+    }
   }
-  if (!rec.metAt) rec.need = Math.min(metaSize(rec.level).need, rec.picks.length);
+  // Workload asks for every task on the card; Slots for what its level asks.
+  if (!rec.metAt) rec.need = wl ? rec.picks.length : Math.min(metaSize(rec.level).need, rec.picks.length);
   if (metaMeet(rec, today)) changed = true;
   // Extra: unlocked once the day is met. The same kind of list — kept, and only topped
   // up when something on it stops being possible today.
@@ -14347,7 +14606,7 @@ function metaSync() {
       .sort((a, b) => a.restLeft - b.restLeft)
       .forEach(c => rec.extras.push({ ...metaPick(c), why: { k: 'rest', text: 'Resting after the last time it was done' } }));
   }
-  if (JSON.stringify([rec.picks, rec.extras, rec.need, rec.level]) !== before) changed = true;
+  if (JSON.stringify([rec.picks, rec.extras, rec.need, rec.level, rec.mode, rec.cap]) !== before) changed = true;
   if (changed) save();
   return changed;
 }
@@ -14375,7 +14634,16 @@ function metaSubNext(hid) {
   const rec = metaToday(); if (!rec) return null;
   const skip = new Set((rec.picks || []).concat(rec.extras || []).map(p => p.hid).concat(rec.subbed || [], hid));
   const goalIds = (rec.picks || []).filter(p => p.hid !== hid).map(p => (goalOfHabit(p.hid) || {}).id).filter(Boolean);
-  return metaTake(metaRanked(todayStr()).filter(c => !skip.has(c.h.id)), 1, goalIds)[0] || null;
+  let pool = metaRanked(todayStr()).filter(c => !skip.has(c.h.id));
+  // A Workload day (WORKLOAD): the swap fits in the time the one going out leaves, when
+  // anything does — if nothing does, the most urgent, as when the list was made.
+  if (metaRecMode(rec) === 'workload') {
+    const out = (rec.picks || []).find(p => p.hid === hid), oh = out && state.habits.find(x => x.id === hid);
+    const room = (rec.cap | 0) - metaPlanMins(rec) + (oh ? metaMinsAt(oh, out.tier).mins : 0);
+    const fits = pool.filter(c => metaMinsAt(c.h, c.tier).mins <= room);
+    if (fits.length) pool = fits;
+  }
+  return metaTake(pool, 1, goalIds)[0] || null;
 }
 // A pick a tap can still swap or change: on today's list, not done, the day not met yet.
 function metaPickOpen(hid) {
@@ -14397,26 +14665,31 @@ function metaSubstitute(hid) {
 /* ---- judging a day, and the level ---- */
 // How many of the last `of` days up to `d` came out as `result`, counting only days after
 // the last level change. Today counts as met the moment it is, never as missed.
-function metaCount(result, d, of) {
-  const cfg = metaCfg(), days = metaDays();
+// Each mode counts its own days (WORKLOAD): a day made in the other mode counts neither way,
+// so neither mode's progress can be moved by the other's days.
+function metaCount(result, d, of, mode) {
+  mode = mode === 'workload' ? 'workload' : 'slots';
+  const prog = metaProg(mode), days = metaDays();
   let n = 0;
   for (let i = 0; i < of; i++) {
     const day = addDays(d, -i);
-    if (cfg.since && day <= cfg.since) break;
+    if (prog.since && day <= prog.since) break;
     const r = days[day];
-    if (r && (r.result || (r.metAt ? 'met' : '')) === result) n++;
+    if (r && metaRecMode(r) === mode && (r.result || (r.metAt ? 'met' : '')) === result) n++;
   }
   return n;
 }
-function metaJudge(d, result) {
-  const cfg = metaCfg();
-  if (result === 'met' && cfg.level < cfg.max && metaCount('met', d, cfg.up.of) >= cfg.up.n) { cfg.level++; cfg.since = d; }
-  else if (result === 'missed' && cfg.level > cfg.min && metaCount('missed', d, cfg.down.of) >= cfg.down.n) { cfg.level--; cfg.since = d; }
+// A day moves the level of the mode it was made in, and only that one.
+function metaJudge(d, result, mode) {
+  mode = mode === 'workload' ? 'workload' : 'slots';
+  const p = metaProg(mode), b = metaBounds(mode);
+  if (result === 'met' && p.level < b.max && metaCount('met', d, p.up.of, mode) >= p.up.n) { p.level++; p.since = d; }
+  else if (result === 'missed' && p.level > b.min && metaCount('missed', d, p.down.of, mode) >= p.down.n) { p.level--; p.since = d; }
 }
 // Close out every day since the last look, oldest first. The first look only marks the
 // place: no day from before Today's Goal existed is judged.
 function rollMetaDays() {
-  const yest = addDays(todayStr(), -1), cfg = metaCfg(), days = metaDays();
+  const yest = addDays(todayStr(), -1), days = metaDays();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(state.metaDone || '')) { state.metaDone = yest; return true; }
   let changed = false;
   for (let d = addDays(state.metaDone, 1), n = 0; d <= yest && n < 60; d = addDays(d, 1), n++) {
@@ -14424,10 +14697,10 @@ function rollMetaDays() {
     if (rec && !rec.result) {
       rec.done = (rec.picks || []).filter(p => metaPickDone(p, d)).length;
       rec.result = !rec.need ? 'rest' : rec.metAt || rec.done >= rec.need ? 'met' : 'missed';
-      const from = cfg.level;
-      metaJudge(d, rec.result);
-      rec.newLevel = cfg.level;
-      if (cfg.level !== from) logEvent('meta_level_changed', { date: d, from, to: cfg.level, result: rec.result });
+      const mode = metaRecMode(rec), prog = metaProg(mode), from = prog.level;
+      metaJudge(d, rec.result, mode);
+      rec.newLevel = prog.level;
+      if (prog.level !== from) logEvent('meta_level_changed', Object.assign({ date: d, from, to: prog.level, result: rec.result }, mode === 'workload' ? { mode } : {}));
     }
     state.metaDone = d; changed = true;
   }
@@ -14436,10 +14709,10 @@ function rollMetaDays() {
   if (keys.length > 60) keys.slice(0, keys.length - 60).forEach(k => delete days[k]);
   return changed;
 }
-// Where the two counts stand right now, for the sheet.
-function metaProgress() {
-  const cfg = metaCfg(), today = todayStr();
-  return { up: metaCount('met', today, cfg.up.of), down: metaCount('missed', addDays(today, -1), cfg.down.of) };
+// Where the two counts stand right now, for the sheet — Slots', or the mode asked for.
+function metaProgress(mode) {
+  const p = metaProg(mode), today = todayStr();
+  return { up: metaCount('met', today, p.up.of, mode), down: metaCount('missed', addDays(today, -1), p.down.of, mode) };
 }
 
 /* ---- the user's controls ---- */
@@ -14505,6 +14778,48 @@ function speedrunRunSub() {
 let metaExtrasOpen = true;
 let metaCheered = '';         // the day the celebration last played, so a repaint can't replay it
 function metaMins(m) { return m < 60 ? `${m} min` : fmtMins(m); }
+// Line icons for the card and its settings (2026-12-09), drawn in the text's own colour.
+function metaIcon(name) {
+  const P = {
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    layers: '<path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',
+    timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5M12 2v3"/>',
+    grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+    plus: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',
+    trophy: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 6h3v1.5A3.5 3.5 0 0 1 16.5 11M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11"/>',
+    down: '<path d="m3 7 6.5 6.5 4-4L21 17"/><path d="M15 17h6v-6"/>',
+    range: '<path d="M7 20V4M3.5 7.5 7 4l3.5 3.5M17 4v16M13.5 16.5 17 20l3.5-3.5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    bars: '<path d="M4 20v-6M10 20V10M16 20V6M22 20H2"/>',
+    sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4.5M12 8h.01"/>',
+    lock: '<rect x="4.5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>',
+    coin: '<circle cx="12" cy="12" r="9"/><path d="M14.8 9.2A3 3 0 0 0 12 8c-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2a3 3 0 0 1-2.8-1.2M12 6.5V8M12 16v1.5"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M16 3v4M8 3v4M3.5 10h17"/>',
+  };
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;
+}
+// How long a row says it takes: the rung it's on while it's to do (metaTierIdx — the tier
+// asked, unless swiped or running), the tier that counted once it's done. The card's
+// "≈ 1h 45m" is these added up.
+function metaRowMins(p, h) {
+  if (metaPickDone(p, todayStr())) return metaMinsAt(h, p.tier);
+  const i = metaTierIdx(p, h);
+  return metaMinsAt(h, i === null ? p.tier : i + 1);
+}
+function metaTotalMins(rec) {
+  return ((rec && rec.picks) || []).reduce((sum, p) => { const h = state.habits.find(x => x.id === p.hid); return h ? sum + metaRowMins(p, h).mins : sum; }, 0);
+}
+// The short line under a row's name, only when the pick was unusual: a deadline close,
+// behind, gone quiet (metaWhy's `s`) — or, on a Workload day, one task longer than the
+// whole day. A usual pick says nothing.
+function metaRowWhy(p, h, rec) {
+  if (rec && metaRecMode(rec) === 'workload' && (rec.picks || []).length === 1 && rec.picks[0].hid === p.hid
+      && metaMinsAt(h, p.tier).mins > (rec.cap | 0)) return { over: true, text: `Longer than today's ${metaMins(rec.cap | 0)}, but the most urgent` };
+  const w = p.why; if (!w) return null;
+  if (w.s) return { text: w.s };
+  return ['tight', 'behind', 'dormant'].includes(w.k) ? { text: w.text } : null;
+}
 // What a pick is called: the tier its quota asks for, so the card names what counts.
 function metaName(p, h) {
   const lv = habitLevels(h), l = lv ? lv[clamp(p.tier - 1, 0, lv.length - 1)] : null;
@@ -14569,6 +14884,8 @@ function metaRowHTML(p) {
   // multiplier included — so a pick's tokens can be seen without leaving the card (asked for
   // 2026-11-19). Done or running, it's the rung the habit is on.
   const role = habitRole(h), pillCls = role === 'other' ? '' : ` r-${role}`;
+  const why = done || restLeft || t ? null : metaRowWhy(p, h, metaToday());
+  const whyLine = why ? `<span class="mq-rsn${why.over ? ' over' : ''}">${metaIcon('cal')}<span>${escapeHtml(why.text)}</span></span>` : '';
   const payAt = i => { const l = lv ? lv[clamp(done || t ? (idx ?? want) : i, 0, lv.length - 1)] : null;
     return `<span class="hrow-reward${pillCls}">+${habitFocusReward(h, l ? l.reward : h.reward)} <i class="tok"></i></span>`; };
   const pane = (i, chevs) => {
@@ -14580,8 +14897,12 @@ function metaRowHTML(p) {
     // its tier and its length (or the running clock). The pill leads, so the token amounts
     // line up down the card whether a habit has tiers or not. The user asked for it this
     // way on 2026-11-19 — one line held too much once the reward was on it.
-    const meta = payAt(i) + (due || tag + (clock || (mins && !detectMinutes(nm) ? `<small>${metaMins(mins)}</small>` : ''))) + folder;
-    return `<span class="mq-n"><b>${escapeHtml(nm)}</b><span class="mq-meta">${meta}</span></span>${ch}`;
+    // Since 2026-12-09 (the user's mockup) the length sits beside the name — "Homework — 45 min"
+    // — unless the name already says it, and a line under it says why, when the pick was unusual.
+    const len = metaMinsAt(h, done ? p.tier : i + 1), lenTxt = len.mins && !detectMinutes(nm)
+      ? `<span class="mq-len${len.est ? ' est' : ''}"${len.est ? ` title="No length set — counted as ${len.mins} min"` : ''}>— ${len.est ? '~' : ''}${metaMins(len.mins)}</span>` : '';
+    const meta = payAt(i) + (due || tag + clock) + folder;
+    return `<span class="mq-n"><span class="mq-nl"><b>${escapeHtml(nm)}</b>${lenTxt}</span>${whyLine}<span class="mq-meta">${meta}</span></span>${ch}`;
   };
   // Swipeable while it's still to do. Done or running, the row shows the one rung that matters.
   const body = lv && lv.length > 1 && !done && !t && !isComplete(h) && !shut
@@ -14596,11 +14917,17 @@ function metaRowHTML(p) {
 function renderHomeMeta() {
   const box = $('#homeMeta'); if (!box) return;
   const rec = metaToday();
-  // Top right: the lock (THE LOCK). The level used to sit beside the heading; its settings
-  // open from the Goals sheet ("Today's goal · Level N — rules & limits").
+  // The top (2026-12-09, the user's mockup): ⚙ opens the settings (Slots or Workload, and
+  // the rest), and top right is the level with about how long today's tasks take — a tap
+  // opens the size picker. The lock (THE LOCK) sits under it on a day that has one; with no
+  // lock today it's in the settings instead of an "Off" box.
   const lk = metaLockChip(), shut = lk.cls === 'shut';
-  const chip = `<button class="mq-lk${lk.cls ? ` ${lk.cls}` : ''}" data-gm="metaLock" aria-label="${shut ? `Today's goal locked at ${lk.v}` : lk.cls === 'off' ? 'Lock: off' : `Today's goal locks in ${lk.v}`} — lock settings"><small>${lk.k}</small><b>${lk.v}</b></button>`;
-  const head = `<div class="mq-k"><span>Today's goal</span>${chip}</div>`;
+  const chip = lk.cls === 'off' ? '' : `<button class="mq-lk${lk.cls ? ` ${lk.cls}` : ''}" data-gm="metaLock" aria-label="${shut ? `Today's goal locked at ${lk.v}` : `Today's goal locks in ${lk.v}`} — lock settings"><small>${lk.k}</small><b>${lk.v}</b></button>`;
+  const wl = rec ? metaRecMode(rec) === 'workload' : metaMode() === 'workload';
+  const level = rec ? rec.level : metaProg(metaMode()).level, total = metaTotalMins(rec);
+  const lvBox = `<button class="mq-lk mq-lvb" data-gm="metaSize" aria-label="Level ${level}${total ? `, about ${fmtMins(total)} of tasks today` : ''} — change today's goal"><small>Level ${level}</small><b>${total ? `≈ ${fmtMins(total)}` : '—'}</b></button>`;
+  const gear = `<button class="mq-gear" data-gm="metaSettings" aria-label="Today's goal settings">${metaIcon('gear')}</button>`;
+  const head = (title, sub) => `<div class="mq-head${chip ? ' lk' : ''}"><div class="mq-k"><span>Today's goal</span>${gear}</div>${lvBox}${title}${chip}${sub ? `<p class="mq-sub">${sub}</p>` : ''}</div>`;
   if (!goalList().length) {
     box.innerHTML = `<div class="mq-card"><div class="mq-k"><span>Today's goal</span></div><div class="mq-title">Set your first goal</div>
       <p class="mq-sub">Put a few habits in a goal with a weekly quota, and this card picks the ones worth doing each day.</p>
@@ -14608,16 +14935,19 @@ function renderHomeMeta() {
     return;
   }
   // The heading is the way in to how many it asks for (metaSizeSheetHTML): a tap on
-  // "Complete 3 tasks" opens the size picker.
-  const sizeBtn = (text, label) => `<button class="mq-title" data-gm="metaSize" aria-label="${label} — change how many tasks today's goal asks for">${text}</button>`;
+  // "4 tasks for today" opens the size picker — on a Workload day, the capacity.
+  const sizeBtn = (text, label) => `<button class="mq-title" data-gm="metaSize" aria-label="${label} — change ${wl ? 'how much time' : 'how many tasks'} today's goal asks for">${text}</button>`;
   if (!rec || !rec.picks.length) {
-    box.innerHTML = `<div class="mq-card">${head}${sizeBtn('Nothing needed today', 'Nothing needed today')}
-      <p class="mq-sub">Every quota is met for the week, or nothing in a goal is on today. Today counts neither way.</p></div>`;
+    box.innerHTML = `<div class="mq-card">${head(sizeBtn('Nothing needed today', 'Nothing needed today'),
+      'Every quota is met for the week, or nothing in a goal is on today. Today counts neither way.')}</div>`;
     return;
   }
   const today = todayStr(), n = rec.picks.length, need = rec.need, met = !!rec.metAt;
   const done = rec.picks.filter(p => metaPickDone(p, today)).length, shown = Math.min(done, need);
-  const title = need === n ? `Complete ${n} task${n === 1 ? '' : 's'}` : `Complete ${need} of ${n} tasks`;
+  const title = need === n ? `${n} task${n === 1 ? '' : 's'} for today` : `Complete ${need} of ${n} tasks`;
+  const sub = wl ? `Most urgent first, filled to your ${metaMins(rec.cap | 0)} capacity` : 'Prioritized for your schedule and deadlines';
+  // One list, whatever put each habit on it; what's done sinks to the bottom (in its order).
+  const isDone = p => metaPickDone(p, today) ? 1 : 0, order = list => list.slice().sort((a, b) => isDone(a) - isDone(b));
   const bar = `<div class="mq-bar${met ? ' met' : ''}" role="progressbar" aria-label="Today's goal" aria-valuemin="0" aria-valuemax="${need}" aria-valuenow="${shown}">
       <i style="width:${need ? Math.round(shown / need * 100) : 0}%"></i><b>${shown} / ${need}${met ? ' ✓' : ''}${met && rec.bonus ? ` · +${rec.bonus} ${TOK_ICON}` : ''}</b></div>`;
   let after;
@@ -14627,13 +14957,14 @@ function renderHomeMeta() {
   if (!met && shut) after = `<div class="mq-lock"><span aria-hidden="true">🔒</span> <span>Closed at ${lk.v} — ${shown ? `${shown} of ${need}` : 'none'} done in time</span></div>`;
   else if (!met) after = `<div class="mq-lock"><span aria-hidden="true">🔒</span> <span>${pay ? `${all} for <b class="mq-pay">+${pay} ${TOK_ICON}</b> and` : 'Complete today\'s goal to unlock'} extra progress</span> <span aria-hidden="true">↓</span></div>`;
   else {
-    const rows = (rec.extras || []).slice().sort((a, b) => metaResting(a.hid) - metaResting(b.hid)).map(metaRowHTML).join('');
+    const rank = p => isDone(p) ? 2 : metaResting(p.hid) ? 1 : 0;
+    const rows = (rec.extras || []).slice().sort((a, b) => rank(a) - rank(b)).map(metaRowHTML).join('');
     after = `<div class="mq-extra"><button class="mq-extra-h" data-mq="extras" aria-expanded="${metaExtrasOpen}">
         <span>Extra progress (optional)</span><span class="mq-caret${metaExtrasOpen ? ' up' : ''}" aria-hidden="true">⌃</span></button>
       ${metaExtrasOpen ? rows || '<div class="mq-none">Nothing else is left for today. The rest of the day is yours.</div>' : ''}</div>`;
   }
-  box.innerHTML = `<div class="mq-card${met ? ' met' : ''}${shut ? ' locked' : ''}">${head}${sizeBtn(title, title)}
-    <div class="mq-rows">${rec.picks.map(metaRowHTML).join('')}</div>${bar}${after}</div>`;
+  box.innerHTML = `<div class="mq-card${met ? ' met' : ''}${shut ? ' locked' : ''}">${head(sizeBtn(title, title), sub)}
+    <div class="mq-rows">${order(rec.picks).map(metaRowHTML).join('')}</div>${bar}${after}</div>`;
   const fresh = met && metaJustMet && Date.now() - metaJustMet < 4000;
   // metaSync already added the bonus; the balance shows it here. Outside the once-a-day
   // cheer below, because a goal met again after an Undo is paid again (the Undo took the
@@ -14723,6 +15054,7 @@ function metaSizeNowHTML() {
   const tasks = k => `${k} task${k === 1 ? '' : 's'}`;
   const next = rec && rec.level === cfg.level ? 'A new number starts tomorrow.' : `Tomorrow's asks for <b>${tasks(want)}</b>.`;
   if (!rec || !rec.picks.length) return `Nothing is needed today. Tomorrow's asks for <b>${tasks(want)}</b>.`;
+  if (metaRecMode(rec) !== 'slots') return `Today's card stays on Workload — ${rec.metAt ? 'it\'s done for today' : metaLocked() ? 'it closed for today' : 'some of it is already done'}. Slots starts tomorrow, asking for <b>${tasks(want)}</b>.`;
   if (rec.metAt) return `Today's goal is done ✓ ${next} Extra progress is open if you want more today.`;
   if (metaLocked()) return `Today's goal closed at ${metaLockChip().v}. ${next}`;
   const done = rec.picks.filter(p => metaPickDone(p, today)).length, n = rec.picks.length;
@@ -14730,6 +15062,7 @@ function metaSizeNowHTML() {
   return `Today's card changes as you pick: it asks for <b>${tasks(rec.need)}</b>, ${done} done so far.${short}`;
 }
 function metaSizeSheetHTML() {
+  if (metaMode() === 'workload') return metaCapSheetHTML();
   const cfg = metaCfg(), top = metaCurve().length, rec = metaToday(), today = todayStr(), size = metaSize(cfg.level);
   const tasks = k => `${k} task${k === 1 ? '' : 's'}`, days = k => `${k} day${k === 1 ? '' : 's'}`;
   let lvs = '';
@@ -14743,7 +15076,7 @@ function metaSizeSheetHTML() {
     return `<li${done ? ' class="done"' : ''}><span class="stk-emoji" aria-hidden="true">${escapeHtml(h.emoji || '⭐')}</span>
       <span><b>${escapeHtml(metaName(p, h).name)}</b><small>${done ? 'Done ✓' : h.timer ? 'Running' : 'To do'}</small></span></li>`;
   }).join('') : '';
-  return gmHead('Today\'s goal')
+  return gmHead('Today\'s goal', gmSheet && gmSheet.back)
     + `<div class="stk-ed-h">Tasks a day</div>
       <div class="mq-lvps" role="radiogroup" aria-label="Tasks a day">${lvs}</div>
       <div class="mq-lvp-cap"><b>Level ${cfg.level}</b> · ${size.show > size.need ? `shows ${size.show}, asks for ${size.need}` : `${tasks(size.need)} a day`}</div>
@@ -14751,6 +15084,117 @@ function metaSizeSheetHTML() {
       ${list ? `<div class="stk-ed-h">On today's card</div><ul class="mq-why">${list}</ul>` : ''}
       <p class="sch-note">It still moves by itself between Level ${cfg.min} and Level ${cfg.max}: up after ${days(cfg.up.n)} you finish it in any ${days(cfg.up.of)}, down after ${days(cfg.down.n)} you miss it in any ${days(cfg.down.of)}. Picking a number here starts that count again, and one past those limits moves the limit with it.</p>
       <button class="sch-wide" data-gm="metaRules">Rules &amp; limits <span aria-hidden="true">›</span></button>`;
+}
+
+/* ---- Workload's capacity picker (WORKLOAD) ----
+   The same way in as the size picker — a tap on the title or the level box — but one
+   − time + instead of a button per level, since a day can climb a long way in 15 minutes. */
+function metaCapNowHTML() {
+  const w = metaWork(), rec = metaToday(), today = todayStr(), cap = metaMins(metaCapAt(w.level, w));
+  if (!rec || !rec.picks.length) return `Nothing is needed today. Tomorrow's goal fills <b>${cap}</b>.`;
+  if (metaRecMode(rec) !== 'workload') return `Today's card stays on Slots — ${rec.metAt ? 'it\'s done for today' : metaLocked() ? 'it closed for today' : 'some of it is already done'}. Workload starts tomorrow, at <b>${cap}</b>.`;
+  const next = rec.level === w.level ? 'A new capacity starts tomorrow.' : `Tomorrow's fills <b>${cap}</b>.`;
+  if (rec.metAt) return `Today's goal is done ✓ ${next} Extra progress is open if you want more today.`;
+  if (metaLocked()) return `Today's goal closed at ${metaLockChip().v}. ${next}`;
+  const done = rec.picks.filter(p => metaPickDone(p, today)).length, n = rec.picks.length, plan = metaPlanMins(rec);
+  const over = n === 1 && plan > rec.cap ? ' Its one task is longer than that, but it\'s the most urgent.' : '';
+  return `Today's card changes as you pick: <b>${n} task${n === 1 ? '' : 's'}</b>, about ${metaMins(plan)} of ${metaMins(rec.cap | 0)}, ${done} done so far.${over}`;
+}
+function metaCapSheetHTML() {
+  const w = metaWork(), top = metaWorkTop(w), rec = metaToday(), today = todayStr(), cap = metaCapAt(w.level, w);
+  const list = rec && metaRecMode(rec) === 'workload' ? rec.picks.map(p => {
+    const h = state.habits.find(x => x.id === p.hid); if (!h) return '';
+    const done = metaPickDone(p, today), m = metaRowMins(p, h);
+    return `<li${done ? ' class="done"' : ''}><span class="stk-emoji" aria-hidden="true">${escapeHtml(h.emoji || '⭐')}</span>
+      <span><b>${escapeHtml(metaName(p, h).name)}</b><small>${done ? 'Done ✓' : h.timer ? 'Running' : 'To do'} · ${m.est ? '~' : ''}${metaMins(m.mins)}</small></span></li>`;
+  }).join('') : '';
+  return gmHead('Today\'s goal', gmSheet && gmSheet.back)
+    + `<div class="stk-ed-h">Daily capacity</div>
+      <div class="mq-capst">
+        <button data-gm="workLv" data-v="${w.level - 1}" ${w.level > 1 ? '' : 'disabled'} aria-label="Less time — ${metaMins(metaCapAt(w.level - 1, w))}">−</button>
+        <span><b>${metaMins(cap)}</b><small>Level ${w.level} of ${top}</small></span>
+        <button data-gm="workLv" data-v="${w.level + 1}" ${w.level < top ? '' : 'disabled'} aria-label="More time — ${metaMins(metaCapAt(w.level + 1, w))}">+</button></div>
+      <div class="lk-now"><span>${metaCapNowHTML()}</span></div>
+      ${list ? `<div class="stk-ed-h">On today's card</div><ul class="mq-why">${list}</ul>` : ''}
+      <p class="sch-note">It still moves by itself, ${metaMins(w.inc)} at a time: up after ${metaRuleText(w.up, 'up')}, down after ${metaRuleText(w.down, 'down')}, between ${metaMins(w.start)} and ${metaMins(w.max)}. Picking a capacity here starts that count again.</p>
+      <button class="sch-wide" data-gm="metaSettings" data-back="metaSize">Settings <span aria-hidden="true">›</span></button>`;
+}
+// "2 days in a row", "5 of 7 days"; "2 missed of 3".
+function metaRuleText(r, way) {
+  if (way === 'down') return r.n === r.of ? `${r.n} missed in a row` : `${r.n} missed of ${r.of}`;
+  return r.n === r.of ? `${r.n} day${r.n === 1 ? '' : 's'} in a row` : `${r.n} of ${r.of} days`;
+}
+
+/* ---- the settings (the ⚙ on the card, 2026-12-09, the user's mockup) ----
+   Slots or Workload first, then that mode's own settings, then what both share: the bonus
+   for finishing and the lock. A row with a value opens a stepper under it; one that leads
+   somewhere opens that sheet, with ‹ back here. */
+let metaSetOpen = '';       // the settings row whose stepper is open, or ''
+// A − value + stepper. `gm` is what a tap does (metaSet: Slots' rules; workSet: Workload's),
+// `step` how far it goes, `show` how the value reads.
+function metaStepHTML(gm, f, v, lo, hi, step, label, show) {
+  return `<div class="mq-ctl"><small>${label}</small><span class="gm-stepper">
+      <button data-gm="${gm}" data-f="${f}" data-v="${Math.max(lo, v - step)}" ${v > lo ? '' : 'disabled'} aria-label="${label}: less">−</button><b>${show ? show(v) : v}</b>
+      <button data-gm="${gm}" data-f="${f}" data-v="${Math.min(hi, v + step)}" ${v < hi ? '' : 'disabled'} aria-label="${label}: more">+</button></span></div>`;
+}
+function metaSettingsHTML() {
+  const mode = metaMode(), wl = mode === 'workload', w = metaWork(), cfg = metaCfg(), rec = metaToday();
+  const seg = [['slots', 'Slots'], ['workload', 'Workload']].map(([m, t]) =>
+    `<button class="${m === mode ? 'on' : ''}" data-gm="metaMode" data-v="${m}" role="radio" aria-checked="${m === mode}">${t}</button>`).join('');
+  const card = (m, icon, t, d) => `<button class="mq-mode${m === mode ? ' on' : ''}" data-gm="metaMode" data-v="${m}" aria-pressed="${m === mode}">
+      <span class="mq-mode-i">${metaIcon(icon)}</span><span><b>${t}${m === mode ? ' <i>(Current)</i>' : ''}</b><small>${d}</small></span></button>`;
+  const row = (k, icon, label, value, ed, go) => {
+    const open = !!ed && metaSetOpen === k;
+    const act = ed ? `data-gm="metaSetRow" data-k="${k}" aria-expanded="${open}"` : go ? `data-gm="${go}" data-back="metaSettings"` : 'disabled';
+    return `<div class="mq-set${open ? ' open' : ''}"><button class="mq-set-r" ${act}><span class="mq-set-i">${metaIcon(icon)}</span>
+      <span class="mq-set-l">${label}</span><span class="mq-set-v">${value}${ed || go ? '<i aria-hidden="true">›</i>' : ''}</span></button>${open ? `<div class="mq-set-ed">${ed}</div>` : ''}</div>`;
+  };
+  const two = (a, b) => `<div class="mq-ctls">${a}${b}</div>`;
+  let rows;
+  if (wl) {
+    const cap = metaCapAt(w.level, w);
+    rows = row('wNow', 'timer', 'Capacity now', `${metaMins(cap)} · Lv ${w.level}`, '', 'metaSize')
+      + row('wStart', 'clock', 'Starting daily capacity', metaMins(w.start), two(metaStepHTML('workSet', 'start', w.start, 15, 720, 15, 'Start at', metaMins), ''))
+      + row('wInc', 'bars', 'Capacity increase per level', `+${metaMins(w.inc)}`, two(metaStepHTML('workSet', 'inc', w.inc, 5, 120, 5, 'Each level adds', metaMins), ''))
+      + row('wUp', 'trophy', 'Level up requirement', metaRuleText(w.up, 'up'),
+          two(metaStepHTML('workSet', 'upN', w.up.n, 1, w.up.of, 1, 'Good days'), metaStepHTML('workSet', 'upOf', w.up.of, w.up.n, 14, 1, 'Out of')))
+      + row('wDown', 'down', 'Level down requirement', metaRuleText(w.down, 'down'),
+          two(metaStepHTML('workSet', 'downN', w.down.n, 1, w.down.of, 1, 'Missed days'), metaStepHTML('workSet', 'downOf', w.down.of, w.down.n, 14, 1, 'Out of')))
+      + row('wMax', 'sliders', 'Maximum capacity', metaMins(w.max), two(metaStepHTML('workSet', 'max', w.max, w.start, 720, 15, 'Never past', metaMins), ''));
+  } else {
+    const c = metaCurve(), size = metaSize(cfg.level), steps = c.slice(1).map((r, i) => r[1] - c[i][1]);
+    const per = steps.length && steps.every(s => s === steps[0]) ? `+${steps[0]} slot${steps[0] === 1 ? '' : 's'}` : 'Varies';
+    rows = row('sNow', 'grid', 'Slots now', `${size.need} slot${size.need === 1 ? '' : 's'} · Lv ${cfg.level}`, '', 'metaSize')
+      + row('sPer', 'plus', 'Slots gained per level', per)
+      + row('sUp', 'trophy', 'Level up requirement', metaRuleText(cfg.up, 'up'),
+          two(metaStepHTML('metaSet', 'upN', cfg.up.n, 1, cfg.up.of, 1, 'Good days'), metaStepHTML('metaSet', 'upOf', cfg.up.of, cfg.up.n, 14, 1, 'Out of')))
+      + row('sDown', 'down', 'Level down requirement', metaRuleText(cfg.down, 'down'),
+          two(metaStepHTML('metaSet', 'downN', cfg.down.n, 1, cfg.down.of, 1, 'Missed days'), metaStepHTML('metaSet', 'downOf', cfg.down.of, cfg.down.n, 14, 1, 'Out of')))
+      + row('sRange', 'range', 'Lowest to highest level', `Lv ${cfg.min}–${cfg.max}`,
+          two(metaStepHTML('metaSet', 'min', cfg.min, 1, cfg.max, 1, 'Lowest'), metaStepHTML('metaSet', 'max', cfg.max, cfg.min, c.length, 1, 'Highest')));
+  }
+  // Today's card keeps the mode it was made in once some of it is done (see metaSync).
+  const was = rec && rec.picks.length ? metaRecMode(rec) : mode;
+  const pend = was !== mode ? `Today's card stays on ${was === 'workload' ? 'Workload' : 'Slots'} — ${rec.metAt ? 'it\'s done for today' : metaLocked() ? 'it closed for today' : 'some of it is already done'}. ${wl ? 'Workload' : 'Slots'} starts tomorrow.` : '';
+  const b = cfg.bonus | 0, lt = metaLockAt(todayStr());
+  const lockV = lt === null ? (goalLockList().some(l => l.days.some(Boolean)) ? 'Not today' : 'Off')
+    : `${Date.now() >= lt ? 'Closed ' : ''}${fmtMinOfDay(new Date(lt).getHours() * 60 + new Date(lt).getMinutes())}`;
+  const bonusEd = `<div class="mq-ctls"><div class="mq-ctl"><small>Tokens for finishing</small><span class="gm-stepper">
+      <button data-gm="metaStep" data-f="bonus" data-d="-1" ${b > 0 ? '' : 'disabled'} aria-label="Tokens for finishing: fewer">−</button><input class="gm-step-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" data-meta-in="bonus" value="${b}" aria-label="Tokens for finishing">
+      <button data-gm="metaStep" data-f="bonus" data-d="1" ${b < 999 ? '' : 'disabled'} aria-label="Tokens for finishing: more">+</button></span></div></div>
+    <p class="mq-set-note">Paid once, when every task on the card is done — never task by task.</p>`;
+  return gmHead('Today\'s Goal Settings', gmSheet && gmSheet.back)
+    + `<div class="mq-set-h top">Progression Mode</div><p class="mq-set-p">Choose how your daily goal levels up.</p>
+      <div class="mq-seg" role="radiogroup" aria-label="Progression mode">${seg}</div>
+      ${card('slots', 'layers', 'Slots', 'Level up by adding more habit slots to your daily goal (e.g., 3 → 4 → 5 tasks).')}
+      ${card('workload', 'timer', 'Workload', `Level up by increasing your daily time capacity (e.g., +${metaMins(w.inc)} per level).`)}
+      <div class="mq-set-h">${wl ? 'Workload Settings' : 'Slot Settings'}</div>
+      <div class="mq-sets">${rows}</div>
+      <div class="mq-info">${metaIcon('info')}<span>${wl
+        ? `The number of tasks can vary by day based on their duration and your total capacity. Each counts at the length of the tier it asks for; a habit with no length counts as ${metaUntimedMins()} min.`
+        : 'You can switch between modes anytime. Your habits, tiers, and rewards stay the same, and each mode keeps its own level.'}${pend ? `<b>${pend}</b>` : ''}</span></div>
+      <div class="mq-set-h">More</div>
+      <div class="mq-sets">${row('bonus', 'coin', 'Bonus for finishing', b ? `+${b} ${TOK_ICON}` : 'Off', bonusEd)}${row('lock', 'lock', 'Lock time', lockV, '', 'metaLock')}</div>`;
 }
 
 /* ---- the sheet: rules and limits ---- */
@@ -19049,8 +19493,9 @@ function appContext() {
   if (metaCtx && metaCtx.picks.length) {
     const mc = metaCfg(), nameOf = id => (state.habits.find(h => h.id === id) || {}).name || 'a deleted habit';
     const past = Object.keys(metaDays()).sort().filter(d => d < todayStr()).slice(-7).map(d => ({ met: '✓', missed: '✗', rest: '–' })[metaDays()[d].result] || '·').join('');
-    L.push('', `TODAY'S GOAL (Daily Meta Quota: picked by fixed rules from the weekly quotas — the most urgent first, by completions left against days left; its level moves by the user's own rules). Level ${mc.level} (floor ${mc.min}, ceiling ${mc.max}; up after ${mc.up.n} good days in any ${mc.up.of}, down after ${mc.down.n} missed in any ${mc.down.of}).`);
-    L.push(`  - Today: complete ${metaCtx.need} of ${metaCtx.picks.length}${metaCtx.metAt ? ' — MET' : ''}: ${metaCtx.picks.map(p => `${nameOf(p.hid)}${metaPickDone(p, todayStr()) ? ' ✓' : ''} (${p.why ? p.why.text : 'picked'})`).join('; ')}`);
+    const mw = metaWork(), wlCtx = metaRecMode(metaCtx) === 'workload';
+    L.push('', `TODAY'S GOAL (Daily Meta Quota: picked by fixed rules from the weekly quotas — the most urgent first, by completions left against days left; its level moves by the user's own rules). Progression mode: ${metaMode() === 'workload' ? 'WORKLOAD (each level adds time; the day is filled with whatever fits, each task at the length of the tier its quota asks for)' : 'SLOTS (each level adds a task)'}. Slots: Level ${mc.level} (floor ${mc.min}, ceiling ${mc.max}; up after ${mc.up.n} good days in any ${mc.up.of}, down after ${mc.down.n} missed in any ${mc.down.of}). Workload: Level ${mw.level}, ${metaCapAt(mw.level, mw)} min a day (starts at ${mw.start}, +${mw.inc} a level, at most ${mw.max}; up after ${mw.up.n} good days in any ${mw.up.of}, down after ${mw.down.n} missed in any ${mw.down.of}). Each mode keeps its own level.`);
+    L.push(`  - Today${wlCtx ? ` (Workload, ${metaCtx.cap} min, about ${metaPlanMins(metaCtx)} min planned)` : ''}: complete ${metaCtx.need} of ${metaCtx.picks.length}${metaCtx.metAt ? ' — MET' : ''}: ${metaCtx.picks.map(p => `${nameOf(p.hid)}${metaPickDone(p, todayStr()) ? ' ✓' : ''} (${p.why ? p.why.text : 'picked'})`).join('; ')}`);
     if ((metaCtx.subbed || []).length) L.push(`  - Substituted today (the user said it can't be done today): ${metaCtx.subbed.map(nameOf).join(', ')}`);
     if (past) L.push(`  - Last days, oldest first (✓ met, ✗ missed, – nothing asked): ${past}`);
   }
