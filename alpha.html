@@ -1035,6 +1035,78 @@
     .cv-bulk.import { color: var(--cyan); border-color: var(--cyan); background: rgba(255,158,44,.12); }
     .cv-bulk:disabled { opacity: .45; cursor: default; }
     .cv-empty { padding: 10px 4px 4px; font-size: 14px; line-height: 1.45; color: var(--ink-dim); text-align: center; }
+    /* CLASSROOM PROFILES: Canvas's doubtful rows, and the Classes card + sheet */
+    .cv-sec { margin: 14px 2px 7px; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #ffb75e; }
+    .cv-sec small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-dim); }
+    .cv-row.doubt { border-style: dashed; border-color: rgba(255,194,71,.35); }
+    .cv-why { color: #ffc27a; }
+    .cv-main small.cv-notes { white-space: normal; }        /* the reason never gets cut off */
+    .cv-chg { color: var(--cyan); }
+    .cl-card { margin-top: 14px; padding: 12px; border-radius: 16px; border: 1.5px solid rgba(178,107,255,.55);
+      background: rgba(10,6,16,.86); box-shadow: 0 0 18px rgba(178,107,255,.10); }
+    .cl-card.slim { padding: 10px 12px; }
+    .cl-head { display: flex; align-items: center; gap: 10px; }
+    .cl-card.slim .cl-head { cursor: pointer; }
+    .cl-card .cv-sub { white-space: normal; }
+    .cl-logo { flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center; font-size: 22px; border-radius: 12px; background: rgba(178,107,255,.14); }
+    .cl-prof { flex: 0 0 auto; padding: 7px 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.05);
+      color: var(--ink); font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+    .cv-badge.cl-badge { color: #d3a8ff; background: rgba(178,107,255,.16); border-color: rgba(178,107,255,.45); }
+    .cl-rows { margin-top: 12px; }
+    .cl-row { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 8px 7px 10px; border-radius: 12px;
+      background: rgba(255,255,255,.035); border: 1.5px dashed rgba(178,107,255,.45); }
+    .cl-e { flex: 0 0 auto; font-size: 20px; }
+    .cl-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left;
+      background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+    .cl-main b { max-width: 100%; font-size: 15px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cl-main small { max-width: 100%; margin-top: 2px; font-size: 12.5px; color: var(--ink-dim); }
+    .cl-exp, .row-chip.exp { display: inline-block; font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .02em; padding: 1px 7px;
+      border-radius: 999px; color: #d3a8ff; border: 1px dashed rgba(178,107,255,.75); background: rgba(178,107,255,.10); }
+    .cl-note { margin: 8px 2px; font-size: 13.5px; line-height: 1.45; color: var(--ink-dim); }
+    .cl-list { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+    .cl-li { width: 100%; padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.04);
+      color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+    .cl-go { flex: 0 0 auto; color: var(--ink-dim); font-size: 20px; }
+    .cl-add { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+    .cl-add .stk-ed-in { flex: 1 1 auto; min-width: 0; }
+    .cl-add .cl-date { flex: 0 0 auto; width: auto; }
+    .cl-f { margin: 16px 0; }
+    .cl-f-l { margin: 0 2px 7px; font-size: 12.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-dim); }
+    .cl-f-l.sm { margin-top: 12px; }
+    .cl-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .cl-chip { padding: 8px 12px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04);
+      color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .cl-chip.on { border-color: var(--cyan); color: var(--cyan); background: rgba(255,158,44,.12); }
+    .stk-ed-in.cl-other { height: auto; min-height: 60px; margin-top: 9px; padding: 10px 14px; resize: vertical; line-height: 1.4; font-weight: 600; }
+    .cl-rule { margin-top: 8px; padding: 9px 11px; border-radius: 11px; font-size: 13.5px; line-height: 1.45; color: var(--ink-dim);
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+    .cl-rule b { color: var(--ink); }
+    .cl-rule small { display: block; margin-top: 3px; font-size: 12px; }
+    .cl-rule.ok { border-color: rgba(61,220,104,.45); background: rgba(61,220,104,.07); }
+    .cl-rule.ok b { color: #3ddc68; }
+    .cl-rule.pend { border-color: rgba(255,158,44,.55); background: rgba(255,158,44,.08); }
+    .cl-rule.bad { color: #ffc27a; border-color: rgba(255,194,71,.45); background: rgba(255,194,71,.07); }
+    .cl-rule-b { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .cl-sum { margin: 6px 0 4px; padding: 11px 12px; border-radius: 12px; font-size: 14px; line-height: 1.5; color: var(--ink-dim);
+      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+    .cl-sum.on { color: var(--ink); border-color: rgba(178,107,255,.5); background: rgba(178,107,255,.08); }
+    .cl-name { display: flex; gap: 8px; }
+    .cl-name .stk-ed-in { flex: 1 1 auto; min-width: 0; }
+    .cl-name .cl-emoji { flex: 0 0 58px; text-align: center; padding: 0 6px; }
+    .cl-days { display: flex; gap: 6px; }
+    .cl-day { flex: 1 1 0; height: 40px; border-radius: 11px; border: 1.5px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04);
+      color: var(--ink-dim); font: inherit; font-weight: 800; cursor: pointer; }
+    .cl-day.on { border-color: var(--cyan); color: #1a0f02; background: var(--cyan); }
+    .cl-sel { width: 100%; }
+    .cl-link { background: none; border: 0; padding: 0; font: inherit; color: var(--cyan); font-weight: 800; text-decoration: underline; cursor: pointer; }
+    .cl-test { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; padding: 7px 10px; border-radius: 10px; background: rgba(255,255,255,.035); font-size: 14px; }
+    .cl-test-d { flex: 0 0 auto; font-weight: 800; color: var(--ink); }
+    .cl-test-n { flex: 1 1 auto; min-width: 0; color: var(--ink-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cl-x { flex: 0 0 auto; width: 30px; height: 28px; border-radius: 8px; border: 1px solid rgba(255,93,93,.5); background: rgba(255,93,93,.08);
+      color: #ff5d5d; font: inherit; font-weight: 900; cursor: pointer; }
+    .cl-src { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: #ffb75e; }
+    .cl-del { display: block; width: 100%; margin: 22px 0 6px; padding: 11px; border-radius: 12px; border: 1px solid rgba(255,93,93,.45);
+      background: rgba(255,93,93,.07); color: #ff7a7a; font: inherit; font-weight: 800; cursor: pointer; }
     .cv-empty .btn { margin-top: 10px; }
     /* A phone: the due date tucks under the course, and the sync time under the title. */
     @media (max-width: 560px) {
@@ -4253,6 +4325,8 @@
         <div class="matrix-wrap" id="taskMatrix" style="display:none"></div>
         <!-- Canvas Inbox: under Unsorted in Matrix, under the list in List. -->
         <div id="canvasInbox"></div>
+        <!-- Classes (CLASSROOM PROFILES): homework a class is expected to give, to ✓ or ✕. -->
+        <div id="classInbox"></div>
         <!-- Add / List / Matrix, one third each, DOCKED to the bottom of the screen the
              same way the casino's game bar is: fixed above the tab bar rather than sticky
              inside the scroller, so the row never drifts with the list. The quick-add form
@@ -4829,6 +4903,8 @@
   <div class="stk-sheet" id="stkSheet" role="dialog" aria-modal="true" aria-hidden="true"></div>
   <div class="stk-scrim" id="gmScrim"></div>
   <div class="stk-sheet" id="gmSheet" role="dialog" aria-modal="true" aria-hidden="true"></div>
+  <div class="stk-scrim" id="clsScrim"></div>
+  <div class="stk-sheet" id="clsSheet" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Class profiles"></div>
   <!-- Settings → Screen Time: how long to unblock for, on a wheel like iOS's timer. -->
   <div class="stk-scrim" id="stbScrim"></div>
   <div class="stk-sheet stb-sheet" id="stbSheet" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="stbTitle"></div>
@@ -5046,6 +5122,7 @@ function defaultState() {
     // Canvas Inbox: assignments waiting to be imported or dismissed, and what was decided.
     // The token is NOT here — see CANVAS INBOX.
     canvasInbox: { items: [], dismissed: {}, imported: {}, lastSync: 0, error: '', folded: false },
+    classes: [],          // [{ id, name, emoji, cid, hid, days, since, source, freq, except, deadline, tests, testDates, skip, made }] (CLASSROOM PROFILES)
     metaDone: '',         // the last day judged
     // Home's pace tracker. A past day's denominator can't be rebuilt after the fact —
     // finished quests are deleted and the habit list changes — so each day's pair is
@@ -6045,6 +6122,7 @@ function remapHabitIds(st, remap) {
   // A goal habit's rest days are keyed by habit id too (a flat map, so it rides in a wrapper).
   if (st.goalRest && typeof st.goalRest === 'object') { const w = { r: st.goalRest }; rekey(w); st.goalRest = w.r; }
   if (st.habitSched && typeof st.habitSched === 'object') { const w = { r: st.habitSched }; rekey(w); st.habitSched = w.r; }   // HABIT SCHEDULES
+  (Array.isArray(st.classes) ? st.classes : []).forEach(c => { if (c && c.hid) c.hid = fix(c.hid); });   // CLASSROOM PROFILES: its homework habit
   // Quests filed in a habit: the kept habit's list first, then a folded copy's, no repeats.
   if (st.habitTasks && typeof st.habitTasks === 'object' && !Array.isArray(st.habitTasks)) {
     const out = {}, keys = Object.keys(st.habitTasks);
@@ -6206,6 +6284,15 @@ function load(raw) {
         createdBy: t.createdBy === 'ai' ? 'ai' : undefined,
         // The Canvas assignment this quest came from, so it is never imported twice.
         canvasId: typeof t.canvasId === 'string' && t.canvasId ? t.canvasId.slice(0, 40) : undefined,
+        // Canvas's own deadline for it, kept apart from `due` so a date the user changes by hand
+        // is never overwritten, while one they left alone follows Canvas (CLASSROOM PROFILES).
+        canvasDue: typeof t.canvasDue === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.canvasDue) ? t.canvasDue : t.canvasDue === null ? null : undefined,
+        // Homework a class profile expects (CLASSROOM PROFILES): which class, which day, whether
+        // the user said it's real, and the date the rules gave it.
+        exp: t.exp && typeof t.exp === 'object' && typeof t.exp.cls === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(String(t.exp.d || ''))
+          ? { cls: t.exp.cls.slice(0, 40), d: t.exp.d, ok: t.exp.ok === true, auto: typeof t.exp.auto === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.exp.auto) ? t.exp.auto : null }
+          : undefined,
+        dueFor: typeof t.dueFor === 'string' && t.dueFor ? t.dueFor.slice(0, 60) : undefined,   // the test it's due on
         // Same running-stopwatch shape habits use, so a quest can be timed and land on
         // the Block Schedule as a real span instead of a zero-length mark.
         timer: (t.timer && Number.isFinite(t.timer.startedAt))
@@ -6365,6 +6452,7 @@ function load(raw) {
     merged.goalLocks = sanitizeGoalLocks(merged.goalLocks);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(merged.metaDone || ''))) merged.metaDone = '';
     merged.canvasInbox = sanitizeCanvasInbox(merged.canvasInbox);
+    merged.classes = sanitizeClasses(merged.classes, merged);           // CLASSROOM PROFILES
     return merged;
   } catch (e) {
     // ⚠️ THE MOST DANGEROUS PATH IN THE APP. Anything thrown by the ~150 lines of
@@ -8093,6 +8181,7 @@ function oneoffCardHTML(t) {
   const chips = (timerChip || (liveKid
       ? `<span class="row-chip live">⏱ ${escapeHtml(clip(liveKid.name, 14))} ${timerClockB('data-timer-elapsed-child', liveKid.id, liveKid.timer, liveKid.minutes || 0)}${liveKid.timer.pausedAt ? ' ⏸' : ''}</span>` : ''))
     + (kp.total && !liveKid ? `<span class="row-chip">☑${kp.done}/${kp.total}</span>` : '')
+    + (t.exp && !t.exp.ok ? '<span class="row-chip exp">Expected</span>' : '')     // CLASSROOM PROFILES: a guess until ✓
     + dueChipHTML(t)
     + (iter > 1 ? `<span class="row-chip">${prog}/${iter}</span>` : '')
     + (picked ? `<span class="row-chip spin">🎡+50%</span>` : '');
@@ -8138,6 +8227,7 @@ function sortedOneoffs(list) {
 }
 
 function renderOneoffs() {
+  if (classSync()) save();          // a class day's expected homework, before the list is drawn (CLASSROOM PROFILES)
   syncEditorSheet();
   renderTaskViewBar();
   const grid = $('#oneoffGrid'), matrix = $('#taskMatrix'); if (!grid) return;
@@ -8156,6 +8246,7 @@ function renderOneoffs() {
   }
   const spinBtn = $('#spinHabitWheel'); if (spinBtn) spinBtn.disabled = state.oneoffs.length === 0 || habitSpinning;
   renderCanvasInbox();
+  renderClassInbox();   // CLASSROOM PROFILES
   renderHomeExtras();   // quests count toward Home's tally and pace
 }
 function renderTaskViewBar() {
@@ -13790,10 +13881,10 @@ function rollGoalWeeks() {
 // Today's Goal rides the same tick: yesterday judged (and the level moved) before
 // today's list is made, and the list made after the week's goal levels have moved.
 function goalsTick() {
-  const stamped = noteModeDay(), rolled = rollGoalWeeks(), judged = rollMetaDays();
-  if (stamped || rolled || judged) save();
+  const stamped = noteModeDay(), rolled = rollGoalWeeks(), judged = rollMetaDays(), classes = classSync();   // CLASSROOM PROFILES
+  if (stamped || rolled || judged || classes) save();
   const listed = metaSync();
-  return rolled || judged || listed;
+  return rolled || judged || listed || classes;
 }
 
 /* ---- editing ---- */
@@ -14748,7 +14839,9 @@ function schedCandidate(h, dateStr) {
     const soon = dues.length ? dues[0].i.days : null;
     // A deadline today or already past (DAY PLANNER) comes whatever its days say.
     if (!on && !(soon !== null && soon <= 0)) return null;
-    return { ...base, tasks: tasks.length, soon, next: dues.length ? { name: String(dues[0].t.name || ''), label: dues[0].i.label } : null,
+    return { ...base, tasks: tasks.length, soon,
+             next: dues.length ? { name: String(dues[0].t.name || ''), label: dues[0].i.label, dueFor: String(dues[0].t.dueFor || ''),
+                                   n: dues.filter(x => x.i.days === dues[0].i.days).length } : null,
              freq: 1, before: 0, left: doneToday ? 0 : 1, ahead: 1, all: 1, room: 1 };
   }
   if (!on) return null;
@@ -14821,6 +14914,11 @@ function schedWhy(c, s) {
     if (d === null) return { k: 'tasks', text: `${n} open` };
     const when = d < 0 ? `${-d}d late` : d === 0 ? 'due today' : d === 1 ? 'due tomorrow' : nx && nx.label ? nx.label : `due ${schedDow(addDays(todayStr(), d))}`;
     const name = nx && nx.name ? clip(nx.name, 24) : '';
+    // Due on a test (CLASSROOM PROFILES, the user's mockup): "Math test · Fri (3 assignments)".
+    if (nx && nx.dueFor) {
+      const k = nx.n || 1, on = d < 0 ? `${-d}d late` : d === 0 ? 'today' : d === 1 ? 'tomorrow' : nx.label;
+      return { k: 'tasks', text: `${n} open — ${k} due on “${clip(nx.dueFor, 40)}” ${d > 1 ? 'on ' : ''}${on}`, s: `${clip(nx.dueFor, 24)} · ${on} (${k} assignment${k === 1 ? '' : 's'})` };
+    }
     return { k: 'tasks', text: `${n} open — ${name ? `“${name}”` : 'the next'} ${d > 1 ? 'due ' : ''}${when}`, s: `${name ? `${name} ` : ''}${when} · ${n}` };
   }
   const per = c.period === 'month' ? 'this month' : 'this week';
@@ -17291,9 +17389,20 @@ function sanitizeCanvasInbox(src) {
   const items = (Array.isArray(s.items) ? s.items : [])
     .filter(it => it && okId(it.id) && typeof it.title === 'string' && it.title && !decided(it.id) && !seen.has(it.id) && seen.add(it.id))
     .slice(0, 150)
-    .map(it => ({ id: it.id, title: it.title.slice(0, 140), course: str(it.course, 60) || 'Canvas', cid: str(it.cid, 40), due: day(it.due),
-                  url: /^https:[/][/]/.test(String(it.url || '')) ? str(it.url, 300) : '' }));
-  return { items, dismissed, imported, lastSync: Number.isFinite(s.lastSync) ? s.lastSync : 0, error: str(s.error, 200), folded: s.folded === true };
+    .map(it => Object.assign({ id: it.id, title: it.title.slice(0, 140), course: str(it.course, 60) || 'Canvas', cid: str(it.cid, 40), due: day(it.due),
+                  url: /^https:[/][/]/.test(String(it.url || '')) ? str(it.url, 300) : '' },
+                  it.kind === 'review' || it.kind === 'test' ? { kind: it.kind } : {},           // CLASSROOM PROFILES: why it's in doubt
+                  ...['why', 'tag', 'chg', 'twin'].map(k => typeof it[k] === 'string' && it[k] ? { [k]: str(it[k], 80) } : {}),
+                  typeof it.desc === 'string' && it.desc ? { desc: str(it.desc, 600) } : {}, Number.isFinite(it.at) ? { at: it.at } : {}));
+  // The name each dismissed one had, to tell a renamed one; Canvas's test dates; its courses.
+  const dsig = {};
+  if (s.dsig && typeof s.dsig === 'object' && !Array.isArray(s.dsig)) Object.keys(s.dsig).filter(k => okId(k) && Object.prototype.hasOwnProperty.call(dismissed, k)).forEach(k => { dsig[k] = str(s.dsig[k], 140); });
+  const tests = (Array.isArray(s.tests) ? s.tests : []).filter(t => t && okId(String(t.id || '')) && day(t.d) && typeof t.title === 'string')
+    .slice(0, 100).map(t => ({ id: String(t.id), cid: str(t.cid, 40), course: str(t.course, 60), title: str(t.title, 140), d: t.d }));
+  const courses = (Array.isArray(s.courses) ? s.courses : []).filter(c => c && okId(String(c.cid || '')) && typeof c.name === 'string')
+    .slice(0, 40).map(c => ({ cid: String(c.cid), name: str(c.name, 60) }));
+  return Object.assign({ items, dismissed, imported, lastSync: Number.isFinite(s.lastSync) ? s.lastSync : 0, error: str(s.error, 200), folded: s.folded === true },
+    Object.keys(dsig).length ? { dsig } : {}, tests.length ? { tests } : {}, courses.length ? { courses } : {});
 }
 function canvasInbox() {
   const c = state.canvasInbox;
@@ -17307,9 +17416,25 @@ function canvasDecided(box, id) {
 /* ---- what a sync takes from Canvas ---- */
 // One assignment → an inbox row, or null when there's nothing to decide: handed in, graded,
 // excused, unpublished, closed, or more than two weeks overdue.
+// CLASSROOM PROFILES (2026-12-10): a published assignment isn't assumed to be homework. One
+// that looks like a test goes to the class's test dates (`kind: 'test'`); one with a reason to
+// doubt it (`why`) waits under To review (`kind: 'review'`); neither is ever dropped unseen.
+function canvasTesty(title) {
+  return /\b(unit tests?|tests?|exams?|midterms?|final exams?|quiz(zes)?|assessments?)\b/i.test(title)
+    && !/\b(corrections?|review|study guide|practice|prep)\b/i.test(title);
+}
+// An assignment's description, as plain text for a quest's notes (600 characters at most).
+function canvasPlain(html) {
+  if (typeof html !== 'string' || !html) return '';
+  const t = html.replace(/<(br|\/p|\/div|\/li|\/h\d)[^>]*>/gi, '\n').replace(/<li[^>]*>/gi, '• ').replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&#x27;/g, "'").replace(/&amp;/g, '&')
+    .replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  return t.length > 600 ? t.slice(0, 599) + '…' : t;
+}
+function canvasNorm(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
 function canvasItem(a, course, today, now) {
   if (!a || typeof a !== 'object' || a.id == null || !a.name) return null;
-  if (a.published === false) return null;
+  if (a.published === false || a.workflow_state === 'unpublished' || a.workflow_state === 'deleted') return null;
   const sub = a.submission && typeof a.submission === 'object' ? a.submission : {};
   if (sub.excused || sub.submitted_at || ['submitted', 'graded', 'pending_review'].includes(sub.workflow_state)) return null;
   const lock = a.lock_at ? Date.parse(a.lock_at) : NaN;
@@ -17320,23 +17445,90 @@ function canvasItem(a, course, today, now) {
   const c = course && typeof course === 'object' ? course : {};
   const id = String(a.id);
   if (!/^[\w~.-]{1,40}$/.test(id)) return null;
-  return {
-    id, title: String(a.name).replace(/\s+/g, ' ').trim().slice(0, 140),
+  const title = String(a.name).replace(/\s+/g, ' ').trim().slice(0, 140);
+  const types = Array.isArray(a.submission_types) ? a.submission_types.map(String) : [];
+  const quiz = !!(a.is_quiz_assignment || a.quiz_id != null || types.includes('online_quiz'));
+  const test = canvasTesty(title);                                  // a test posted as a quiz is still a test
+  const only = t => types.length > 0 && types.every(x => x === t);
+  const why = test ? 'Looks like a test' : !due ? 'No due date' : only('not_graded') ? 'Not graded' : only('none') ? 'Nothing to hand in'
+    : a.omit_from_final_grade === true ? 'Doesn\'t count toward the grade' : a.points_possible === 0 ? '0 points'
+    : /\b(optional|extra credit|bonus)\b/i.test(title) ? 'Says it\'s optional' : '';
+  const tag = quiz ? 'Quiz' : types.includes('on_paper') ? 'On paper' : '', desc = canvasPlain(a.description);
+  return Object.assign({
+    id, title,
     course: String(c.name || c.course_code || 'Canvas').replace(/\s+/g, ' ').trim().slice(0, 60),
     cid: c.id == null ? '' : String(c.id).slice(0, 40), due,
     url: typeof a.html_url === 'string' && /^https:[/][/]/.test(a.html_url) ? a.html_url.slice(0, 300) : '',
-  };
+  }, test ? { kind: 'test' } : why ? { kind: 'review' } : {}, why ? { why } : {}, tag ? { tag } : {}, desc ? { desc } : {},
+     Number.isFinite(at) ? { at } : {});                                // the official moment, time and all
+}
+// The planner (CLASSROOM PROFILES): what the user marked done or handed in there, which the
+// assignments list can miss, and the courses' calendar events that are tests.
+function canvasPlanner(rows, courses) {
+  const done = new Set(), tests = [], names = new Map((courses || []).map(c => [String(c.id), String(c.name || c.course_code || 'Canvas')]));
+  (Array.isArray(rows) ? rows : []).forEach(p => {
+    if (!p || typeof p !== 'object') return;
+    const pl = p.plannable && typeof p.plannable === 'object' ? p.plannable : {};
+    const aid = pl.assignment_id != null ? String(pl.assignment_id) : p.plannable_type === 'assignment' && p.plannable_id != null ? String(p.plannable_id) : '';
+    const sub = p.submissions && typeof p.submissions === 'object' ? p.submissions : {};
+    const ov = p.planner_override && typeof p.planner_override === 'object' ? p.planner_override : {};
+    if (aid && (ov.marked_complete === true || sub.submitted === true || sub.excused === true || sub.graded === true)) done.add(aid);
+    // A test, from a calendar event or from the planner's own row for it. The planner keeps a
+    // test the user already took, which the assignments list drops.
+    if (p.course_id != null && p.plannable_id != null && ['calendar_event', 'assignment', 'quiz'].includes(p.plannable_type)) {
+      const title = String(pl.title || pl.name || '').replace(/\s+/g, ' ').trim(), at = Date.parse(pl.start_at || pl.due_at || p.plannable_date || '');
+      if (title && Number.isFinite(at) && canvasTesty(title))
+        tests.push({ id: (p.plannable_type === 'calendar_event' ? 'ev' : 'pl') + String(p.plannable_id).slice(0, 30), cid: String(p.course_id).slice(0, 40), course: (names.get(String(p.course_id)) || 'Canvas').slice(0, 60), title: title.slice(0, 140), d: dateStrFromTs(at) });
+    }
+  });
+  return { done, tests };
 }
 // A sync's result becomes the inbox: what Canvas still has waiting, minus what the user has
 // already decided. Soonest due first, undated last.
-function canvasMerge(box, list, today) {
-  const inQuests = new Set((state.oneoffs || []).map(t => t && t.canvasId).filter(Boolean));
-  const seen = new Set();
+// CLASSROOM PROFILES (2026-12-10) adds, with `extra` from a sync ({ done, tests, courses }):
+//   · work the planner says is done or handed in isn't offered;
+//   · the same assignment posted twice in a course is offered once;
+//   · a dismissed one comes back only if it changed materially (its due date, or its name),
+//     saying what changed;
+//   · one that matches a quest the user already made by hand points at it (`twin`), so
+//     importing links the two instead of making a second;
+//   · an imported quest keeps Canvas's deadline: moved in Canvas, it moves too, unless the
+//     user re-dated it by hand.
+function canvasMerge(box, list, today, extra) {
+  const x = extra || {}, done = x.done instanceof Set ? x.done : new Set();
+  const has = (m, k) => Object.prototype.hasOwnProperty.call(m, k);
+  const quests = (state.oneoffs || []).filter(Boolean);
+  const inQuests = new Map(quests.filter(t => t.canvasId).map(t => [t.canvasId, t]));
+  if (!box.dsig || typeof box.dsig !== 'object') box.dsig = {};
+  list.forEach(it => {
+    const t = it && inQuests.get(it.id); if (!t) return;
+    const was = t.canvasDue !== undefined ? t.canvasDue : has(box.imported, it.id) ? box.imported[it.id] || null : t.due || null;
+    if ((it.due || null) === (was || null)) { if (t.canvasDue === undefined) t.canvasDue = it.due || null; return; }
+    if ((t.due || null) === (was || null)) t.due = it.due || null;
+    t.canvasDue = it.due || null;
+    if (has(box.imported, it.id)) box.imported[it.id] = it.due || '';
+  });
+  const seen = new Set(), same = new Set();
   box.items = list.filter(it => {
     if (!it || seen.has(it.id)) return false;
     seen.add(it.id);
+    if (done.has(it.id)) return false;
+    const key = `${canvasNorm(it.course)}|${canvasNorm(it.title)}|${it.due || ''}`;
+    if (same.has(key)) return false;
+    same.add(key);
     if (inQuests.has(it.id) && !canvasDecided(box, it.id)) box.imported[it.id] = it.due || '';   // made by an older build
-    return !canvasDecided(box, it.id);
+    if (has(box.dismissed, it.id)) {
+      const was = box.dismissed[it.id] || '', wasT = has(box.dsig, it.id) ? box.dsig[it.id] : null;
+      const moved = (it.due || '') !== was, renamed = wasT !== null && wasT !== canvasNorm(it.title);
+      if (!moved && !renamed) return false;
+      delete box.dismissed[it.id]; delete box.dsig[it.id];
+      it.chg = moved ? (!it.due ? 'Its due date was removed' : was ? `Due date moved from ${new Date(was + 'T00:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'It has a due date now')
+        : 'Renamed since you dismissed it';
+    }
+    if (canvasDecided(box, it.id)) return false;
+    const twin = quests.find(t => !t.canvasId && canvasNorm(t.name) === canvasNorm(it.title) && (!t.due || !it.due || t.due === it.due));
+    if (twin) it.twin = twin.id; else delete it.twin;
+    return true;
   }).sort((a, b) => (a.due ? 0 : 1) - (b.due ? 0 : 1) || String(a.due || '').localeCompare(String(b.due || ''))
       || a.course.localeCompare(b.course) || a.title.localeCompare(b.title))
     .slice(0, CANVAS_MAX_ITEMS);
@@ -17344,6 +17536,18 @@ function canvasMerge(box, list, today) {
     const d = box[k][id];
     if (d && daysBetween(d, today) > CANVAS_KEEP_DAYS) delete box[k][id];
   }));
+  Object.keys(box.dsig).forEach(id => { if (!has(box.dismissed, id)) delete box.dsig[id]; });
+  if (!Object.keys(box.dsig).length) delete box.dsig;
+  // Test dates, for class profiles linked to a course; and the courses, to link one to.
+  if (Array.isArray(x.tests)) {
+    // A test already past stays known even once Canvas stops listing it (taken, it's handed in);
+    // a coming one is as Canvas has it now, so a moved test moves.
+    const keep = new Map();
+    (box.tests || []).filter(t => t.d < today).concat(x.tests).forEach(t => { if (t && t.d && daysBetween(t.d, today) <= 30) keep.set(`${t.cid}|${t.d}|${canvasNorm(t.title)}`, t); });
+    box.tests = [...keep.values()].sort((a, b) => a.d.localeCompare(b.d)).slice(0, 100);
+    if (!box.tests.length) delete box.tests;
+  }
+  if (Array.isArray(x.courses)) { box.courses = x.courses.slice(0, 40); if (!box.courses.length) delete box.courses; }
   return box;
 }
 // <https://x/api/v1/…&page=2>; rel="next" → that address, if it's on the same school's Canvas.
@@ -17399,7 +17603,20 @@ async function canvasFetchItems(get, host, today, now, onProgress, alive) {
   };
   await Promise.all(Array.from({ length: Math.min(CANVAS_PARALLEL, courses.length) }, worker));
   if (failed) throw failed;
-  return per.flat().filter(Boolean);
+  const out = per.flat().filter(Boolean);
+  // Then the planner, once, after the courses (so never more than four asks at a time). A
+  // Canvas without one, or a failure here, leaves the assignments as they are.
+  let plan = [];
+  if (live()) {
+    try { plan = await canvasGetAll(`/api/v1/planner/items?start_date=${addDays(today, -CANVAS_BACK_DAYS)}&end_date=${addDays(today, 120)}&per_page=100`, get, host); }
+    catch (e) { plan = []; }
+  }
+  const p = canvasPlanner(plan, courses);
+  // Carried on the list itself, so anything reading it as a plain list still can.
+  out.done = p.done;
+  out.tests = p.tests.concat(out.filter(it => it.kind === 'test' && it.due).map(it => ({ id: it.id, cid: it.cid, course: it.course, title: it.title, d: it.due })));
+  out.courses = courses.map(c => ({ cid: String(c.id).slice(0, 40), name: String(c.name || c.course_code || 'Canvas').replace(/\s+/g, ' ').trim().slice(0, 60) }));
+  return out;
 }
 
 /* ---- the bridge ---- */
@@ -17446,8 +17663,9 @@ async function canvasSync(manual) {
     const progress = (done, total) => { if (alive()) { canvasProgress = { done, total }; renderCanvasInbox(); renderCanvasSettings(); } };
     const list = await Promise.race([canvasFetchItems(canvasGet, canvasCfg.host, todayStr(), Date.now(), progress, alive), deadline]);
     const box = canvasInbox();      // read after the wait: an undo or a cloud load may have swapped `state`
-    canvasMerge(box, list, todayStr());
+    canvasMerge(box, list, todayStr(), { done: list.done, tests: list.tests, courses: list.courses });
     box.lastSync = Date.now(); box.error = '';
+    if (classSync()) renderOneoffs();                                  // new test dates can move expected homework
     if (manual) toast(`🎓 Canvas synced — ${box.items.length ? box.items.length + ' waiting' : 'nothing new'}`, 'var(--cyan)');
   } catch (e) {
     canvasInbox().error = canvasErrText(e);
@@ -17468,19 +17686,33 @@ function canvasMaybeSync() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) canvasMaybeSync(); });
 
 /* ---- deciding ---- */
+// A quest's notes from Canvas: the course, the official deadline to the minute, what the
+// assignment says (CLASSROOM PROFILES), and the link.
+function canvasDesc(it) {
+  const when = Number.isFinite(it.at) ? `\nDue ${new Date(it.at).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : '';
+  return `From Canvas · ${it.course}${when}${it.desc ? '\n\n' + it.desc : ''}${it.url ? '\n' + it.url : ''}`;
+}
 function canvasQuest(it) {
   const tier = 'medium';
   return { id: uid(), emoji: guessEmoji(it.title) || '📚', emojiAuto: true, name: it.title, tier, category: 'Unsorted',
            reward: tierReward(tier), iterations: 1, progress: 0, timedMinutes: inferMinutes(it.title), timedAuto: true,
-           desc: `From Canvas · ${it.course}${it.url ? '\n' + it.url : ''}`, quadrant: null, due: it.due,
-           createdAt: Date.now(), canvasId: it.id };
+           desc: canvasDesc(it), quadrant: null, due: it.due,
+           createdAt: Date.now(), canvasId: it.id, canvasDue: it.due || null };
 }
 // ✓: each assignment becomes a quest in Unsorted with its due date, once. Returns the quests made.
 function canvasImport(ids) {
   const box = canvasInbox(), want = new Set(ids), made = [];
   const have = new Set(state.oneoffs.map(t => t && t.canvasId).filter(Boolean));
   box.items.filter(it => want.has(it.id)).forEach(it => {
-    if (!have.has(it.id)) {
+    // The same assignment the user already made by hand: linked, not made twice (CLASSROOM PROFILES).
+    const twin = it.twin && state.oneoffs.find(t => t && t.id === it.twin && !t.canvasId);
+    if (twin && !have.has(it.id)) {
+      twin.canvasId = it.id; twin.canvasDue = it.due || null;
+      if (!twin.due && it.due) twin.due = it.due;
+      if (!twin.desc) twin.desc = canvasDesc(it);
+      have.add(it.id);
+      logEvent('task_linked', { entityType: 'task', entityId: twin.id, name: twin.name, source: 'canvas' });
+    } else if (!have.has(it.id)) {
       const t = canvasQuest(it);
       state.oneoffs.push(t); have.add(it.id); made.push(t);
       logEvent('task_created', { entityType: 'task', entityId: t.id, name: t.name, category: t.category, level: t.tier, iterations: 1, source: 'canvas' });
@@ -17494,19 +17726,21 @@ function canvasImport(ids) {
 function canvasDismiss(ids) {
   const box = canvasInbox(), want = new Set(ids);
   const hit = box.items.filter(it => want.has(it.id));
-  hit.forEach(it => { box.dismissed[it.id] = it.due || ''; });
+  hit.forEach(it => { box.dismissed[it.id] = it.due || ''; (box.dsig = box.dsig || {})[it.id] = canvasNorm(it.title); });   // its name, to tell a renamed one
   box.items = box.items.filter(it => !want.has(it.id));
   return hit.length;
 }
 function canvasDoImport(ids) {
   ids = ids.filter(Boolean); if (!ids.length) return;
   const snap = undoSnapshot();
+  const linked = canvasInbox().items.filter(it => ids.includes(it.id) && it.twin).length;   // CLASSROOM PROFILES: matched a quest of the user's
   canvasImport(ids);
   ids.forEach(id => canvasSel.delete(id));
-  unsortedOpen = true;                       // that's where they went, so show it
+  if (linked < ids.length) unsortedOpen = true;   // that's where they went, so show it
   SFX.coin(); save(); renderOneoffs(); buildHabitWheel();
-  const n = ids.length;
-  toast(`📥 ${n === 1 ? 'Assignment' : n + ' assignments'} added to Unsorted`, 'var(--cyan)');
+  const n = ids.length, added = n - linked;
+  toast(added ? `📥 ${added === 1 ? 'Assignment' : added + ' assignments'} added to Unsorted${linked ? `, ${linked} linked to your own` : ''}`
+    : `🔗 Linked to your own quest${linked === 1 ? '' : 's'}: Canvas's deadline and notes added`, 'var(--cyan)');
   offerUndo(snap, `Imported ${n} assignment${n === 1 ? '' : 's'}`);
 }
 function canvasDoDismiss(ids) {
@@ -17557,19 +17791,26 @@ function renderCanvasInbox() {
       ${setup && HCBridge.present && canvasSupported ? '<br><button class="btn ghost sm" data-cv="settings">Set up Canvas</button>' : ''}</div>`;
   } else {
     const courses = [...new Map(items.map(it => [canvasKey(it), it.course])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+    // CLASSROOM PROFILES: what changed since it was dismissed, a quest it matches, why it's in doubt.
+    const twinName = id => { const q = (state.oneoffs || []).find(x => x && x.id === id); return q ? clip(q.name, 28) : ''; };
     const row = it => {
-      const d = canvasDue(it), t = escapeHtml(it.title);
-      return `<label class="cv-row" data-aid="${escapeHtml(it.id)}">
+      const d = canvasDue(it), t = escapeHtml(it.title), tw = it.twin ? twinName(it.twin) : '';
+      const notes = [it.tag ? escapeHtml(it.tag) : '', it.why && it.why !== 'No due date' ? `<span class="cv-why">${escapeHtml(it.why)}</span>` : '',   // the due slot says that one
+                     it.chg ? `<span class="cv-chg">${escapeHtml(it.chg)}</span>` : '', tw ? `<span class="cv-chg">✓ links “${escapeHtml(tw)}”</span>` : ''].filter(Boolean).join(' · ');
+      return `<label class="cv-row${it.kind ? ' doubt' : ''}" data-aid="${escapeHtml(it.id)}">
         <input type="checkbox" class="cv-check" data-cv="pick" ${canvasSel.has(it.id) ? 'checked' : ''} aria-label="Select ${t}">
         <span class="cv-bar" style="--cc:${canvasCourseColor(it)}"></span>
-        <span class="cv-main"><b>${t}</b><small>${escapeHtml(it.course)}<span class="cv-due-in ${d.cls}"> · ${d.text}</span></small></span>
+        <span class="cv-main"><b>${t}</b><small>${escapeHtml(it.course)}<span class="cv-due-in ${d.cls}"> · ${d.text}</span></small>${notes ? `<small class="cv-notes">${notes}</small>` : ''}</span>
         <span class="cv-due ${d.cls}">${d.text}</span>
-        <button class="cv-ok" data-cv="import" aria-label="Import ${t}" title="Import to Unsorted">✓</button>
-        <button class="cv-no" data-cv="dismiss" aria-label="Dismiss ${t}" title="Dismiss for good">✕</button>
+        <button class="cv-ok" data-cv="import" aria-label="${tw ? 'Link' : 'Import'} ${t}" title="${tw ? 'Link to your quest' : 'Import to Unsorted'}">✓</button>
+        <button class="cv-no" data-cv="dismiss" aria-label="Dismiss ${t}" title="Dismiss: it comes back only if it changes">✕</button>
       </label>`;
     };
     const all = shown.length && shown.every(it => canvasSel.has(it.id));
-    body = `<div class="cv-rows">${shown.map(row).join('')}</div>
+    const sure = shown.filter(it => !it.kind), doubt = shown.filter(it => it.kind);
+    body = `<div class="cv-rows">${sure.map(row).join('')}</div>
+      ${doubt.length ? `<div class="cv-sec">To review · ${doubt.length}<small>Canvas lists these, but they may not be homework. ✓ keeps one, ✕ sets it aside.</small></div>
+      <div class="cv-rows">${doubt.map(row).join('')}</div>` : ''}
       <div class="cv-foot">
         <select class="cv-course" data-cv="course" aria-label="Filter by course"><option value="">All Courses</option>${
           courses.map(([key, name]) => `<option value="${escapeHtml(key)}"${key === canvasCourse ? ' selected' : ''}>${escapeHtml(name)}</option>`).join('')}</select>
@@ -17614,6 +17855,298 @@ function onCanvasChange(e) {
 $('#canvasInbox').addEventListener('click', onCanvasClick);
 $('#canvasInbox').addEventListener('change', onCanvasChange);
 
+/* ---- CLASSROOM PROFILES: the Tasks tab's Classes card, and the profiles sheet ---- */
+let clsSheet = null;          // null, or { view: 'list' | 'edit', id }
+let clsReading = '';          // `${classId}:${field}` while the AI reads an Other answer
+let clsInputSave = null, clsDirty = false;
+function classFieldLabel(f) {
+  return ({ source: 'Where homework comes from', freq: 'How often it\'s given', except: 'Exceptions', deadline: 'When it\'s due', tests: 'Where test dates come from' })[f] || f;
+}
+function classOtherHint(f) {
+  return ({ source: 'e.g. worksheets in class, and sometimes a Canvas quiz', freq: 'e.g. every other class, or only on Mondays',
+            except: 'e.g. none on test days or the class before one', deadline: 'e.g. due two classes later',
+            tests: 'e.g. the teacher writes them on the board' })[f] || '';
+}
+function classDaysText(cls) {
+  const d = (cls.days || []).map((on, i) => on ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i] : '').filter(Boolean);
+  return d.length === 5 && !cls.days[0] && !cls.days[6] ? 'Weekdays' : d.join(', ');
+}
+// What the app will do for this class, in words, and what's stopping it if anything.
+function classSummary(cls) {
+  const src = classRule(cls, 'source'), fq = classRule(cls, 'freq'), ex = classRule(cls, 'except'), dl = classRule(cls, 'deadline');
+  const wait = f => `“${classFieldLabel(f)}” is written in your own words and isn't a rule yet, so `;
+  if (!cls.days.some(Boolean)) return { on: false, text: 'Pick the days it meets, and the app can expect its homework.' };
+  if (!src) return { on: false, text: wait('source') + 'nothing is expected yet.' };
+  if (src.src === 'canvas') return { on: false, text: 'Its homework comes from Canvas, so nothing is expected ahead of time: it shows up in the Canvas Inbox.' };
+  if (!fq) return { on: false, text: wait('freq') + 'nothing is expected yet.' };
+  if (fq.kind === 'irregular') return { on: false, text: 'Homework comes now and then, so nothing is expected ahead of time. Add it when it\'s given.' };
+  const D = i => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i];
+  const how = fq.kind === 'every' ? `after every class (${classDaysText(cls)})` : fq.kind === 'weekdays' ? `after ${fq.days.map(D).join(', ')} classes only`
+    : `after every ${fq.n === 2 ? 'other' : fq.n + 'th'} class`;
+  const bits = [`Expects ${src.src === 'both' ? 'paper ' : ''}homework ${how}.`];
+  if (ex && (ex.testDay || ex.beforeTest || ex.days.length)) bits.push(classRuleText('except', ex).replace(/^No homework/, 'None') + '.');
+  else if (!ex) bits.push(wait('except').replace(/, so $/, ', so it isn\'t applied.'));
+  bits.push(!dl ? wait('deadline') + 'it has no due date yet.' : dl.kind === 'individual' ? 'Each has its own deadline: add it when you know it.' : classRuleText('deadline', dl) + '.');
+  if (src.src === 'both') bits.push('Canvas work still comes through the Canvas Inbox.');
+  const T = classTests(cls), today = todayStr();
+  if ((dl && dl.kind === 'nextTest') || (ex && (ex.testDay || ex.beforeTest))) {
+    const nx = T.find(t => t.d >= today);
+    bits.push(nx ? `Next test: ${nx.name || 'a test'}, ${classDayText(nx.d, true)}.` : 'No test date is known yet: add one below.');
+  }
+  return { on: true, text: bits.join(' ') };
+}
+// One expected quest's line: "due Fri on “Unit 4 Test”". Its name already says the class and the day.
+function classExpLine(t) {
+  const i = dueInfo(t);
+  const lab = i && /^(Today|Tomorrow)$/.test(i.label) ? i.label.toLowerCase() : i && i.label;
+  const when = i ? (t.dueFor ? `due ${lab} on “${clip(t.dueFor, 30)}”` : `due ${lab}`) : 'no due date yet';
+  return escapeHtml(when);
+}
+function renderClassInbox() {
+  const host = $('#classInbox'); if (!host) return;
+  const list = classList(), open = classExpectedOpen(), today = todayStr();
+  if (!list.length) {
+    host.innerHTML = `<div class="cl-card slim"><div class="cl-head" data-cl="open" role="button">
+      <span class="cl-logo" aria-hidden="true">🏫</span>
+      <div class="cv-titles"><div class="cv-title">Classes</div><div class="cv-sub">Tell the app how each class gives homework, and it will expect it.</div></div>
+      <button class="cl-prof" data-cl="open">Set up ›</button></div></div>`;
+    return;
+  }
+  const next = list.map(c => ({ c, t: classTests(c).find(t => t.d >= today) })).filter(x => x.t).sort((a, b) => a.t.d.localeCompare(b.t.d))[0];
+  const sub = open.length ? 'Expected from class. ✓ if it\'s real, ✕ if there was none.'
+    : next ? `Next test: ${next.c.name}${next.t.name ? ` · ${next.t.name}` : ''}, ${classDayText(next.t.d, true)}` : 'Nothing to check. Expected homework shows up here on class days.';
+  const rows = open.map(t => `<div class="cl-row" data-tid="${escapeHtml(t.id)}">
+      <span class="cl-e" aria-hidden="true">${escapeHtml(t.emoji || '📝')}</span>
+      <button class="cl-main" data-cl="editTask"><b>${escapeHtml(t.name)}</b><small><span class="cl-exp">Expected</span> ${classExpLine(t)}</small></button>
+      <button class="cv-ok" data-cl="verify" aria-label="It's real: ${escapeHtml(t.name)}" title="It's real">✓</button>
+      <button class="cv-no" data-cl="skip" aria-label="There was none: ${escapeHtml(t.name)}" title="There was none">✕</button>
+    </div>`).join('');
+  host.innerHTML = `<div class="cl-card"><div class="cl-head">
+      <span class="cl-logo" aria-hidden="true">🏫</span>
+      <div class="cv-titles"><div class="cv-title">Classes${open.length ? `<span class="cv-badge cl-badge">${open.length} expected</span>` : ''}</div><div class="cv-sub">${escapeHtml(sub)}</div></div>
+      <button class="cl-prof" data-cl="open">Profiles ›</button></div>
+    ${rows ? `<div class="cv-rows cl-rows">${rows}</div>` : ''}</div>`;
+}
+function classDoVerify(tid) {
+  if (!classVerify(tid)) return;
+  SFX.coin(); save(); renderOneoffs();
+  toast('✓ Kept: it\'s real homework now', 'var(--green)');
+}
+function classDoSkip(tid) {
+  const snap = undoSnapshot();
+  if (!classSkip(tid)) return;
+  SFX.click(); save(); fullRender();
+  offerUndo(snap, 'No homework that day');
+}
+function onClassCardClick(e) {
+  const b = e.target.closest('[data-cl]'); if (!b) return;
+  const tid = b.closest('[data-tid]')?.dataset.tid;
+  switch (b.dataset.cl) {
+    case 'open': e.stopPropagation(); SFX.click(); openClassSheet(); break;
+    case 'verify': classDoVerify(tid); break;
+    case 'skip': classDoSkip(tid); break;
+    case 'editTask': if (tid) { SFX.click(); openEditor('oneoff', tid); } break;
+  }
+}
+$('#classInbox').addEventListener('click', onClassCardClick);
+
+/* ---- the profiles sheet ---- */
+function openClassSheet(id) { clsSheet = id ? { view: 'edit', id } : { view: 'list' }; renderClassSheet(); }
+// Inputs and the Other box both: iOS leaves a textarea focused when a button is tapped,
+// and the sheet never repaints under focus.
+function classBlur(sh) { const a = document.activeElement; if (sh && a && sh.contains(a) && a.matches('input, textarea')) a.blur(); }
+function closeClassSheet() {
+  const sh = $('#clsSheet'); classBlur(sh);
+  flushClassInput();
+  clsSheet = null; renderClassSheet();
+  if (classSync()) clsDirty = true;
+  if (clsDirty) { clsDirty = false; save(); fullRender(); } else renderClassInbox();
+}
+function flushClassInput() { if (clsInputSave) { clearTimeout(clsInputSave); clsInputSave = null; save(); } }
+function classListHTML() {
+  const list = classList(), linked = new Set(list.map(c => c.cid).filter(Boolean)), named = new Set(list.map(c => canvasNorm(c.name)));
+  const courses = ((canvasInbox().courses) || []).filter(c => !linked.has(c.cid) && !named.has(canvasNorm(c.name)));
+  const rows = list.map(c => {
+    const n = classExpectedOpen().filter(t => t.exp.cls === c.id).length, s = classSummary(c);
+    const src = classRule(c, 'source'), dl = classRule(c, 'deadline');
+    const what = [classDaysText(c) || 'No days yet', src ? ({ canvas: 'Canvas', paper: 'Paper', both: 'Paper + Canvas' })[src.src] : '',
+                  dl ? classRuleText('deadline', dl) : ''].filter(Boolean).join(' · ');
+    return `<button class="gm-li-main cl-li" data-cl="edit" data-id="${escapeHtml(c.id)}">
+        <span class="gm-e" aria-hidden="true">${escapeHtml(c.emoji)}</span>
+        <span class="gm-li-t"><b>${escapeHtml(c.name)}${n ? ` <i class="cl-exp">${n} expected</i>` : ''}</b><small>${escapeHtml(what)}${s.on ? '' : ' · nothing expected'}</small></span>
+        <span class="cl-go" aria-hidden="true">›</span></button>`;
+  }).join('');
+  return gmHeadCl('🏫 Classes') + `
+    <p class="cl-note">A profile says how a class gives homework. On its class days the app adds the homework it expects, marked <span class="cl-exp">Expected</span> until you ✓ it on the Tasks tab (✕ if there was none). Canvas assignments are the verified kind.</p>
+    <div class="cl-list">${rows || '<div class="cv-empty">No classes yet.</div>'}</div>
+    <div class="cl-add"><input class="stk-ed-in" data-cl-in="newName" maxlength="40" placeholder="Class name, e.g. Algebra 2" aria-label="New class name"><button class="sch-add" data-cl="add">Add</button></div>
+    ${courses.length ? `<div class="cl-f-l">From Canvas</div><div class="cl-chips">${courses.map(c => `<button class="cl-chip" data-cl="addCourse" data-cid="${escapeHtml(c.cid)}">+ ${escapeHtml(c.name)}</button>`).join('')}</div>` : ''}`;
+}
+function gmHeadCl(title, back) {
+  return `<div class="sch-sh-head">${back ? `<button class="sch-sh-x" data-cl="${back}" aria-label="Back">‹</button>` : '<button class="sch-sh-x" data-cl="close" aria-label="Close">✕</button>'}
+    <div class="sch-sh-title">${title}</div><button class="sch-add" data-cl="close">Done</button></div>`;
+}
+function classFieldHTML(cls, f) {
+  const s = cls[f] || { v: '' }, other = s.v === 'other';
+  const chips = classChoices(f).concat([['other', 'Other']]).map(([v, t]) =>
+    `<button class="cl-chip${s.v === v ? ' on' : ''}" data-cl="pick" data-f="${f}" data-v="${v}" role="radio" aria-checked="${s.v === v}">${t}</button>`).join('');
+  let more = '';
+  if (other) {
+    const text = String(s.text || ''), reading = clsReading === `${cls.id}:${f}`;
+    let line;
+    if (!text.trim()) line = `<div class="cl-rule">Say it in your own words. The AI reads it once into a rule the app can run, and you confirm it.</div>`;
+    else if (reading) line = `<div class="cl-rule">Reading…</div>`;
+    else if (s.rule) line = `<div class="cl-rule ok">✓ <b>${escapeHtml(classRuleText(f, s.rule))}</b><small>Confirmed, and runs as this rule from now on. Change the words to read them again.</small></div>`;
+    else if (s.pend) line = `<div class="cl-rule pend">Reads as: <b>${escapeHtml(classRuleText(f, s.pend.rule))}</b>
+        <div class="cl-rule-b"><button class="cv-bulk import" data-cl="ruleYes" data-f="${f}">Use this rule</button><button class="cv-bulk dismiss" data-cl="ruleNo" data-f="${f}">Not right</button></div></div>`;
+    else if (s.bad) line = `<div class="cl-rule bad">⚠ ${escapeHtml(s.bad)}</div>`;
+    else line = `<div class="cl-rule">Not a rule yet: kept as written, not used for scheduling.
+        <div class="cl-rule-b"><button class="cv-bulk import" data-cl="read" data-f="${f}">✨ Read it</button></div></div>`;
+    more = `<textarea class="stk-ed-in cl-other" data-cl-in="text" data-f="${f}" rows="2" maxlength="300" placeholder="${escapeHtml(classOtherHint(f))}" aria-label="${escapeHtml(classFieldLabel(f))}: your own answer">${escapeHtml(text)}</textarea>${line}`;
+  }
+  if (f === 'tests') more += classTestsHTML(cls);
+  return `<div class="cl-f"><div class="cl-f-l">${classFieldLabel(f)}</div><div class="cl-chips" role="radiogroup" aria-label="${escapeHtml(classFieldLabel(f))}">${chips}</div>${more}</div>`;
+}
+function classTestsHTML(cls) {
+  const r = classRule(cls, 'tests'), s = cls.tests || {}, today = todayStr();
+  let out = '';
+  if ((r && r.src === 'url') || s.v === 'url') out += `<input class="stk-ed-in" type="url" data-cl-in="url" maxlength="400" placeholder="https://… (the class calendar)" value="${escapeHtml(s.url || '')}" aria-label="Calendar link">
+    <p class="cl-note">Kept for later: calendar links aren't read yet. Add the test dates below for now.</p>`;
+  if (r && r.src === 'canvas' && !cls.cid) out += `<p class="cl-note">Link its Canvas course above to bring in its tests.</p>`;
+  const mine = new Set((cls.testDates || []).map(t => t.d));
+  const rows = classTests(cls).filter(t => daysBetween(t.d, today) <= 14).map(t => `<div class="cl-test">
+      <span class="cl-test-d">${escapeHtml(classDayText(t.d, true))}</span><span class="cl-test-n">${escapeHtml(t.name || 'Test')}</span>
+      ${mine.has(t.d) ? `<button class="cl-x" data-cl="testDel" data-d="${t.d}" aria-label="Remove the test on ${escapeHtml(classDayText(t.d, true))}">✕</button>` : '<span class="cl-src">Canvas</span>'}</div>`).join('');
+  return out + `<div class="cl-f-l sm">Test dates</div>${rows || '<p class="cl-note">None yet.</p>'}
+    <div class="cl-add"><input class="stk-ed-in cl-date" type="date" data-cl-in="testD" aria-label="Test date"><input class="stk-ed-in" data-cl-in="testN" maxlength="60" placeholder="Unit 4 Test" aria-label="Test name"><button class="sch-add" data-cl="testAdd">Add</button></div>`;
+}
+function classEditHTML(cls) {
+  const box = canvasInbox(), courses = (box.courses || []).slice();
+  if (cls.cid && !courses.some(c => c.cid === cls.cid)) courses.unshift({ cid: cls.cid, name: `Course ${cls.cid}` });
+  const habits = (state.habits || []).filter(h => h && !h.archived);
+  const h = cls.hid ? habits.find(x => x.id === cls.hid) : null, hs = h ? habitSchedOf(h) : null;
+  const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((t, i) =>
+    `<button class="cl-day${cls.days[i] ? ' on' : ''}" data-cl="day" data-i="${i}" aria-pressed="${cls.days[i]}" aria-label="${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][i]}">${t}</button>`).join('');
+  const sum = classSummary(cls);
+  return gmHeadCl(`${escapeHtml(cls.emoji)} ${escapeHtml(cls.name)}`, 'list') + `
+    <div class="cl-sum${sum.on ? ' on' : ''}">${escapeHtml(sum.text)}</div>
+    <div class="cl-f"><div class="cl-name"><input class="stk-ed-in cl-emoji" data-cl-in="emoji" maxlength="8" value="${escapeHtml(cls.emoji)}" aria-label="Emoji"><input class="stk-ed-in" data-cl-in="name" maxlength="40" value="${escapeHtml(cls.name)}" aria-label="Class name"></div></div>
+    <div class="cl-f"><div class="cl-f-l">Meets on</div><div class="cl-days">${days}</div></div>
+    <div class="cl-f"><div class="cl-f-l">Canvas course</div>
+      <select class="cv-course cl-sel" data-cl-sel="cid" aria-label="Canvas course"><option value="">Not on Canvas</option>${courses.map(c => `<option value="${escapeHtml(c.cid)}"${c.cid === cls.cid ? ' selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}</select>
+      ${courses.length ? '' : '<p class="cl-note">Sync Canvas once (Tasks tab) to pick its course.</p>'}</div>
+    <div class="cl-f"><div class="cl-f-l">Homework goes in</div>
+      <select class="cv-course cl-sel" data-cl-sel="hid" aria-label="Habit for its homework"><option value="">The Tasks list</option>${habits.map(x => `<option value="${escapeHtml(x.id)}"${x.id === cls.hid ? ' selected' : ''}>${escapeHtml((x.emoji ? x.emoji + ' ' : '') + x.name)}</option>`).join('')}</select>
+      ${h && !(hs && hs.kind === 'tasks' && !hs.off) ? `<p class="cl-note">Today's Goal plans this habit by its days, not its homework. <button class="cl-link" data-cl="habitTasks">Plan it by its tasks</button></p>` : ''}</div>
+    ${classFields().map(f => classFieldHTML(cls, f)).join('')}
+    <button class="cl-del" data-cl="del">Delete this class</button>`;
+}
+function renderClassSheet() {
+  const sh = $('#clsSheet'), scrim = $('#clsScrim'); if (!sh || !scrim) return;
+  if (!clsSheet) { sh.classList.remove('show'); scrim.classList.remove('show'); sh.setAttribute('aria-hidden', 'true'); sh.dataset.view = ''; return; }
+  // Never repaint under someone typing: it would close the keyboard mid-word.
+  if (document.activeElement && sh.contains(document.activeElement) && document.activeElement.matches('input, textarea')) return;
+  const cls = clsSheet.view === 'edit' ? classById(clsSheet.id) : null;
+  if (clsSheet.view === 'edit' && !cls) clsSheet = { view: 'list' };
+  const key = clsSheet.view + ':' + (clsSheet.id || ''), keep = sh.dataset.view === key ? sh.scrollTop : 0;
+  sh.innerHTML = '<div class="sch-grab"></div>' + (cls ? classEditHTML(cls) : classListHTML());
+  sh.dataset.view = key;
+  sh.classList.add('show'); scrim.classList.add('show'); sh.setAttribute('aria-hidden', 'false');
+  sh.scrollTop = keep;
+}
+async function classDoRead(cls, f) {
+  clsReading = `${cls.id}:${f}`; renderClassSheet();
+  let r;
+  try { r = await classInterpret(cls, f); } finally { clsReading = ''; }
+  if (typeof r === 'string') toast(`⚠ ${r}`, 'var(--orange)');
+  save(); clsDirty = true; renderClassSheet();
+}
+function onClassSheetClick(e) {
+  const b = e.target.closest('[data-cl]'); if (!b) return;
+  const sh = $('#clsSheet');
+  const val = k => { const i = sh.querySelector(`[data-cl-in="${k}"]`); return i ? i.value : ''; };
+  // Read typed fields before anything blurs or repaints them.
+  const newName = val('newName'), testD = val('testD'), testN = val('testN');
+  classBlur(sh); flushClassInput();
+  const cls = clsSheet && clsSheet.view === 'edit' ? classById(clsSheet.id) : null, f = b.dataset.f;
+  switch (b.dataset.cl) {
+    case 'close': SFX.click(); closeClassSheet(); return;
+    case 'list': clsSheet = { view: 'list' }; break;
+    case 'edit': clsSheet = { view: 'edit', id: b.dataset.id }; break;
+    case 'add': {
+      if (!newName.trim()) { toast('Type the class name first', 'var(--orange)'); return; }
+      const c = classAdd(newName); clsSheet = { view: 'edit', id: c.id }; SFX.coin(); break;
+    }
+    case 'addCourse': {
+      const co = (canvasInbox().courses || []).find(x => x.cid === b.dataset.cid); if (!co) return;
+      const c = classAdd(co.name); c.cid = co.cid; clsSheet = { view: 'edit', id: c.id }; SFX.coin(); break;
+    }
+    case 'day': if (!cls) return; cls.days[+b.dataset.i] = !cls.days[+b.dataset.i]; break;
+    case 'pick': if (!cls || !classSetChoice(cls, f, b.dataset.v)) return; break;
+    case 'read': if (!cls || clsReading) return; classDoRead(cls, f); return;
+    case 'ruleYes': if (!cls || !classConfirm(cls, f, true)) return; SFX.coin(); break;
+    case 'ruleNo': if (!cls || !classConfirm(cls, f, false)) return; break;
+    case 'testAdd': {
+      if (!cls) return;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(testD)) { toast('Pick the test\'s date first', 'var(--orange)'); return; }
+      cls.testDates = sanitizeClasses([{ ...cls, testDates: (cls.testDates || []).filter(t => t.d !== testD).concat([{ d: testD, name: testN.trim() }]) }], state)[0].testDates;
+      break;
+    }
+    case 'testDel': if (!cls) return; cls.testDates = (cls.testDates || []).filter(t => t.d !== b.dataset.d); break;
+    case 'habitTasks': {
+      const h = cls && (state.habits || []).find(x => x.id === cls.hid);
+      if (!h || !setHabitSched(h, { kind: 'tasks', off: false })) { toast('That habit belongs to a goal, which plans it', 'var(--orange)'); return; }
+      break;
+    }
+    case 'del': {
+      if (!cls) return;
+      const snap = undoSnapshot(), name = cls.name;
+      classRemove(cls.id); clsSheet = { view: 'list' };
+      save(); clsDirty = true; renderClassSheet();
+      offerUndo(snap, `Deleted ${name}`);
+      return;
+    }
+    default: return;
+  }
+  SFX.click(); save(); clsDirty = true; renderClassSheet();
+}
+$('#clsSheet').addEventListener('click', onClassSheetClick);
+$('#clsSheet').addEventListener('input', e => {
+  const k = e.target.dataset.clIn, cls = clsSheet && clsSheet.view === 'edit' ? classById(clsSheet.id) : null;
+  if (!k || !cls) return;
+  const v = e.target.value;
+  if (k === 'name') cls.name = v.slice(0, 40) || 'Class';
+  else if (k === 'emoji') cls.emoji = v.trim().slice(0, 8) || '🏫';
+  else if (k === 'text') { if (!classSetText(cls, e.target.dataset.f, v)) return; }
+  else return;
+  clsDirty = true;
+  clearTimeout(clsInputSave); clsInputSave = setTimeout(() => { clsInputSave = null; save(); }, 500);
+});
+$('#clsSheet').addEventListener('change', e => {
+  const cls = clsSheet && clsSheet.view === 'edit' ? classById(clsSheet.id) : null; if (!cls) return;
+  const sel = e.target.dataset.clSel, k = e.target.dataset.clIn;
+  if (sel === 'cid') cls.cid = /^[\w~.-]{1,40}$/.test(e.target.value) ? e.target.value : '';
+  else if (sel === 'hid') cls.hid = (state.habits || []).some(h => h.id === e.target.value) ? e.target.value : '';
+  else if (k === 'url') {
+    const u = e.target.value.trim();
+    if (u && !/^https:[/][/]/.test(u)) { toast('A calendar link starts with https://', 'var(--orange)'); return; }
+    cls.tests = cls.tests || { v: 'url' }; if (u) cls.tests.url = u.slice(0, 400); else delete cls.tests.url;
+  } else return;
+  save(); clsDirty = true; renderClassSheet();
+});
+$('#clsSheet').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !e.target.dataset.clIn || e.target.tagName === 'TEXTAREA') return;
+  if (e.target.dataset.clIn === 'newName') { e.preventDefault(); $('#clsSheet [data-cl="add"]')?.click(); return; }
+  e.target.blur();
+});
+// Leaving a field is when the rest of the sheet catches up with it.
+$('#clsSheet').addEventListener('focusout', e => {
+  const k = e.target.dataset && e.target.dataset.clIn;
+  if (k && !['newName', 'testD', 'testN'].includes(k)) setTimeout(renderClassSheet, 0);
+});
+$('#clsScrim').addEventListener('click', () => { SFX.click(); closeClassSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && clsSheet) closeClassSheet(); });
+
 /* ---- Settings → Canvas ---- */
 function openCanvasSettings() {
   switchView('settings');
@@ -17654,6 +18187,335 @@ $('#canvasForgetBtn').addEventListener('click', () => {
   renderCanvasSettings(); renderCanvasInbox();
   toast('🎓 Canvas token removed from this device', 'var(--cyan)');
 });
+
+/* =================================================================
+   CLASSROOM PROFILES (2026-12-10, the user's "assignment acquisition" spec)
+   One profile per class: where its homework comes from, how often it's given, the
+   exceptions, when it's due, and where its test dates come from. Every multiple-choice
+   setting has Other: a free answer the AI may translate into one of the rules below
+   (classRuleOk is the whole list). The rule is shown once to be confirmed, then kept and run
+   by fixed code; the same answer is never sent again. An answer no rule fits is kept as
+   written and flagged, never guessed at.
+   From a profile, paper homework is EXPECTED: a quest made on each class day the rules say
+   homework comes, dated by the deadline rule, filed in the class's homework habit, and
+   marked expected until the user says it's real (✓) or that there was none (✕, one tap,
+   remembered). Canvas assignments are VERIFIED. No calendar is read from a link yet: a
+   calendar link is kept, and test dates are added by hand or come from Canvas.
+     · state.classes [{ id, name, emoji, cid, hid, days: [Sun … Sat], since,
+         source | freq | except | deadline | tests: { v, text?, rule?, pend?, bad?, url? },
+         testDates: [{ d, name }], skip: { day: 1 }, made: { day: questId } }]
+     · an expected quest carries exp: { cls, d, ok, auto } and, due on a test, dueFor
+   ================================================================= */
+// The choices each setting offers, Other aside. A function, not a const (the boot dead zone).
+function classChoices(f) {
+  return ({
+    source: [['canvas', 'Canvas'], ['paper', 'Paper handouts'], ['both', 'Both']],
+    freq: [['every', 'Every class period'], ['irregular', 'Irregularly']],
+    except: [['none', 'None'], ['testDays', 'No homework on test days']],
+    deadline: [['nextClass', 'Next class'], ['nextTest', 'Next unit test'], ['individual', 'Individual deadlines']],
+    tests: [['canvas', 'Canvas'], ['manual', 'I add them'], ['url', 'Calendar link']],
+  })[f] || [];
+}
+function classFields() { return ['source', 'freq', 'except', 'deadline', 'tests']; }
+// A rule the planner can run, checked strictly: an AI's answer goes through this before
+// anything sees it, and anything that isn't exactly one of these shapes is null.
+function classRuleOk(f, r) {
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  const days = a => Array.isArray(a) ? [...new Set(a.filter(x => Number.isInteger(x) && x >= 0 && x <= 6))].sort((x, y) => x - y) : [];
+  const num = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi ? v : null;
+  if (f === 'source') return ['canvas', 'paper', 'both'].includes(r.src) ? { src: r.src } : null;
+  if (f === 'tests') return ['canvas', 'manual', 'url'].includes(r.src) ? { src: r.src } : null;
+  if (f === 'freq') {
+    if (r.kind === 'every' || r.kind === 'irregular') return { kind: r.kind };
+    if (r.kind === 'weekdays') { const d = days(r.days); return d.length ? { kind: 'weekdays', days: d } : null; }
+    if (r.kind === 'everyN') { const n = num(r.n, 2, 7); return n ? { kind: 'everyN', n } : null; }
+    return null;
+  }
+  if (f === 'except') {
+    if (r.none === true) return { testDay: false, beforeTest: false, days: [] };
+    if (!('testDay' in r) && !('beforeTest' in r) && !('days' in r)) return null;
+    const d = days(r.days);
+    if (r.testDay !== true && r.beforeTest !== true && !d.length) return null;
+    return { testDay: r.testDay === true, beforeTest: r.beforeTest === true, days: d };
+  }
+  if (f === 'deadline') {
+    if (['nextClass', 'nextTest', 'individual'].includes(r.kind)) return { kind: r.kind };
+    if (r.kind === 'classesLater') { const n = num(r.n, 1, 10); return n ? { kind: r.kind, n } : null; }
+    if (r.kind === 'daysLater') { const n = num(r.n, 1, 30); return n ? { kind: r.kind, n } : null; }
+    if (r.kind === 'weekday') { const d = num(r.day, 0, 6); return d === null ? null : { kind: r.kind, day: d }; }
+    return null;
+  }
+  return null;
+}
+function classPresetRule(f, v) {
+  if (f === 'source' || f === 'tests') return classRuleOk(f, { src: v });
+  if (f === 'freq' || f === 'deadline') return classRuleOk(f, { kind: v });
+  if (f === 'except') return v === 'testDays' ? { testDay: true, beforeTest: false, days: [] } : v === 'none' ? { testDay: false, beforeTest: false, days: [] } : null;
+  return null;
+}
+// The rule a setting runs on: its choice's, or for Other the one the user confirmed. null: nothing runs.
+function classRule(cls, f) {
+  const s = cls && cls[f]; if (!s) return null;
+  return s.v === 'other' ? (s.rule || null) : classPresetRule(f, s.v);
+}
+// load()'s pass. Hoisted and self-contained (see the boot dead-zone note).
+function sanitizeClasses(src, st) {
+  const habits = new Set((st && Array.isArray(st.habits) ? st.habits : []).map(h => h && h.id));
+  const isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const defs = { source: 'both', freq: 'irregular', except: 'none', deadline: 'individual', tests: 'manual' };
+  const seen = new Set(), out = [];
+  (Array.isArray(src) ? src : []).forEach(c => {
+    if (!c || typeof c !== 'object' || typeof c.id !== 'string' || !/^[\w-]{1,40}$/.test(c.id) || seen.has(c.id) || out.length >= 30) return;
+    seen.add(c.id);
+    const cls = { id: c.id, name: str(c.name, 40).trim() || 'Class', emoji: str(c.emoji, 8).trim() || '🏫',
+                  cid: /^[\w~.-]{1,40}$/.test(String(c.cid || '')) ? String(c.cid) : '',
+                  hid: habits.has(c.hid) ? c.hid : '',
+                  days: Array.isArray(c.days) && c.days.length === 7 ? c.days.map(x => x === true) : [false, false, false, false, false, false, false],
+                  since: isDay(c.since) ? c.since : '' };
+    ['source', 'freq', 'except', 'deadline', 'tests'].forEach(f => {
+      const s = c[f] && typeof c[f] === 'object' && !Array.isArray(c[f]) ? c[f] : {};
+      const v = s.v === 'other' || classChoices(f).some(x => x[0] === s.v) ? s.v : defs[f];
+      // Other's words and what they were read as stay while another choice is picked, so
+      // coming back to Other never sends the same words to the AI twice.
+      const o = { v }, text = str(s.text, 300);
+      if (text.trim()) {
+        o.text = text;
+        const r = classRuleOk(f, s.rule), p = s.pend && classRuleOk(f, s.pend.rule);
+        if (r) o.rule = r;
+        else if (p) o.pend = { rule: p };
+        else if (typeof s.bad === 'string' && s.bad) o.bad = str(s.bad, 200);
+      } else if (v === 'other') o.text = '';
+      if (f === 'tests' && /^https:[/][/]/.test(String(s.url || ''))) o.url = str(s.url, 400);
+      cls[f] = o;
+    });
+    const td = new Map();
+    (Array.isArray(c.testDates) ? c.testDates : []).forEach(t => { if (t && isDay(t.d) && !td.has(t.d)) td.set(t.d, str(t.name, 60)); });
+    cls.testDates = [...td.entries()].sort((a, b) => a[0].localeCompare(b[0])).slice(-60).map(([d, name]) => ({ d, name }));
+    const marks = (m, ok) => { const o = {}; if (m && typeof m === 'object' && !Array.isArray(m)) Object.keys(m).filter(isDay).sort().slice(-120).forEach(d => { if (ok(m[d])) o[d] = m[d]; }); return o; };
+    cls.skip = marks(c.skip, v => v === 1);
+    cls.made = marks(c.made, v => typeof v === 'string' && v.length > 0 && v.length <= 40);
+    out.push(cls);
+  });
+  return out;
+}
+function classList() { if (!Array.isArray(state.classes)) state.classes = []; return state.classes; }
+function classById(id) { return classList().find(c => c.id === id) || null; }
+function classDow(d) { return new Date(d + 'T00:00:00').getDay(); }
+function classMeets(cls, d) { return !!(cls && Array.isArray(cls.days) && cls.days[classDow(d)]); }
+// The class's test days, soonest first: the ones the user added, and with Canvas as the
+// source and a course linked, the tests Canvas lists for that course.
+function classTests(cls) {
+  const out = new Map();
+  (cls.testDates || []).forEach(t => out.set(t.d, t.name || ''));
+  const r = classRule(cls, 'tests');
+  if (r && r.src === 'canvas' && cls.cid) ((state.canvasInbox || {}).tests || []).forEach(t => { if (t.cid === cls.cid && !out.has(t.d)) out.set(t.d, t.title || ''); });
+  return [...out.entries()].map(([d, name]) => ({ d, name })).sort((a, b) => a.d.localeCompare(b.d));
+}
+// The nth day after `d` the class meets (within ten weeks), or null.
+function classNextMeeting(cls, d, n) {
+  let k = 0, x = d;
+  for (let i = 0; i < 70; i++) { x = addDays(x, 1); if (classMeets(cls, x) && ++k >= (n || 1)) return x; }
+  return null;
+}
+// When homework given on `d` is due, by the deadline rule: { due, dueFor, note }. `note`
+// says, in words, why there's no date yet.
+function classDue(cls, d, tests) {
+  const r = classRule(cls, 'deadline');
+  if (!r) return { due: null, dueFor: '', note: 'not set: the deadline answer isn\'t a rule yet' };
+  if (r.kind === 'individual') return { due: null, dueFor: '', note: 'on its own date: add it when you know it' };
+  if (r.kind === 'nextClass') return { due: classNextMeeting(cls, d, 1), dueFor: '' };
+  if (r.kind === 'classesLater') return { due: classNextMeeting(cls, d, r.n), dueFor: '' };
+  if (r.kind === 'daysLater') return { due: addDays(d, r.n), dueFor: '' };
+  if (r.kind === 'weekday') { let x = addDays(d, 1); while (classDow(x) !== r.day) x = addDays(x, 1); return { due: x, dueFor: '' }; }
+  const t = (tests || classTests(cls)).find(x => x.d > d);
+  return t ? { due: t.d, dueFor: t.name || `${cls.name} test` } : { due: null, dueFor: '', note: 'on the next test, once its date is known' };
+}
+// Homework handed out on `d`? The class meets, its homework comes on paper, its frequency
+// says so, and no exception covers the day.
+function classHwOn(cls, d, tests) {
+  if (!classMeets(cls, d)) return false;
+  const src = classRule(cls, 'source'), fq = classRule(cls, 'freq'), ex = classRule(cls, 'except');
+  if (!src || src.src === 'canvas' || !fq || fq.kind === 'irregular') return false;
+  const dow = classDow(d);
+  if (fq.kind === 'weekdays' && !fq.days.includes(dow)) return false;
+  if (fq.kind === 'everyN') {
+    let k = 0;
+    for (let x = cls.since; x && x < d; x = addDays(x, 1)) if (classMeets(cls, x)) k++;
+    if (k % fq.n) return false;
+  }
+  if (ex) {
+    const T = tests || classTests(cls);
+    if (ex.testDay && T.some(t => t.d === d)) return false;
+    if (ex.beforeTest) { const nx = classNextMeeting(cls, d, 1); if (nx && T.some(t => t.d === nx)) return false; }
+    if (ex.days.includes(dow)) return false;
+  }
+  return true;
+}
+function classDayText(d, long) {
+  return new Date(d + 'T00:00:00').toLocaleDateString(undefined, long ? { weekday: 'short', month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric' });
+}
+function classQuest(cls, d, due) {
+  const tier = 'medium';
+  return { id: uid(), emoji: cls.emoji || '📝', emojiAuto: false, name: `${cls.name} homework (${classDayText(d)})`, tier, category: 'Unsorted',
+           reward: tierReward(tier), iterations: 1, progress: 0, timedMinutes: 0, timedAuto: true,
+           desc: `Expected: ${cls.name} usually hands out homework on paper, and this is the one from class on ${classDayText(d, true)}.${due.note ? ` Due ${due.note}.` : ''}`,
+           quadrant: null, due: due.due, createdAt: Date.now(), exp: { cls: cls.id, d, ok: false, auto: due.due },
+           ...(due.dueFor ? { dueFor: due.dueFor } : {}) };
+}
+// Each class's expected homework, made once per class day: from the day its profile was
+// made, and no more than a week back. Expected homework the user hasn't re-dated keeps its
+// date in step with the rules (a test date added later, say). True when anything changed.
+function classSync(today) {
+  today = today || todayStr();
+  let changed = false;
+  classList().forEach(cls => {
+    if (!cls.since) return;
+    const tests = classTests(cls);
+    (state.oneoffs || []).forEach(t => {
+      if (!t || !t.exp || t.exp.cls !== cls.id) return;
+      const due = classDue(cls, t.exp.d, tests);
+      // Not one already past due: that deadline happened, whatever the rules say now.
+      if ((t.due || null) === (t.exp.auto || null) && !(t.due && t.due < today) && ((due.due || null) !== (t.due || null) || (due.dueFor || '') !== (t.dueFor || ''))) {
+        t.due = due.due; t.exp.auto = due.due;
+        if (due.dueFor) t.dueFor = due.dueFor; else delete t.dueFor;
+        changed = true;
+      }
+    });
+    // A guess the rules no longer make (a test day added, the frequency changed) is taken
+    // back, if it's still only a guess: not confirmed, not started, not re-dated.
+    state.oneoffs = (state.oneoffs || []).filter(t => {
+      if (!t || !t.exp || t.exp.cls !== cls.id || t.exp.ok || classTouched(t) || classHwOn(cls, t.exp.d, tests)) return true;
+      if (cls.made[t.exp.d] === t.id) delete cls.made[t.exp.d];
+      unfileTask(t.id); changed = true;
+      return false;
+    });
+    const from = cls.since > addDays(today, -6) ? cls.since : addDays(today, -6);
+    for (let d = from; d <= today; d = addDays(d, 1)) {
+      if (cls.made[d] || cls.skip[d] || !classHwOn(cls, d, tests)) continue;
+      const t = classQuest(cls, d, classDue(cls, d, tests));
+      state.oneoffs.push(t); cls.made[d] = t.id; changed = true;
+      if (cls.hid && (state.habits || []).some(h => h.id === cls.hid && !h.archived)) fileTasks(cls.hid, [t.id]);
+      logEvent('task_created', { entityType: 'task', entityId: t.id, name: t.name, category: t.category, level: t.tier, iterations: 1, source: 'class' });
+    }
+    ['made', 'skip'].forEach(k => Object.keys(cls[k]).forEach(d => { if (daysBetween(d, today) > 120) { delete cls[k][d]; changed = true; } }));
+  });
+  return changed;
+}
+// Started, re-dated or reworked by the user: never taken back by the rules.
+function classTouched(t) {
+  return !!(t.timer || (t.progress | 0) > 0 || (t.due || null) !== (t.exp.auto || null)
+    || (Array.isArray(t.children) && t.children.length) || t.quadrant);
+}
+// Deleting a class: its untouched guesses go with it, anything the user has made theirs
+// stays as an ordinary quest.
+function classRemove(id) {
+  const i = classList().findIndex(c => c.id === id); if (i < 0) return false;
+  const cls = state.classes.splice(i, 1)[0];
+  state.oneoffs = (state.oneoffs || []).filter(t => {
+    if (!t || !t.exp || t.exp.cls !== id) return true;
+    if (!t.exp.ok && !classTouched(t)) { unfileTask(t.id); return false; }
+    delete t.exp; return true;
+  });
+  logEvent('class_deleted', { entityType: 'class', entityId: cls.id, name: cls.name });
+  return true;
+}
+// ✓ on expected homework: it's real.
+function classVerify(tid) {
+  const t = (state.oneoffs || []).find(x => x && x.id === tid);
+  if (!t || !t.exp || t.exp.ok) return false;
+  t.exp.ok = true;
+  logEvent('class_expected_verified', { entityType: 'task', entityId: t.id, name: t.name });
+  return true;
+}
+// ✕ on expected homework: there was none that day. The quest goes, and the day is remembered.
+function classSkip(tid) {
+  const i = (state.oneoffs || []).findIndex(x => x && x.id === tid), t = i >= 0 ? state.oneoffs[i] : null;
+  if (!t || !t.exp) return false;
+  const cls = classById(t.exp.cls); if (cls) cls.skip[t.exp.d] = 1;
+  state.oneoffs.splice(i, 1); unfileTask(tid);
+  logEvent('class_expected_skipped', { entityType: 'task', entityId: t.id, name: t.name });
+  return true;
+}
+function classExpectedOpen() { return (state.oneoffs || []).filter(t => t && t.exp && !t.exp.ok && classById(t.exp.cls)).sort((a, b) => a.exp.d.localeCompare(b.exp.d)); }
+function classAdd(name) {
+  const c = sanitizeClasses([{ id: 'cl-' + uid(), name: String(name || '').trim() || 'New class', since: todayStr() }], state)[0];
+  classList().push(c);
+  logEvent('class_created', { entityType: 'class', entityId: c.id, name: c.name });
+  return c;
+}
+// Picking a choice. Other's words, and the rule they were read as, wait for it meanwhile.
+function classSetChoice(cls, f, v) {
+  if (!cls || !classFields().includes(f) || !(v === 'other' || classChoices(f).some(x => x[0] === v))) return false;
+  const s = cls[f] || (cls[f] = {});
+  if (s.v === v) return false;
+  s.v = v; if (v === 'other' && typeof s.text !== 'string') s.text = '';
+  return true;
+}
+// New words for Other: whatever rule the old words had stops applying until these are read.
+function classSetText(cls, f, text) {
+  const s = cls && cls[f]; if (!s || s.v !== 'other') return false;
+  const t = String(text || '').slice(0, 300);
+  if (t === s.text) return false;
+  s.text = t; delete s.rule; delete s.pend; delete s.bad;
+  return true;
+}
+function classConfirm(cls, f, yes) {
+  const s = cls && cls[f]; if (!s || !s.pend) return false;
+  if (yes) s.rule = s.pend.rule;
+  else s.bad = 'You said that reading wasn\'t right. Kept as written, not used for scheduling. Reword it and ask again.';
+  delete s.pend;
+  return true;
+}
+// A rule, in words: what the confirmation shows and the profile says is running.
+function classRuleText(f, r) {
+  if (!r) return '';
+  const D = i => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][i], list = a => a.map(D).join(', ');
+  if (f === 'source') return r.src === 'canvas' ? 'Homework comes from Canvas' : r.src === 'paper' ? 'Homework comes on paper' : 'Homework comes on paper and on Canvas';
+  if (f === 'tests') return r.src === 'canvas' ? 'Test dates come from Canvas' : r.src === 'manual' ? 'You add the test dates' : 'Test dates are on a calendar link';
+  if (f === 'freq') return r.kind === 'every' ? 'Homework every class' : r.kind === 'irregular' ? 'Homework now and then: nothing is expected'
+    : r.kind === 'weekdays' ? `Homework on ${list(r.days)} classes only` : `Homework every ${r.n === 2 ? 'other' : r.n + 'th'} class`;
+  if (f === 'except') {
+    const parts = [r.testDay ? 'on test days' : '', r.beforeTest ? 'the class before a test' : '', r.days.length ? `on ${list(r.days)}` : ''].filter(Boolean);
+    return parts.length ? `No homework ${parts.join(', or ')}` : 'No exceptions';
+  }
+  if (f === 'deadline') return r.kind === 'nextClass' ? 'Due the next class' : r.kind === 'nextTest' ? 'Due on the next test' : r.kind === 'individual' ? 'Each has its own deadline'
+    : r.kind === 'classesLater' ? `Due ${r.n} class${r.n === 1 ? '' : 'es'} later` : r.kind === 'daysLater' ? `Due ${r.n} day${r.n === 1 ? '' : 's'} later` : `Due the next ${D(r.day)}`;
+  return '';
+}
+// What the AI is told, per setting: the answer's one job is to pick one of these shapes, or say none fits.
+function classAISystem(f) {
+  const shapes = {
+    source: '{"src":"canvas"} | {"src":"paper"} | {"src":"both"}',
+    tests: '{"src":"canvas"} | {"src":"manual"} | {"src":"url"}',
+    freq: '{"kind":"every"} (every class meeting) | {"kind":"irregular"} (no pattern) | {"kind":"weekdays","days":[0-6 …]} (only classes on these weekdays, 0 = Sunday) | {"kind":"everyN","n":2-7} (every nth class meeting)',
+    except: '{"none":true} | {"testDay":true|false,"beforeTest":true|false,"days":[0-6 …]} (no homework on test days / on the class before a test / on these weekdays)',
+    deadline: '{"kind":"nextClass"} | {"kind":"nextTest"} | {"kind":"individual"} | {"kind":"classesLater","n":1-10} | {"kind":"daysLater","n":1-30} | {"kind":"weekday","day":0-6}',
+  };
+  return `You translate one answer a student wrote about a class into a scheduling rule for a homework app.
+The setting is "${f}". The only rules the app can run are: ${shapes[f]}.
+Reply with JSON only: {"rule": <one of those shapes>} when the answer clearly means exactly one of them, or {"rule": null, "unsupported": "<one short sentence saying what the app can't do>"} when it doesn't.
+Never stretch an answer to fit and never invent a detail the answer doesn't give. If it's ambiguous, it's unsupported.`;
+}
+// Other → a rule, by the AI, once. The answer lands as `pend` (shown, waiting for the user's
+// yes) or `bad` (kept as written, flagged). Never sent again for the same words. Returns true
+// when it changed something, or the error's words when the AI couldn't be reached.
+async function classInterpret(cls, f) {
+  const s = cls && cls[f];
+  if (!s || s.v !== 'other' || !String(s.text || '').trim() || s.rule || s.pend || s.bad) return false;
+  if (!activeKey()) return 'Reading your own answer needs an AI key (Settings → AI Coach)';
+  let o = null;
+  try {
+    const raw = String(await callAI(classAISystem(f), [{ role: 'user', content: JSON.stringify({ class: cls.name, answer: s.text }) }]) || '');
+    const a = raw.indexOf('{'), b = raw.lastIndexOf('}');
+    o = a >= 0 && b > a ? JSON.parse(raw.slice(a, b + 1)) : null;
+  } catch (e) { return `Couldn't read it just now: ${clip(e && e.message || 'no answer', 80)}`; }    // nothing kept: it can be asked again
+  const r = o && classRuleOk(f, o.rule);
+  if (r) s.pend = { rule: r };
+  else s.bad = clip(o && typeof o.unsupported === 'string' && o.unsupported ? o.unsupported : 'That answer doesn\'t match a rule the app can run.', 160) + ' Kept as written, not used for scheduling.';
+  logEvent('class_rule_read', { entityType: 'class', entityId: cls.id, field: f, ok: !!r });
+  return true;
+}
 
 /* ---- WEB PUSH ------------------------------------------------------------
    The same two reminders, delivered by Apple to a Home Screen web app — so the phone
