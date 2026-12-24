@@ -4188,6 +4188,109 @@
     .mq-row.rest { background: rgba(0,0,0,.32); filter: grayscale(1) brightness(.72); }
     .mq-row.rest .mq-due { color: var(--ink); font-weight: 600; }
     .gm-add { margin-top: 4px; }
+
+    /* ---------- Screen Time Mode (SCREEN TIME BANK) ----------
+       .cur-tok shows in Casino Mode, .cur-min in Screen Time Mode: the words and panels that
+       sit in the markup and only differ by currency. */
+    body.st-mode .cur-tok, body:not(.st-mode) .cur-min { display: none !important; }
+    .st-ic { width: 1.2em; height: 1.2em; flex: 0 0 auto; vertical-align: -.24em; }
+    .pay-min { white-space: nowrap; }
+    .pay-min small { font-size: .84em; font-weight: 700; }
+    .he-tok .st-ic { width: 19px; height: 19px; color: var(--he-acc); }
+
+    .st-bal { display: none; }
+    body.st-mode #balance { cursor: pointer; }
+    body.st-mode #balance .coin, body.st-mode #balance .amount { display: none; }
+    body.st-mode .st-bal {
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; color: var(--yellow);
+      font: 700 20px/1.2 'Rajdhani', sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255,194,71,.55);
+    }
+    .st-bal .st-ic { margin-right: 3px; }
+    .st-bal b { font-size: 1.1em; }
+    .st-bal small { font-size: .84em; font-weight: 700; margin-right: 2px; }
+    .st-bal small:last-child { margin-right: 0; }
+    /* Kept on the logo's line: smaller from 10 hours up, and on phones narrower than 390. */
+    body.st-mode .st-bal.long { font-size: 17px; }
+    @media (max-width: 560px) { body.st-mode header { gap: 6px; } }
+    @media (max-width: 389px) {
+      body.st-mode header { gap: 5px; }
+      body.st-mode #balance { padding: 5px 9px; }
+      body.st-mode .st-bal { font-size: 17px; }
+      body.st-mode .st-bal.long { font-size: 15px; gap: 3px; }
+    }
+
+    .st-card { margin-bottom: 14px; }
+    .st-card .st-t { text-transform: uppercase; letter-spacing: 1.5px; text-shadow: none; }
+    .st-card .st-t .st-ic { margin-right: 4px; }
+    .st-main { border-color: rgba(57,255,20,.45); text-align: center; }
+    .st-main .st-t, .st-main > .subtle { text-align: left; }
+    .st-big { margin: 6px 0 8px; font-variant-numeric: tabular-nums; line-height: 1; color: var(--ink); }
+    .st-big b { font-size: 58px; font-weight: 700; letter-spacing: -1px; }
+    .st-big small { font-size: 32px; font-weight: 600; color: var(--ink-dim); margin: 0 12px 0 8px; }
+    .st-big small:last-child { margin-right: 0; }
+    .st-meter { height: 14px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; }
+    .st-meter i { display: block; height: 100%; border-radius: 99px; background: var(--gold); transition: width .5s ease; }
+    .st-cap { margin-top: 9px; font-size: 16px; font-weight: 600; color: var(--ink-dim); }
+    .st-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .st-out {
+      min-height: 50px; padding: 0 6px; border-radius: 13px; cursor: pointer; touch-action: manipulation;
+      font: 600 17px/1 'Rajdhani', sans-serif; color: var(--ink);
+      background: var(--gs-ctl); border: 1px solid var(--gs-edge-hi); transition: background .15s, transform .1s;
+    }
+    .st-out b { font-size: 21px; font-weight: 700; }
+    .st-out.all { font-size: 21px; font-weight: 700; color: var(--h1); }
+    .st-out:active:not(:disabled) { transform: scale(.97); background: rgba(255,158,44,.18); }
+    .st-out:focus-visible { outline: 2px solid var(--h1); outline-offset: 2px; }
+    .st-out:disabled { opacity: .36; cursor: default; }
+    .st-warn { margin-top: 11px; font-size: 14px; color: var(--ink-dim); }
+    .st-dot { display: inline-block; width: 9px; height: 9px; margin: 0 7px 0 5px; border-radius: 50%; background: var(--green); vertical-align: .08em; }
+    .st-dot.held { background: var(--ink-dim); }
+    .st-run { display: flex; align-items: center; gap: 9px; margin-top: 10px; padding: 10px 11px; border-radius: 13px; background: var(--gs-card); border: 1px solid var(--gs-edge); }
+    .st-run > .st-ic { width: 27px; height: 27px; color: var(--ink-dim); }
+    .st-run-m { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+    .st-run-m b { display: block; font-size: 17px; font-weight: 700; }
+    .st-run-m small { font-size: 14px; font-weight: 600; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+    .st-run .btn { flex: 0 0 auto; min-height: 42px; }
+    .st-row { position: relative; display: flex; align-items: center; gap: 12px; }
+    .st-row-i { flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; color: var(--ink-dim); background: rgba(255,255,255,.07); }
+    .st-row-i.in { color: #8ff0a4; background: rgba(143,240,164,.16); }
+    .st-row-i .st-ic { width: 21px; height: 21px; }
+    .st-row-m { flex: 1 1 auto; min-width: 0; padding: 9px 0; line-height: 1.25; }
+    .st-row-m b, .st-row-m small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-row-m b { font-size: 17px; font-weight: 700; }
+    .st-row-m small { font-size: 14px; font-weight: 600; color: var(--ink-dim); }
+    .st-row-n { flex: 0 0 auto; font-size: 17px; font-weight: 700; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+    .st-row-n.in { color: #8ff0a4; }
+    .st-row + .st-row::before { content: ''; position: absolute; left: 50px; right: 0; top: 0; height: 1px; background: var(--gs-edge); }
+    .st-none { padding: 10px 0 2px; font-size: 15px; color: var(--ink-dim); }
+    .st-strip { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.3;
+      color: var(--ink-dim); background: var(--gs-panel); border: 1px solid var(--gs-edge); }
+    .st-strip b { color: var(--yellow); }
+
+    .st-pop {
+      position: fixed; left: 50%; top: 36%; z-index: 90; pointer-events: none; opacity: 0;
+      width: max-content; max-width: min(78vw, 320px); margin-left: calc(min(78vw, 320px) / -2); min-width: min(78vw, 320px);
+      display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 18px 22px 16px; border-radius: 22px; text-align: center;
+      background: rgba(20,20,23,.96); border: 1px solid rgba(255,158,44,.5); box-shadow: 0 18px 50px rgba(0,0,0,.6), 0 0 34px rgba(255,158,44,.18);
+    }
+    .st-pop-i { color: var(--h1); }
+    .st-pop-i .st-ic { width: 34px; height: 34px; }
+    .st-pop b { font-size: 34px; line-height: 1.1; font-weight: 700; color: var(--yellow); font-variant-numeric: tabular-nums; }
+    .st-pop small { max-width: 100%; font-size: 15px; font-weight: 600; color: var(--ink-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .st-pop.go { animation: stPop 1.4s cubic-bezier(.3,.7,.3,1) both; }
+    .st-pop.go .st-pop-i { animation: stPopTick .5s ease-out .08s both; }
+    @keyframes stPop {
+      0% { opacity: 0; transform: scale(.82); }
+      12% { opacity: 1; transform: scale(1.04); }
+      19%, 68% { opacity: 1; transform: none; }
+      100% { opacity: 0; transform: translate(var(--dx, 0), var(--dy, -30vh)) scale(.16); }
+    }
+    @keyframes stPopTick { from { transform: rotate(-75deg) scale(.6); } to { transform: none; } }
+    /* Reduced motion: it simply shows, then goes. body.reduced would run the animation in a
+       thousandth of a second, so it gets none. */
+    .st-pop.still, .st-pop.still .st-pop-i { animation: none; opacity: 1; }
+    @media (prefers-reduced-motion: reduce) { .st-pop.go { animation: stPopFade 1.4s linear both; } .st-pop.go .st-pop-i { animation: none; } }
+    @keyframes stPopFade { 0%, 100% { opacity: 0; } 8%, 88% { opacity: 1; } }
   </style>
 </head>
 <body>
@@ -4201,6 +4304,8 @@
     <div class="balance" id="balance">
       <span class="coin"><i class="tok"></i></span>
       <span class="amount" id="tokenAmt">0</span>
+      <!-- Screen Time Mode: the same pill holds the minutes left, and opens Rewards. -->
+      <span class="st-bal" id="stBal"></span>
     </div>
     <span class="happy-badge" id="happyBadge" style="display:none">🎉 HAPPY HOUR ×2</span>
     <div class="spacer"></div>
@@ -4414,6 +4519,7 @@
 
     <!-- ===================== CASINO ===================== -->
     <section class="view" id="view-casino">
+      <div class="st-strip cur-min"><i class="tok" aria-hidden="true"></i><span><b id="stCasinoTok">0</b> tokens. Games still use these, and anything you win is kept for Casino Mode.</span></div>
       <div class="game-tabs" id="gameTabs">
         <div class="game-tab active" data-game="wheel"><span class="gi">🎡</span><span class="gn">WHEEL</span></div>
         <div class="game-tab" data-game="slots"><span class="gi">🎰</span><span class="gn">SLOTS</span></div>
@@ -4564,13 +4670,18 @@
     </section>
 
     <section class="view" id="view-prizes">
+      <!-- Screen Time Mode's Rewards screen (SCREEN TIME BANK): #stTop and #stLog are filled
+           only while it's on, and the Prize Pool below is hidden then. Active Winnings stays in
+           both, so a casino prize already running can still be paused or ended. -->
+      <div id="stTop"></div>
       <!-- Rewards mid-use: countdowns and rep tallies, above everything else. -->
       <div class="panel" id="activeWinsPanel" style="display:none;margin-bottom:16px;border-color:rgba(57,255,20,.45)">
         <div class="section-title t2">⚡ Active Winnings</div>
         <div class="subtle">Rewards you're using right now.</div>
         <div id="activeWins" style="margin-top:12px"></div>
       </div>
-      <div class="panel">
+      <div id="stLog"></div>
+      <div class="panel cur-tok">
         <div class="section-title t2">💎 Prize Pool</div>
         <div class="subtle">Everything you can win, by rarity. Lit tiles are ones you're holding — tap to claim. Dim ones you haven't won yet; tap to edit.</div>
         <div id="redeemLock" class="redeem-lock" style="display:none"></div>
@@ -4614,7 +4725,7 @@
     <section class="view" id="view-settings">
       <div class="panel set-section">
         <div class="section-title t2">⚙️ Habits</div>
-        <div class="subtle">What earns you tokens, and how many.</div>
+        <div class="subtle">What earns you <span class="cur-tok">tokens</span><span class="cur-min">screen time</span>, and how <span class="cur-tok">many</span><span class="cur-min">much</span>.</div>
         <div class="row" style="margin:8px 0 0"><button class="btn ghost sm" id="sortHabits">⇅ Sort: Daily → Extra</button></div>
         <div class="editor-list" id="habitEditor"></div>
         <div id="habitDupes"></div>
@@ -4633,19 +4744,19 @@
 
       <div class="panel set-section">
         <div class="section-title t1">🎯 One-Off Quests</div>
-        <div class="subtle">Quests live on the 📋 Tasks tab — add them with the quick-add bar and tap one to edit it. Set how many tokens each difficulty tier pays here.</div>
+        <div class="subtle">Quests live on the 📋 Tasks tab — add them with the quick-add bar and tap one to edit it. Set how many <span class="cur-tok">tokens</span><span class="cur-min">minutes of screen time</span> each difficulty tier pays here.</div>
         <div id="tierRewards">
           <div class="row between" style="margin-top:12px">
             <div><div style="font-weight:700;color:var(--tier-easy)">Easy</div><div class="hint">Small wins &amp; quick chores.</div></div>
-            <span class="pill"><i class="tok"></i> <input class="num-in" data-tier-reward="easy" type="number" min="0" max="999"></span>
+            <span class="pill"><i class="tok cur-tok"></i> <input class="num-in" data-tier-reward="easy" type="number" min="0" max="999"><span class="cur-min">min</span></span>
           </div>
           <div class="row between" style="margin-top:10px">
             <div><div style="font-weight:700;color:var(--gold)">Medium</div><div class="hint">The everyday default.</div></div>
-            <span class="pill"><i class="tok"></i> <input class="num-in" data-tier-reward="medium" type="number" min="0" max="999"></span>
+            <span class="pill"><i class="tok cur-tok"></i> <input class="num-in" data-tier-reward="medium" type="number" min="0" max="999"><span class="cur-min">min</span></span>
           </div>
           <div class="row between" style="margin-top:10px">
             <div><div style="font-weight:700;color:var(--tier-hard)">Hard</div><div class="hint">Big, effortful quests.</div></div>
-            <span class="pill"><i class="tok"></i> <input class="num-in" data-tier-reward="hard" type="number" min="0" max="999"></span>
+            <span class="pill"><i class="tok cur-tok"></i> <input class="num-in" data-tier-reward="hard" type="number" min="0" max="999"><span class="cur-min">min</span></span>
           </div>
         </div>
       </div>
@@ -4666,7 +4777,7 @@
 
         <div class="sub-head">🧭 Gap check-ins</div>
         <div class="subtle">When two hours or more go by with nothing logged, the Schedule marks it with a “?”. Answering what you were doing is optional and always skippable.</div>
-        <div class="row between" style="margin-top:10px"><span>Pay 1 <i class="tok"></i> for answering one</span><label class="toggle"><input type="checkbox" id="gapTokenOn"><span class="track"></span><span class="knob"></span></label></div>
+        <div class="row between" style="margin-top:10px"><span>Pay 1 <i class="tok cur-tok"></i><span class="cur-min">min</span> for answering one</span><label class="toggle"><input type="checkbox" id="gapTokenOn"><span class="track"></span><span class="knob"></span></label></div>
       </div>
 
       <div class="panel set-section">
@@ -4676,8 +4787,15 @@
       </div>
 
       <div class="panel set-section">
+        <div class="section-title t2">⏳ Screen Time Mode</div>
+        <div class="subtle">Habits and tasks pay minutes of screen time instead of tokens, and Winnings becomes a Rewards screen where you withdraw them. The first time, everything starts at 1 minute per token; after that the two are edited separately. Your tokens, prizes and token payouts stay exactly as they are for whenever you switch back.</div>
+        <div class="row between" style="margin-top:10px"><span>Use Screen Time Mode</span><label class="toggle"><input type="checkbox" id="stModeOn"><span class="track"></span><span class="knob"></span></label></div>
+        <div class="hint" id="stModeState"></div>
+      </div>
+
+      <div class="panel set-section">
         <div class="section-title t2">📱 Screen Time</div>
-        <div class="subtle">Turns a time reward into a real lock. Apps you pick stay blocked until you claim a reward marked 📱 — and the block comes back by itself when the timer ends, whether or not Habit Casino is open.</div>
+        <div class="subtle"><span class="cur-tok">Turns a time reward into a real lock. Apps you pick stay blocked until you claim a reward marked 📱</span><span class="cur-min">Apps you pick stay blocked until you withdraw time on the Rewards screen</span> — and the block comes back by itself when the timer ends, whether or not Habit Casino is open.</div>
         <div id="screenTimeBody"></div>
       </div>
 
@@ -4742,7 +4860,7 @@
         <hr class="set-sep">
         <div style="margin-top:6px">
           <div style="font-weight:700">🎉 Happy hours</div>
-          <div class="hint">Per-category boost windows — habits &amp; quests in that category earn ×N tokens while its window is open.</div>
+          <div class="hint">Per-category boost windows — habits &amp; quests in that category earn ×N <span class="cur-tok">tokens</span><span class="cur-min">screen time</span> while its window is open.</div>
         </div>
         <div id="happyHoursList" class="editor-list"></div>
       </div>
@@ -5026,6 +5144,99 @@ function tierReward(tier) {
   return Number.isFinite(v) ? v : TASK_TIERS[t].reward;
 }
 
+/* ---- SCREEN TIME MODE: what things pay, in whichever currency is on ---------------------
+   (2026-12-23, from the user's spec and mockup.) Settings switches the whole app between
+   Casino Mode, where habits and quests pay tokens, and Screen Time Mode, where they pay
+   minutes. Each habit, tier and quest difficulty carries BOTH numbers, side by side:
+
+     tokens    h.reward · tier.reward · settings.tierRewards · metaQuota.bonus · state.tokens
+     minutes   h.stMin  · tier.stMin  · stBank.tiers         · stBank.bonus    · stBank.bal
+
+   Everything that shows, edits or pays a reward goes through these few functions, so an edit
+   in one mode can't reach the other's number. `stMin` is filled from the token value once,
+   the first time the mode sees that habit (stSeed), and never again. The rest of the feature
+   (the bank, withdrawing, the Rewards screen) is under SCREEN TIME BANK. */
+function stModeOn() { return !!(state && state.stBank && state.stBank.on); }
+// A habit's or tier's payout in the current mode. One made since the mode was last switched
+// has no minutes yet, and reads its token value until stSeed() writes that down.
+function payOf(o) { return stModeOn() && Number.isFinite(o.stMin) ? o.stMin : o.reward; }
+function setPay(o, v) { if (stModeOn()) o.stMin = v; else o.reward = v; }
+// A quest pays by difficulty. tierReward() stays the TOKEN value (it also fills t.reward,
+// the old per-quest field, on every quest that gets made).
+function questPay(tier) {
+  if (!stModeOn()) return tierReward(tier);
+  const v = state.stBank.tiers[TASK_TIERS[tier] ? tier : 'medium'];
+  return Number.isFinite(v) ? v : tierReward(tier);
+}
+function setQuestPay(tier, v) {
+  if (stModeOn()) { state.stBank.tiers[tier] = v; return; }
+  state.settings.tierRewards = state.settings.tierRewards || {};
+  state.settings.tierRewards[tier] = v;
+  state.oneoffs.forEach(t => { if ((t.tier || 'medium') === tier) t.reward = v; }); // keep back-compat field in sync
+}
+// "+15 🪙" or "+15 min": as markup, as plain text, and the bare unit.
+function payHTML(n) { return stModeOn() ? `<span class="pay-min">+${n}<small> min</small></span>` : `+${n} ${TOK_ICON}`; }
+function payTxt(n) { return stModeOn() ? `+${n} min` : `+${n} \u{1FA99}`; }
+function payUnit(n) { return stModeOn() ? 'min' : n === 1 ? 'token' : 'tokens'; }
+// Pay for something just finished. `what` is only used in Screen Time Mode: the history row
+// and the reward card on screen — { k: 'habit'|'task'|'goal'|'checkin', name, note }.
+function payOut(n, fromEl, what) { if (stModeOn()) stEarn(n, what); else addTokens(n, fromEl); }
+// A new tier's payout, in each currency from that currency's own base value.
+function newTierPay(h, harder) {
+  const step = v => harder ? Math.max((v || 1) + 1, Math.round((v || 1) * 1.5)) : Math.max(1, Math.round((v || 1) * 0.5));
+  return { reward: step(h.reward), ...(Number.isFinite(h.stMin) ? { stMin: step(h.stMin) } : {}) };
+}
+// load()'s passes. Hoisted and self-contained (see the boot dead-zone note).
+function sanitizeStBank(src) {
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const int = (v, hi, d) => Number.isFinite(v) ? Math.max(0, Math.min(hi, Math.round(v))) : d;
+  const s = obj(src), t = obj(s.tiers), r = obj(s.run), pay = {};
+  Object.keys(obj(s.pay)).forEach(id => {
+    if (Array.isArray(s.pay[id])) pay[id] = s.pay[id].slice(0, 21).map(v => Number.isFinite(v) ? int(v, 999, 0) : null);
+  });
+  const held = Number.isFinite(r.pausedAt) && r.pausedAt > 0 && Number.isFinite(r.pausedRemainingMs) && r.pausedRemainingMs > 0;
+  const going = !held && Number.isFinite(r.activeUntil) && r.activeUntil > 0;
+  return {
+    on: s.on === true, seeded: s.seeded === true || s.on === true, bal: int(s.bal, 1e6, 0),
+    tiers: { easy: int(t.easy, 999, 5), medium: int(t.medium, 999, 10), hard: int(t.hard, 999, 20) },
+    bonus: int(s.bonus, 999, 10),
+    used: int(s.used, 1e6, 0), usedOn: /^\d{4}-\d{2}-\d{2}$/.test(String(s.usedOn || '')) ? s.usedOn : '',
+    log: (Array.isArray(s.log) ? s.log : [])
+      .filter(e => e && Number.isFinite(e.ts) && Number.isFinite(e.n) && ['habit', 'task', 'goal', 'checkin', 'out', 'back'].includes(e.k))
+      .map(e => ({ ts: e.ts, k: e.k, n: int(e.n, 1e6, 0), name: String(e.name || '').slice(0, 80) })).slice(0, 60),
+    // Shaped like a claimed reward in the inventory, so pausing, reminders, the Lock Screen
+    // card and the app block all treat it as one (see activeWinnings).
+    run: typeof r.id === 'string' && r.id && (held || going) ? {
+      id: r.id, bank: true, name: 'Screen time', emoji: '📱', tier: 'common', redeemed: true, screenTime: true,
+      redeemedAt: int(r.redeemedAt, Number.MAX_SAFE_INTEGER, 0), actualStartedAt: int(r.actualStartedAt, Number.MAX_SAFE_INTEGER, 0),
+      activeMinutes: int(r.activeMinutes, 1e6, 0), activeUntil: going ? r.activeUntil : null,
+      pausedAt: held ? r.pausedAt : null, pausedRemainingMs: held ? r.pausedRemainingMs : null } : null,
+    pay,
+  };
+}
+/* Alpha is a build behind and opens the same save. Its habit normalizer is a whitelist, so a
+   trip through it would strip every `stMin`. Top-level keys do survive, so save() keeps a
+   copy in stBank.pay — habit id → [the habit's, then each tier's] — and load() puts back
+   whatever is missing. A ladder that changed length meanwhile gets only the habit's own
+   number back; its tiers start again from their tokens. */
+function stPayMap(habits) {
+  const out = {};
+  (habits || []).forEach(h => {
+    const row = [h.stMin, ...(h.tiers || []).map(t => t.stMin)].map(v => Number.isFinite(v) ? v : null);
+    if (row.some(v => v !== null)) out[h.id] = row;
+  });
+  return out;
+}
+function restoreStPay(st) {
+  const pay = (st.stBank || {}).pay || {};
+  (st.habits || []).forEach(h => {
+    const row = pay[h.id]; if (!Array.isArray(row)) return;
+    if (!Number.isFinite(h.stMin) && Number.isFinite(row[0])) h.stMin = row[0];
+    if ((h.tiers || []).length !== row.length - 1) return;
+    h.tiers.forEach((t, i) => { if (!Number.isFinite(t.stMin) && Number.isFinite(row[i + 1])) t.stMin = row[i + 1]; });
+  });
+}
+
 // Default per-category accent palette (used to seed state.categoryColors; 'Unsorted' stays neutral).
 const CATEGORY_COLORS = ['#ff9e2c', '#ffc247', '#c47a3a', '#ffb88a', '#c2601a', '#e8a33d', '#a8551a', '#f2794a'];
 function categoryColor(cat) {
@@ -5229,6 +5440,10 @@ function defaultState() {
     screenTime: { on: false, authorized: false, pickedCount: 0, shielded: false },
     // A break from the block, taken in Settings: until when, and the length last picked.
     screenTimeBreak: { until: 0, last: 5 },
+    // Screen Time Mode (see SCREEN TIME MODE): its own balance, payouts and history. Nothing
+    // in it is ever read from, or written to, by the token side.
+    stBank: { on: false, seeded: false, bal: 0, tiers: { easy: 5, medium: 10, hard: 20 }, bonus: 10,
+              used: 0, usedOn: '', log: [], run: null, pay: {} },
     // Reminders. `authorized` is mirrored from the iOS wrapper; the two switches are the
     // user's own and are the only part that survives a reload.
     notify: { rewardEnd: true, habitOverrun: true, authorized: false,
@@ -5705,6 +5920,8 @@ const VIEW_IDS = VIEWS.map(v => v.id);
 const BAR_SLOTS = 5;                                   // + the More tab = the six-slot bar
 const DEFAULT_BAR = ['home', 'casino', 'tasks', 'habits', 'prizes'];
 function viewMeta(id) { return VIEWS.find(v => v.id === id); }
+// Winnings is the Rewards screen while Screen Time Mode is on: same tab, same place in the bar.
+function viewLabel(v) { return v.id === 'prizes' && stModeOn() ? 'Rewards' : v.label; }
 // A view's icon as drawn: the tab bar, the More sheet and Settings → Tab bar. The emoji in
 // VIEWS is the fallback for a view without a drawing, and stays for plain-text uses.
 function viewIcon(v) {
@@ -5904,6 +6121,8 @@ function normalizeHabit(h) {
     name: (h.name != null ? h.name : 'Habit'),
     section: h.section === 'extra' ? 'extra' : 'daily',
     reward: Number.isFinite(h.reward) ? h.reward : 1,
+    // Minutes of screen time it pays in Screen Time Mode. Absent until that mode has been on.
+    stMin: Number.isFinite(h.stMin) ? clamp(Math.round(h.stMin), 0, 999) : undefined,
     repeatable: !!h.repeatable,
     cap: Math.max(1, parseInt(h.cap) || 1),
     lastDone: h.lastDone || '',
@@ -5942,7 +6161,8 @@ function normalizeHabit(h) {
     doneMin: Number.isFinite(h.doneMin) ? h.doneMin : null,
     // difficulty levels: any number of extra variants (easiest → hardest); baseIdx = where
     // the habit itself sits. The slice is junk-data protection, not a product limit.
-    tiers: Array.isArray(h.tiers) ? h.tiers.slice(0, 20).map(t => ({ name: (t && t.name != null) ? t.name : '', reward: (t && Number.isFinite(t.reward)) ? t.reward : 1, minutes: (t && Number.isFinite(t.minutes)) ? t.minutes : 0, children: normalizeChildren(t && t.children) })) : [],
+    tiers: Array.isArray(h.tiers) ? h.tiers.slice(0, 20).map(t => ({ name: (t && t.name != null) ? t.name : '', reward: (t && Number.isFinite(t.reward)) ? t.reward : 1, minutes: (t && Number.isFinite(t.minutes)) ? t.minutes : 0, children: normalizeChildren(t && t.children),
+      ...(t && Number.isFinite(t.stMin) ? { stMin: clamp(Math.round(t.stMin), 0, 999) } : {}) })) : [],
     // context Modes — an INDEPENDENT axis from `tiers`: keyed by context name, they
     // swap the habit's name/reward/minutes on days the Week Planner flagged.
     // h.modes['Travel'] = { name, reward, minutes, desc, createdBy }
@@ -6242,6 +6462,8 @@ function load(raw) {
     merged.inventory = (Array.isArray(parsed.inventory) ? parsed.inventory : []).map(w =>
       (w && w.wild && !w.rewardId && w.tier) ? { ...w, rewardId: 'wildcard-' + w.tier } : w);
     merged.habits = (Array.isArray(parsed.habits) ? parsed.habits : base.habits).map(normalizeHabit);
+    merged.stBank = sanitizeStBank(merged.stBank);          // SCREEN TIME MODE
+    restoreStPay(merged);                                   // before the fold below: minutes are part of what a habit is
     // Loadouts used to be planner contexts with optional universal habits. Migrate every
     // habit into a concrete set and keep planner contexts independent from now on.
     const taggedLoadouts = merged.habits.flatMap(h => (Array.isArray(h.loadouts) && h.loadouts.length) ? h.loadouts : [h.loadout]).filter(Boolean);
@@ -6548,6 +6770,8 @@ function save() {
   // to write in. Published before anything can mirror, backups included.
   window.HC_CLOUD_COMPRESS = !!(state.settings || {}).cloudCompress;
   pruneForSize();                       // every retention cap, enforced in one place
+  // Each habit's screen time minutes, copied where a build that doesn't know them keeps them.
+  if (state.stBank && state.stBank.seeded) state.stBank.pay = stPayMap(state.habits);
   const json = JSON.stringify(state);
   lastSaveBytes = json.length;
   // First save of a new day: keep the copy we're about to replace. Boot backups only
@@ -7101,7 +7325,9 @@ $('#undoBarBtn').addEventListener('click', () => { SFX.click(); performUndo(); }
    TOP BAR
    ================================================================= */
 let displayTokens = state.tokens;
+let displayMins = null;              // the minutes the pill shows, on its way to the balance
 function renderTopbar() {
+  if (stModeOn()) renderStTopbar();
   // animated token counter
   const amtEl = $('#tokenAmt');
   const target = state.tokens;
@@ -7154,8 +7380,8 @@ function habitLevels(h) {
   const lvls = []; let e = 0;
   for (let i = 0; i < n; i++) {
     const meta = { idx: i, n, label: `tier ${i + 1}`, color: tierColor(i, n), band: tierBand(i, n) };
-    if (i === baseIdx) lvls.push({ ...meta, name: h.name, reward: h.reward, minutes: h.timedMinutes || 0, base: true });
-    else { const t = extras[e]; lvls.push({ ...meta, name: t.name, reward: t.reward, minutes: t.minutes || 0, base: false, tIdx: e }); e++; }
+    if (i === baseIdx) lvls.push({ ...meta, name: h.name, reward: payOf(h), minutes: h.timedMinutes || 0, base: true });
+    else { const t = extras[e]; lvls.push({ ...meta, name: t.name, reward: payOf(t), minutes: t.minutes || 0, base: false, tIdx: e }); e++; }
   }
   return lvls;                                           // ordered easiest → hardest
 }
@@ -7243,7 +7469,7 @@ function habitToday(h) {
   return {
     lvl, mode: null, context: null,
     name: lvl ? (lvl.name || h.name) : h.name,
-    reward: lvl ? lvl.reward : h.reward,
+    reward: lvl ? lvl.reward : payOf(h),
     minutes: lvl ? (lvl.minutes || 0) : (h.timedMinutes || 0),
   };
 }
@@ -7348,8 +7574,8 @@ function habitCardHTML(h, usualMin) {
         </div>
         ${chevs}
         ${word
-          ? `<span class="hrow-reward lvl${pillCls}">+${habitFocusReward(h, reward)} <i class="tok"></i><i class="lvl-word" style="color:${word.color}">${word.label}</i></span>`
-          : `<span class="hrow-reward${pillCls}">+${habitFocusReward(h, reward)} <i class="tok"></i></span>`}
+          ? `<span class="hrow-reward lvl${pillCls}">${payHTML(habitFocusReward(h, reward))}<i class="lvl-word" style="color:${word.color}">${word.label}</i></span>`
+          : `<span class="hrow-reward${pillCls}">${payHTML(habitFocusReward(h, reward))}</span>`}
       </div>`;
   };
   // Leveled habits get every tier rendered up front in a track offset by -index×100%.
@@ -7494,7 +7720,7 @@ function habitEditPagesHTML(h) {
   const t = lvl && !lvl.base ? h.tiers[lvl.tIdx] : null;
   const fa = t ? 'data-tf' : 'data-f';
   const name = t ? t.name : h.name;
-  const reward = t ? t.reward : h.reward;
+  const reward = payOf(t || h), curName = stModeOn() ? 'Minutes of screen time' : 'Tokens';
   const flavor = t ? (page < lvls.findIndex(l => l.base) ? 'lighter version' : 'harder version') : '';
   const tierWord = lvl ? ` for tier ${page + 1}` : '';
   return `
@@ -7509,10 +7735,10 @@ function habitEditPagesHTML(h) {
         <div class="he-title-row">
           <button class="he-emoji" data-act="heEmoji" aria-label="Icon ${escapeHtml(h.emoji || '⭐')}: change it">${escapeHtml(h.emoji || '⭐')}</button>
           <input class="name-in tt-title he-title" ${fa}="name" value="${escapeHtml(name || '')}" placeholder="${t ? escapeHtml(`${h.name || 'Habit'} — ${flavor}`) : 'Habit name'}" enterkeyhint="done" autocomplete="off" aria-label="${lvl ? `Name${tierWord}` : 'Habit name'}">
-          <label class="he-tok" title="Tokens${tierWord}">
-            <i class="tok" aria-hidden="true"></i>
-            <input class="he-tok-in he-num" ${fa}="reward" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${reward}" style="width:${String(reward).length + 0.6}ch" autocomplete="off" aria-label="Tokens${tierWord}">
-            <span class="he-tok-u">${h.repeatable ? 'each' : 'tokens'}</span>
+          <label class="he-tok" title="${curName}${tierWord}">
+            ${stModeOn() ? stIc('clock') : '<i class="tok" aria-hidden="true"></i>'}
+            <input class="he-tok-in he-num" ${fa}="reward" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" value="${reward}" style="width:${String(reward).length + 0.6}ch" autocomplete="off" aria-label="${curName}${tierWord}">
+            <span class="he-tok-u">${stModeOn() ? 'min' : h.repeatable ? 'each' : 'tokens'}</span>
           </label>
         </div>
         ${heCanvasHTML(h, page, lvls)}
@@ -7608,14 +7834,14 @@ function heCloseBtn() { return `<button class="he-x" data-act="heClosePanel" ari
 // harder one, and the full ladder (reorder, ✨ AI tiers, delete) behind "Edit tiers".
 function heTiersPanelHTML(h, page, lvls) {
   const cur = lvls ? curLevelIndex(h) : 0;
-  const list = lvls || [{ reward: h.reward, minutes: h.timedMinutes || 0 }];
+  const list = lvls || [{ reward: payOf(h), minutes: h.timedMinutes || 0 }];
   const chips = list.map((l, i) => `<button class="he-chip${i === page ? ' on' : ''}" data-act="heTierPick" data-page="${i}" aria-pressed="${i === page}">
-            <b>Tier ${i + 1}</b><small><span data-he-rew="${i}">${l.reward}</span> token${l.reward === 1 ? '' : 's'}</small>
+            <b>Tier ${i + 1}</b><small><span data-he-rew="${i}">${l.reward}</span> ${payUnit(l.reward)}</small>
             ${lvls && i === cur ? '<i class="he-now" title="The tier the habit is on"></i>' : ''}</button>`).join('');
   const add = side => `<button class="he-chip-add" data-act="heTierAdd" data-side="${side}" aria-label="Add ${side === 'easier' ? 'an easier' : 'a harder'} tier" title="Add ${side === 'easier' ? 'an easier' : 'a harder'} tier">${heIc('plus')}</button>`;
   const mins = list[page] && list[page].minutes ? ` It takes about ${fmtMins(list[page].minutes)}.` : '';
   const foot = !lvls
-    ? `<div class="he-note">＋ adds an easier or a harder version. Each tier has its own name, tokens, length and subtasks.</div>`
+    ? `<div class="he-note">＋ adds an easier or a harder version. Each tier has its own name, ${stModeOn() ? 'reward' : 'tokens'}, length and subtasks.</div>`
     : page !== cur
       ? `<div class="he-panel-row"><span class="he-note">Editing tier ${page + 1}.${escapeHtml(mins)} The habit is on tier ${cur + 1}.</span><button class="he-link" data-act="heTierUse">Switch to tier ${page + 1}</button></div>`
       : `<div class="he-note">Editing tier ${page + 1}, the tier the habit is on.${escapeHtml(mins)}</div>`;
@@ -7640,7 +7866,7 @@ function heTasksPanelHTML(h) {
             <button class="he-pill" data-act="heTasksPick">${heIc('plus')} Add existing</button>
             ${n > 1 ? '<button class="he-pill" data-act="habitTasks">Reorder</button>' : ''}
           </div>
-          <div class="he-note">Tasks keep their own tokens and due dates. ▶ on the habit lets you pick one to work on; finishing the habit only pauses it.</div>`);
+          <div class="he-note">Tasks keep their own ${stModeOn() ? 'reward' : 'tokens'} and due dates. ▶ on the habit lets you pick one to work on; finishing the habit only pauses it.</div>`);
 }
 // ⋯: four settings groups, then a divider before the ones that manage the habit itself.
 function heMenuHTML(h, lvls, page) {
@@ -8106,7 +8332,7 @@ function renderArchived() {
 function renderHappyBanners() {
   const act = activeHappyHours();
   const el = $('#hhBannerTasks'); if (!el) return;
-  el.innerHTML = act.map(a => `<div>⚡ <span style="color:${categoryColor(a.cat) || 'var(--h2)'};font-weight:800">${escapeHtml(a.cat)}</span> happy hour — ×${a.mult} tokens until ${fmtHM(a.end)}</div>`).join('');
+  el.innerHTML = act.map(a => `<div>⚡ <span style="color:${categoryColor(a.cat) || 'var(--h2)'};font-weight:800">${escapeHtml(a.cat)}</span> happy hour — ×${a.mult} ${stModeOn() ? 'screen time' : 'tokens'} until ${fmtHM(a.end)}</div>`).join('');
   el.style.display = act.length ? 'block' : 'none';
 }
 
@@ -8185,7 +8411,7 @@ function addQuickQuest() {
   // of same-shaped quests is still just tap-tap-tap, one open per quest.
   questAddOpen = false; questAddMoreOpen = false;
   renderOneoffs(); buildHabitWheel(); renderQuestAdd();
-  toast(`🎯 Quest added — ${TASK_TIERS[tier].label} +${tierReward(tier)} <i class="tok"></i>`, TASK_TIERS[tier].color);
+  toast(`🎯 Quest added — ${TASK_TIERS[tier].label} ${payTxt(questPay(tier))}`, TASK_TIERS[tier].color);
 }
 // One quest row. Shared by the Tasks list and the Due Now board so the two can't drift.
 /* ---- Due dates. A quest may carry `due` as 'YYYY-MM-DD' (or null). Everything is
@@ -8245,7 +8471,7 @@ function oneoffCardHTML(t) {
           <span class="hrow-name">${escapeHtml(t.name)}</span>
           ${chips}
         </div>
-        <span class="hrow-reward" style="color:${ti.color};border-color:${ti.color};background:rgba(0,0,0,0.25)">+${tierReward(t.tier)} <i class="tok"></i></span>
+        <span class="hrow-reward" style="color:${ti.color};border-color:${ti.color};background:rgba(0,0,0,0.25)">${payHTML(questPay(t.tier))}</span>
       </div>`;
 }
 /* =================================================================
@@ -8354,7 +8580,7 @@ function oneoffEditHTML(t) {
     <div class="hedit qedit tt-wrap" data-id="${t.id}">
       <div class="tt-head">
         <button class="tt-icon" data-act="closeOneoffEdit" aria-label="Done" title="Done">‹</button>
-        <button class="tt-crumb" data-act="editSec" data-sec="qtier">${escapeHtml(ti.label)} · +${tierReward(t.tier)} <i class="tok"></i><span class="tt-caret">⌄</span></button>
+        <button class="tt-crumb" data-act="editSec" data-sec="qtier">${escapeHtml(ti.label)} · ${payHTML(questPay(t.tier))}<span class="tt-caret">⌄</span></button>
         <span class="tt-spacer"></span>
         <button class="tt-icon tt-flag" data-act="editSec" data-sec="quad" aria-label="Urgency and importance" title="${q ? escapeHtml(q.label) : 'Urgency &amp; importance'}" style="--qf:${q ? q.color : 'var(--ink-dim)'}">⚑</button>
         <button class="tt-icon" data-act="editMore" aria-label="More" aria-expanded="${editMoreOpen}">⋯</button>
@@ -8362,7 +8588,7 @@ function oneoffEditHTML(t) {
       </div>
       ${ttTray('qtier', 'Difficulty', 'Sets what the quest pays.', `
         <select class="sect-in" data-of="tier" title="Difficulty tier">
-          ${Object.entries(TASK_TIERS).map(([k, x]) => `<option value="${k}" ${(t.tier || 'medium') === k ? 'selected' : ''}>${x.label} +${tierReward(k)} <i class="tok"></i></option>`).join('')}
+          ${Object.entries(TASK_TIERS).map(([k, x]) => `<option value="${k}" ${(t.tier || 'medium') === k ? 'selected' : ''}>${x.label} +${questPay(k)} ${payUnit(questPay(k))}</option>`).join('')}
         </select>`)}
       ${ttTray('quad', 'Urgency & importance', '', `
         <div class="tt-tray-row qgrid-pick">
@@ -8410,7 +8636,7 @@ function completeOneoff(id, viaSpin, timing) {
   SFX.coin();
   const hh = happyMult(t.category || 'Unsorted');
   const spinMult = viaSpin ? 1.5 : 1; // +50% for doing the quest the wheel picked
-  const reward = TASK_TIERS[t.tier] ? tierReward(t.tier) : t.reward; // tier is the source of truth
+  const reward = TASK_TIERS[t.tier] ? questPay(t.tier) : t.reward; // tier is the source of truth
   const amt = Math.round(reward * hh * spinMult);
   const tags = (hh > 1 ? ` · ×${hh} happy hour` : '') + (viaSpin ? ' · +spin bonus' : '');
   // The same quest can be rendered twice (Tasks list + Due Now board); only one of the
@@ -8420,23 +8646,25 @@ function completeOneoff(id, viaSpin, timing) {
   const card = visible(`#dueSoonSection .qrow[data-id="${id}"] .qcheck`)
             || visible(`#oneoffGrid .qrow[data-id="${id}"] .qcheck`)
             || $('#habitWheelResult');
-  addTokens(amt, card);
+  const reps = Math.max(1, t.iterations || 1);
+  payOut(amt, card, { k: 'task', name: t.name, note: (reps > 1 ? ` · ${Math.min(t.progress, reps)}/${reps}` : '') + tags });
   const completedAt = (timing && Number.isFinite(timing.finishedAt)) ? timing.finishedAt : Date.now();
   logCompletion({ ts: completedAt, kind: 'task', id: t.id, name: t.name, emoji: t.emoji, category: t.category || 'Unsorted', level: TASK_TIERS[t.tier] ? t.tier : 'medium', reward: amt, iteration: t.progress, iterations: t.iterations, viaSpin: !!viaSpin,
+    ...(stModeOn() ? { currency: 'minutes' } : {}),        // what `reward` counts (SCREEN TIME MODE)
     actualElapsedSec: (timing && Number.isFinite(timing.actualElapsedSec)) ? timing.actualElapsedSec : undefined,
     pauseCount: timing ? timing.pauseCount : undefined, totalPausedSec: timing ? timing.totalPausedSec : undefined,
     // Broken-up sessions only — see completeHabit for why one segment isn't worth keeping.
     segments: (timing && Array.isArray(timing.segments) && timing.segments.length > 1) ? timing.segments : undefined });
-  logEvent('task_completed', { entityType: 'task', entityId: t.id, name: t.name, category: t.category || 'Unsorted', level: t.tier || 'medium', iteration: t.progress, iterations: t.iterations, selectionSource: viaSpin ? 'quest_wheel' : 'manual', baseReward: reward, multiplier: hh * spinMult, finalReward: amt, createdAt: t.createdAt || null });
+  logEvent('task_completed', { entityType: 'task', entityId: t.id, name: t.name, category: t.category || 'Unsorted', level: t.tier || 'medium', iteration: t.progress, iterations: t.iterations, selectionSource: viaSpin ? 'quest_wheel' : 'manual', baseReward: reward, multiplier: hh * spinMult, finalReward: amt, ...(stModeOn() ? { currency: 'minutes' } : {}), createdAt: t.createdAt || null });
   if (t.progress >= Math.max(1, t.iterations || 1)) {
     state.archivedOneoffs = Array.isArray(state.archivedOneoffs) ? state.archivedOneoffs : [];
     state.archivedOneoffs.push({ ...t, status: 'completed', completedAt, archivedAt: completedAt });
     state.oneoffs = state.oneoffs.filter(x => x.id !== id); // completed → vanish
     if (editingOneoffId === id) editingOneoffId = null;
-    toast(`✅ Quest complete: ${t.name}! +${amt} <i class="tok"></i>${tags}`, 'var(--gold)');
+    if (!stModeOn()) toast(`✅ Quest complete: ${t.name}! +${amt} <i class="tok"></i>${tags}`, 'var(--gold)');
     SFX.win(); burst({ count: 90, colors: ['#ff9e2c', '#39ff14', '#c47a3a'] });
   } else {
-    toast(`+${amt} <i class="tok"></i>${tags} — ${t.progress}/${t.iterations} done`, 'var(--green)');
+    if (!stModeOn()) toast(`+${amt} <i class="tok"></i>${tags} — ${t.progress}/${t.iterations} done`, 'var(--green)');
   }
   if (wheelPickId === id) wheelPickId = null;
   const res = $('#habitWheelResult'); if (res && res.querySelector(`[data-id="${id}"]`)) res.innerHTML = '';
@@ -8532,7 +8760,7 @@ function completeHabit(id, timing) {
   const role = habitRole(h), focusPay = habitFocusReward(h, td.reward);
   const amt = Math.round(focusPay * hh);
   const card = $(`.hrow[data-id="${id}"] .hrow-check`) || $(`.hrow[data-id="${id}"]`);
-  addTokens(amt, card);
+  payOut(amt, card, { k: 'habit', name: h.name, note: (lvl ? ` · ${lvl.label}` : '') + (hh > 1 ? ` · ×${hh} happy hour` : '') });
   // name stays the BASE habit name — history is keyed by it (streak/pattern analysis,
   // Due Soon, the AI's appContext), so a Mode must not fork a habit's history.
   const expectedMinutes = lvl ? (lvl.minutes || null) : (h.timedMinutes || null);
@@ -8542,7 +8770,7 @@ function completeHabit(id, timing) {
   const entry = { ts: finishedAt, kind: 'habit', id: h.id, name: h.name, emoji: h.emoji, category: h.category || 'Unsorted', loadout: currentLoadout(), level: lvl ? lvl.band : null, reward: amt,
     tierIndex: lvl ? lvl.idx : null, tierCount: lvl ? lvl.n : null,
     scheduledForDate: today, scheduledStartMin: Number.isFinite(h.scheduledMin) ? h.scheduledMin : null, expectedDurationMin: expectedMinutes,
-    completionMethod: timing ? 'stopwatch' : 'checkmark' };
+    completionMethod: timing ? 'stopwatch' : 'checkmark', ...(stModeOn() ? { currency: 'minutes' } : {}) };
   if (timing) {  // completion came from a play→finish session — keep actual time-on-task for the Stats/AI pattern data
     entry.actualElapsedSec = timing.actualElapsedSec;
     entry.pauseCount = timing.pauseCount;
@@ -8557,9 +8785,9 @@ function completeHabit(id, timing) {
     scheduledForDate: today, scheduledStartMin: entry.scheduledStartMin, expectedDurationMin: expectedMinutes,
     actualStartTs: timerSnapshot ? timerSnapshot.startedAt : null, actualEndTs: finishedAt,
     actualElapsedSec: timing ? timing.actualElapsedSec : null, pauseCount: timing ? timing.pauseCount : null, totalPausedSec: timing ? timing.totalPausedSec : null,
-    completionMethod: entry.completionMethod, baseReward: td.reward, multiplier: hh, finalReward: amt,
+    completionMethod: entry.completionMethod, baseReward: td.reward, multiplier: hh, finalReward: amt, ...(stModeOn() ? { currency: 'minutes' } : {}),
     focusRole: role, focusMultiplier: focusMultipliers()[role] || 1 });
-  toast(`+${amt} token${amt !== 1 ? 's' : ''} earned${lvl ? ` · ${lvl.label}` : ''}!${hh > 1 ? ` ×${hh} happy hour 🎉` : ' <i class="tok"></i>'}`, 'var(--green)');
+  if (!stModeOn()) toast(`+${amt} token${amt !== 1 ? 's' : ''} earned${lvl ? ` · ${lvl.label}` : ''}!${hh > 1 ? ` ×${hh} happy hour 🎉` : ' <i class="tok"></i>'}`, 'var(--green)');
   renderHabits();
   checkAllDailyGoal();
   passGainXP(state.pass.perXP.daily, 'dailies');          // Habit Pass XP per completion
@@ -9975,7 +10203,7 @@ setInterval(() => {
     save(); renderPrizes();
   } else if (!winsJustCleared && $('#view-prizes').classList.contains('active')) {
     $$('[data-win-timer]').forEach(el => {
-      const w = state.inventory.find(x => x.id === el.dataset.winTimer);
+      const w = winById(el.dataset.winTimer);
       if (!w || !Number.isFinite(w.activeUntil)) return;
       const leftSec = Math.max(0, Math.round((w.activeUntil - now) / 1000));
       el.textContent = fmtTimerSec(leftSec);
@@ -9983,6 +10211,7 @@ setInterval(() => {
       if (fill) fill.style.width = clamp(100 - (leftSec / Math.max(1, (w.activeMinutes || 1) * 60) * 100), 0, 100) + '%';
     });
   }
+  stSweep(now);           // withdrawn screen time running out (SCREEN TIME BANK)
   // Safety net for the paths that don't repaint Winnings: expiry, day rollover, and a
   // reload that lands mid-reward. syncShield dedupes, so this costs nothing per tick.
   syncShield();
@@ -11996,11 +12225,11 @@ function schedBlockSheetHTML() {
   if (it) {
     const lv = src.kind === 'habit' ? habitLevels(it) : null;
     const tier = lv ? lv[curLevelIndex(it)] : null;
-    const pay = src.kind === 'habit' ? habitFocusReward(it, tier ? tier.reward : it.reward) : it.reward;
+    const pay = src.kind === 'habit' ? habitFocusReward(it, tier ? tier.reward : payOf(it)) : questPay(it.tier);
     rows.push(['🏷️', src.kind === 'task' ? 'Quest' : 'Habit', escapeHtml(it.category || 'Unsorted')]);
     if (tier) rows.push(['🎚️', 'Tier', `Tier ${tier.idx + 1} of ${lv.length}`]);
     else if (src.kind === 'task' && TASK_TIERS[it.tier]) rows.push(['🎚️', 'Tier', escapeHtml(TASK_TIERS[it.tier].label)]);
-    if (Number.isFinite(+pay)) rows.push(['🪙', 'Reward', `+${+pay} <i class="tok"></i>`]);
+    if (Number.isFinite(+pay)) rows.push([stModeOn() ? '📱' : '🪙', 'Reward', payHTML(+pay)]);
     const desc = String(it.desc || '').trim();
     if (desc) rows.push(['📝', 'Notes', `<span class="sch-bk-clamp">${escapeHtml(desc)}</span>`]);
   }
@@ -12091,9 +12320,9 @@ function schedDetailSheetHTML() {
     if (it) {
       const lv = src.kind === 'habit' ? habitLevels(it) : null;
       const tier = lv ? lv[curLevelIndex(it)] : null;
-      const reward = src.kind === 'habit' ? habitFocusReward(it, tier ? tier.reward : it.reward) : it.reward;
+      const reward = src.kind === 'habit' ? habitFocusReward(it, tier ? tier.reward : payOf(it)) : questPay(it.tier);
       about = `<div class="sch-h3">About</div>
-        <div class="sch-kv">${src.kind === 'task' ? '🎯 Quest' : '⚡ Habit'} · 🏷️ ${escapeHtml(it.category || 'Unsorted')}${Number.isFinite(+reward) ? ` · +${+reward} <i class="tok"></i>` : ''}${tier ? ` · ${escapeHtml(tier.label)} of ${lv.length}` : ''}</div>`;
+        <div class="sch-kv">${src.kind === 'task' ? '🎯 Quest' : '⚡ Habit'} · 🏷️ ${escapeHtml(it.category || 'Unsorted')}${Number.isFinite(+reward) ? ` · ${payHTML(+reward)}` : ''}${tier ? ` · ${escapeHtml(tier.label)} of ${lv.length}` : ''}</div>`;
     }
     body = `${when}
       <div class="sch-h3">Why it's here</div><div class="sch-kv">${escapeHtml(schedBasisLine(b, src))}</div>
@@ -12156,7 +12385,7 @@ function schedAddSheetHTML() {
   const icons = [`<button class="sch-emo${!d.emoji ? ' sel' : ''}" data-sh="emoji" data-emoji="" aria-label="Pick automatically from the name" aria-pressed="${!d.emoji}"><span id="saAuto">${escapeHtml(auto)}</span><i>auto</i></button>`]
     .concat(SCHED_ADD_ICONS.map(e => `<button class="sch-emo${d.emoji === e ? ' sel' : ''}" data-sh="emoji" data-emoji="${e}" aria-pressed="${d.emoji === e}">${e}</button>`)).join('');
   const tiers = Object.entries(TASK_TIERS).map(([k, ti]) =>
-    `<button class="sch-tier${k === d.tier ? ' sel' : ''}" data-sh="tier" data-tier="${k}" style="--tc:${ti.color}" aria-pressed="${k === d.tier}">${escapeHtml(ti.label)} +${tierReward(k)}<i class="tok"></i></button>`).join('');
+    `<button class="sch-tier${k === d.tier ? ' sel' : ''}" data-sh="tier" data-tier="${k}" style="--tc:${ti.color}" aria-pressed="${k === d.tier}">${escapeHtml(ti.label)} ${payHTML(questPay(k))}</button>`).join('');
   return schedSheetFrame('Add Task', `
     <div class="sch-segs wide" role="tablist">
       <button class="sch-seg sel" role="tab" aria-selected="true">New task</button>
@@ -12608,7 +12837,7 @@ function renderDueSoon() {
       ? state.habits.filter(h => eligible(h) && active.has(h.category || 'Unsorted')).slice(0, 2)
       : [];
     if (hh.length) {
-      sub = 'Happy hour is live — do these now to grab the token bonus.';
+      sub = `Happy hour is live — do these now to grab the ${stModeOn() ? 'extra screen time' : 'token bonus'}.`;
       rows = hh.map(h => habitCardHTML(h)).join('');
     }
     // There is no third fallback. Random quests used to fill the board whenever nothing
@@ -13162,7 +13391,7 @@ function stackRunnerHTML(v) {
   const pane = (name, l, minutes, reward) => `<div class="stk-pane"><b class="stk-now-name">${escapeHtml(name)}</b>
       <div class="stk-now-meta">${[stackRoleTag(h), l ? `<span style="color:${l.color}">${l.label}</span>` : '',
         minutes ? `<span>${fmtMins(minutes)}</span>` : '',
-        `<span class="hrow-reward${pill}">+${habitFocusReward(h, reward)} <i class="tok"></i></span>`].filter(Boolean).join('')}</div></div>`;
+        `<span class="hrow-reward${pill}">${payHTML(habitFocusReward(h, reward))}</span>`].filter(Boolean).join('')}</div></div>`;
   const card = lvls
     ? stackSwipeHTML(h, 'run', li, lvls.map(l => pane(l.name || h.name, l, l.minutes || 0, l.reward)))
     : `<div class="stk-swipe">${pane(stackStepName(h, v), null, td.minutes, td.reward)}</div>`;
@@ -14516,6 +14745,7 @@ function sanitizeMetaDays(src, st) {
     if (Number.isInteger(r.done)) rec.done = r.done;
     if (Number.isInteger(r.newLevel)) rec.newLevel = r.newLevel;
     if (Number.isInteger(r.bonus) && r.bonus > 0) rec.bonus = r.bonus;    // what finishing it paid
+    if (r.bonusMin === true) rec.bonusMin = true;                          // …in minutes (SCREEN TIME MODE)
     if (Number.isFinite(r.lockAt)) rec.lockAt = r.lockAt;                  // when it closed (THE LOCK)
     // A day made in Workload (WORKLOAD): the mode and the minutes it was filled to. A Slots
     // day carries neither, exactly as before Workload existed.
@@ -14671,7 +14901,7 @@ function paintMetaWork() {
 }
 // The bar's words, either mode: what it measures, then ✓ and the bonus once the day is met.
 function metaBarHTML(rec, measure) {
-  return `${measure}${rec.metAt ? ' ✓' : ''}${rec.metAt && rec.bonus ? ` · +${rec.bonus} ${TOK_ICON}` : ''}`;
+  return `${measure}${rec.metAt ? ' ✓' : ''}${rec.metAt && rec.bonus ? ` · +${rec.bonus} ${rec.bonusMin ? 'min' : TOK_ICON}` : ''}`;
 }
 // Like metaTake, but only what fits in `room` minutes: the best that still fits each time,
 // spread across goals the same way. Short tasks can fill the gaps a long one leaves.
@@ -14733,7 +14963,7 @@ function metaCurve() { const c = metaCfg().curve; return Array.isArray(c) && c.l
 // paid once when every task the card asks for is done — never task by task. Until later on
 // 2026-11-19 it was so many tokens per task asked, which read as a payment per task; the
 // user asked for a single amount for finishing them all.
-function metaBonusFor(need) { return (need | 0) > 0 ? Math.max(0, metaCfg().bonus | 0) : 0; }
+function metaBonusFor(need) { return (need | 0) > 0 ? Math.max(0, (stModeOn() ? state.stBank.bonus : metaCfg().bonus) | 0) : 0; }
 function metaSize(level) { const c = metaCurve(), r = c[clamp(level, 1, c.length) - 1]; return { show: r[0], need: r[1] }; }
 function metaDays() {
   if (!state.metaDays || typeof state.metaDays !== 'object' || Array.isArray(state.metaDays)) state.metaDays = {};
@@ -15424,7 +15654,12 @@ function metaMeet(rec, today) {
   if (rec.metAt || !(rec.need > 0) || rec.picks.filter(p => metaPickDone(p, today)).length < rec.need) return false;
   rec.metAt = Date.now(); metaJustMet = Date.now();
   const bonus = metaBonusFor(rec.need);
-  if (bonus > 0) { rec.bonus = bonus; state.tokens = (state.tokens || 0) + bonus; }
+  if (bonus > 0) {
+    rec.bonus = bonus;
+    // The day remembers which currency it paid, so its card still reads right after a switch.
+    if (stModeOn()) { rec.bonusMin = true; stEarn(bonus, { k: 'goal', name: 'Today’s goal' }); }
+    else state.tokens = (state.tokens || 0) + bonus;
+  }
   logEvent('meta_quota_met', { date: today, level: rec.level, need: rec.need, shown: rec.picks.length, bonus });
   return true;
 }
@@ -15545,7 +15780,7 @@ function editMeta(field, v) {
   else if (field === 'upOf') { cfg.up.of = clamp(v, 1, 14); cfg.up.n = Math.min(cfg.up.n, cfg.up.of); }
   else if (field === 'downN') cfg.down.n = clamp(v, 1, cfg.down.of);
   else if (field === 'downOf') { cfg.down.of = clamp(v, 1, 14); cfg.down.n = Math.min(cfg.down.n, cfg.down.of); }
-  else if (field === 'bonus') cfg.bonus = clamp(v, 0, 999);
+  else if (field === 'bonus') { if (stModeOn()) state.stBank.bonus = clamp(v, 0, 999); else cfg.bonus = clamp(v, 0, 999); }
   else return false;
   cfg.level = clamp(cfg.level, cfg.min, cfg.max);
   if (cfg.level !== was) cfg.since = addDays(todayStr(), -1);
@@ -15700,7 +15935,7 @@ function metaRowHTML(p) {
     ? `<span class="mq-rsn over mq-ot" data-mq-ot="${h.id}" hidden></span>` : '';
   const whyLine = why ? `<span class="mq-rsn${why.over ? ' over' : ''}">${metaIcon('cal')}<span>${escapeHtml(why.text)}</span></span>` : otLine;
   const payAt = i => { const l = lv ? lv[clamp(done || t ? (idx ?? want) : i, 0, lv.length - 1)] : null;
-    return `<span class="hrow-reward${pillCls}">+${habitFocusReward(h, l ? l.reward : h.reward)} <i class="tok"></i></span>`; };
+    return `<span class="hrow-reward${pillCls}">${payHTML(habitFocusReward(h, l ? l.reward : payOf(h)))}</span>`; };
   const pane = (i, chevs) => {
     const { name: nm, mins } = nameAt(i), low = !!lv && !done && i < want;
     const tag = t ? '' : lv && !done ? `<small class="mq-tier${low ? ' low' : ''}"${low ? '' : ` style="color:${lv[i].color}"`}>${low ? 'won’t count' : `Tier ${i + 1}`}</small>`
@@ -15788,7 +16023,7 @@ function renderHomeMeta() {
   // "Finish both for +10": the bonus comes for the whole card, so the line says so.
   const all = need === 1 ? 'Finish it' : need === 2 ? 'Finish both' : `Finish all ${need}`;
   if (!met && shut) after = `<div class="mq-lock"><span aria-hidden="true">🔒</span> <span>Closed at ${lk.v} — ${shown ? `${shown} of ${need}` : 'none'} done in time</span></div>`;
-  else if (!met) after = `<div class="mq-lock"><span aria-hidden="true">🔒</span> <span>${pay ? `${all} for <b class="mq-pay">+${pay} ${TOK_ICON}</b> and` : 'Complete today\'s goal to unlock'} extra progress</span> <span aria-hidden="true">↓</span></div>`;
+  else if (!met) after = `<div class="mq-lock"><span aria-hidden="true">🔒</span> <span>${pay ? `${all} for <b class="mq-pay">${payHTML(pay)}</b> and` : 'Complete today\'s goal to unlock'} extra progress</span> <span aria-hidden="true">↓</span></div>`;
   else {
     const rank = p => isDone(p) ? 2 : metaResting(p.hid) ? 1 : 0;
     const rows = (rec.extras || []).slice().sort((a, b) => rank(a) - rank(b)).map(metaRowHTML).join('');
@@ -15809,8 +16044,8 @@ function renderHomeMeta() {
     SFX.win();
     const r = box.querySelector('.mq-bar'), at = r && r.getBoundingClientRect();
     burst(at ? { x: at.left + at.width / 2, y: at.top + at.height / 2, count: 70 } : { count: 70 });
-    if (rec.bonus && !state.settings.reducedMotion) floatToken(`+${rec.bonus}`, r || null);
-    toast(rec.bonus ? `🎯 Today's goal complete — +${rec.bonus} 🪙 bonus, extra progress unlocked`
+    if (rec.bonus && !rec.bonusMin && !state.settings.reducedMotion) floatToken(`+${rec.bonus}`, r || null);
+    toast(rec.bonus && !rec.bonusMin ? `🎯 Today's goal complete — +${rec.bonus} 🪙 bonus, extra progress unlocked`
                     : '🎯 Today\'s goal complete — extra progress unlocked', 'var(--cyan)');
   }
 }
@@ -15995,12 +16230,13 @@ function metaSettingsHTML() {
   // Today's card keeps the mode it was made in once some of it is done (see metaSync).
   const was = rec && rec.picks.length ? metaRecMode(rec) : mode;
   const pend = was !== mode ? `Today's card stays on ${was === 'workload' ? 'Workload' : 'Slots'} — ${rec.metAt ? 'it\'s done for today' : metaLocked() ? 'it closed for today' : 'some of it is already done'}. ${wl ? 'Workload' : 'Slots'} starts tomorrow.` : '';
-  const b = cfg.bonus | 0, lt = metaLockAt(todayStr());
+  const b = (stModeOn() ? state.stBank.bonus : cfg.bonus) | 0, lt = metaLockAt(todayStr());
+  const cur = stModeOn() ? 'Minutes' : 'Tokens';
   const lockV = lt === null ? (goalLockList().some(l => l.days.some(Boolean)) ? 'Not today' : 'Off')
     : `${Date.now() >= lt ? 'Closed ' : ''}${fmtMinOfDay(new Date(lt).getHours() * 60 + new Date(lt).getMinutes())}`;
-  const bonusEd = `<div class="mq-ctls"><div class="mq-ctl"><small>Tokens for finishing</small><span class="gm-stepper">
-      <button data-gm="metaStep" data-f="bonus" data-d="-1" ${b > 0 ? '' : 'disabled'} aria-label="Tokens for finishing: fewer">−</button><input class="gm-step-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" data-meta-in="bonus" value="${b}" aria-label="Tokens for finishing">
-      <button data-gm="metaStep" data-f="bonus" data-d="1" ${b < 999 ? '' : 'disabled'} aria-label="Tokens for finishing: more">+</button></span></div></div>
+  const bonusEd = `<div class="mq-ctls"><div class="mq-ctl"><small>${cur} for finishing</small><span class="gm-stepper">
+      <button data-gm="metaStep" data-f="bonus" data-d="-1" ${b > 0 ? '' : 'disabled'} aria-label="${cur} for finishing: fewer">−</button><input class="gm-step-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" enterkeyhint="done" data-meta-in="bonus" value="${b}" aria-label="${cur} for finishing">
+      <button data-gm="metaStep" data-f="bonus" data-d="1" ${b < 999 ? '' : 'disabled'} aria-label="${cur} for finishing: more">+</button></span></div></div>
     <p class="mq-set-note">Paid once, when every task on the card is done — never task by task.</p>`;
   return gmHead('Today\'s Goal Settings', gmSheet && gmSheet.back)
     + `<div class="mq-set-h top">Progression Mode</div><p class="mq-set-p">Choose how your daily goal levels up.</p>
@@ -16013,7 +16249,7 @@ function metaSettingsHTML() {
         ? `The number of tasks can vary by day based on their duration and your total capacity. Each counts at the length of the tier it asks for; a habit with no length counts as ${metaUntimedMins()} min. Deadlines go first. One with no room shows under the card and never adds to what the goal asks.`
         : 'You can switch between modes anytime. Your habits, tiers, and rewards stay the same, and each mode keeps its own level.'}${pend ? `<b>${pend}</b>` : ''}</span></div>
       <div class="mq-set-h">More</div>
-      <div class="mq-sets">${row('bonus', 'coin', 'Bonus for finishing', b ? `+${b} ${TOK_ICON}` : 'Off', bonusEd)}${row('lock', 'lock', 'Lock time', lockV, '', 'metaLock')}</div>`;
+      <div class="mq-sets">${row('bonus', stModeOn() ? 'timer' : 'coin', 'Bonus for finishing', b ? payHTML(b) : 'Off', bonusEd)}${row('lock', 'lock', 'Lock time', lockV, '', 'metaLock')}</div>`;
 }
 
 
@@ -16872,7 +17108,7 @@ function isActiveWin(w) {
 // while paused — same shape the habit/quest stopwatch uses (pausedAt + a banked amount),
 // just banked in whole milliseconds instead of accumulated seconds.
 function pauseActiveWin(id, at) {
-  const item = state.inventory.find(x => x.id === id);
+  const item = winById(id);
   if (!item || item.pausedAt || !Number.isFinite(item.activeUntil)) return;
   const now = Number.isFinite(at) ? at : Date.now();
   if (item.activeUntil <= now) return;            // a late Lock Screen tap: it had already run out
@@ -16883,14 +17119,24 @@ function pauseActiveWin(id, at) {
   save(); renderPrizes();
 }
 function resumeActiveWin(id, at) {
-  const item = state.inventory.find(x => x.id === id);
+  const item = winById(id);
   if (!item || !item.pausedAt) return;
   item.activeUntil = (Number.isFinite(at) ? Math.max(at, item.pausedAt) : Date.now()) + (item.pausedRemainingMs || 0);
   item.pausedAt = null; item.pausedRemainingMs = null;
   SFX.click(); toast(`▶ ${item.name} resumed`, 'var(--green)');
   save(); renderPrizes();
 }
-function activeWinnings() { return state.inventory.filter(isActiveWin); }
+// The session withdrawn from the screen time bank rides along with the prizes in use: it is
+// kept apart (stBank.run) but shaped like one, so the reminders, the Lock Screen card, the app
+// block and pause/resume all work on it as they are.
+function activeWinnings() {
+  const run = state.stBank && state.stBank.run;
+  return state.inventory.concat(run ? [run] : []).filter(isActiveWin);
+}
+function winById(id) {
+  const run = state.stBank && state.stBank.run;
+  return run && run.id === id ? run : state.inventory.find(x => x.id === id);
+}
 
 /* ---- SCREEN TIME BRIDGE -------------------------------------------------
    A web page cannot touch Screen Time — the frameworks are native and entitlement-gated.
@@ -16944,6 +17190,7 @@ window.HCNative = {
     if ($('#view-settings') && $('#view-settings').classList.contains('active')) {
       renderScreenTime(); renderReminders();
     }
+    renderStRewards();                             // its "apps aren't blocked" line reads this answer
   },
   /* The wrapper finished a native Google sign-in and is handing back the ID token.
      Backing out of the Google sheet is not an error — it just lets the form go idle. */
@@ -17110,7 +17357,7 @@ function reminderRun(id) {
     return it && it.timer ? String(it.timer.startedAt) : '';
   }
   if (id.startsWith('rw-')) {
-    const w = state.inventory.find(v => v.id === id.slice(3));
+    const w = winById(id.slice(3));
     return w ? String(w.redeemedAt || w.actualStartedAt || w.id) : '';
   }
   return '';
@@ -17235,7 +17482,7 @@ function liveItems() {
       out.push({ ...base, mode: 'countdown', end: paused ? 0 : w.activeUntil, pausedAt: paused ? w.pausedAt : 0,
                  left: paused ? Math.round(w.pausedRemainingMs / 1000) : 0,
                  total: Math.max(60, Math.round((w.activeMinutes || 0) * 60)),
-                 detail: pool || `${fmtMins(w.activeMinutes || 0)} reward` });
+                 detail: w.bank ? `${fmtMins(w.activeMinutes || 0)} withdrawn` : pool || `${fmtMins(w.activeMinutes || 0)} reward` });
     } else if (Number.isFinite(w.remaining) && w.remaining > 0) {
       const unit = w.countUnit || 'uses';
       out.push({ ...base, mode: 'tally', count: w.remaining, total: Math.max(w.remaining, w.countTotal || 0), unit,
@@ -17337,7 +17584,7 @@ function applyLiveCommand(c) {
     return false;
   }
   if (kind === 'reward') {
-    const w = state.inventory.find(x => x.id === id); if (!w) return false;
+    const w = winById(id); if (!w) return false;
     if (c.action === 'pause') { pauseActiveWin(id, at); return true; }
     if (c.action === 'resume') { resumeActiveWin(id, at); return true; }
     if (c.action === 'useOne') { useOneRep(id); return true; }
@@ -19346,10 +19593,10 @@ let lastShieldPush = null;      // what the phone was last told: the deadline, o
 let shieldPending = null;       // a change waiting for the taps to settle…
 let shieldTimer = null;         // …and its timer
 function shieldTarget() {
-  const w = activeWinnings().find(isScreenTimeWin);
   // A paused reward banks its remaining time and must not spend it — so pausing re-shields.
-  const until = (w && !w.pausedAt && Number.isFinite(w.activeUntil) && w.activeUntil > Date.now())
-    ? w.activeUntil : 0;
+  // With two going (a prize, and time withdrawn from the bank), the later end wins.
+  const until = Math.max(0, ...activeWinnings().filter(isScreenTimeWin)
+    .map(w => !w.pausedAt && Number.isFinite(w.activeUntil) && w.activeUntil > Date.now() ? w.activeUntil : 0));
   // A break taken in Settings opens the apps too; with both running, the later end wins.
   return String(Math.max(until, screenBreakUntil()));
 }
@@ -19386,6 +19633,258 @@ function sendShield() {
 document.addEventListener('visibilitychange', () => { if (document.hidden && shieldTimer) sendShield(); });
 window.addEventListener('pagehide', () => { if (shieldTimer) sendShield(); });
 
+
+/* =================================================================
+   SCREEN TIME BANK (Screen Time Mode, experimental, 2026-12-23, the user's spec and mockup)
+
+   What habits and quests pay in Screen Time Mode lands here as minutes, and the Rewards screen
+   (the Winnings tab, renamed) takes it out again. Everything is in state.stBank:
+
+     on, seeded     the mode, and whether the token values have been copied over yet
+     bal            minutes available
+     tiers, bonus   what quests and finishing Today's Goal pay (habits: stMin, see payOf)
+     used, usedOn   minutes withdrawn today — the empty part of the meter
+     log            the last 60 things earned and withdrawn, newest first
+     run            the session a withdrawal started, or null
+     pay            a copy of every habit's minutes, for a trip through alpha (stPayMap)
+
+   Withdrawing takes the minutes out at once and starts them running, which is what unlocks
+   the blocked apps (shieldTarget). Time you earned is yours, so unlike a prize it isn't lost
+   at midnight, and ending early puts the whole minutes left back in the bank.
+   ================================================================= */
+const ST_AMOUNTS = [5, 10, 15, 30, 60];
+// The phone books the re-block by the clock time alone, so a session has to end inside a day.
+const ST_MAX_RUN = 23 * 60;
+const ST_LOG_ROWS = 6;
+// Fill in minutes for anything that has none yet, from its tokens, 1:1. The whole lot the
+// first time; after that only what's new, so nothing already set is ever written over.
+function stSeed() {
+  const b = state.stBank;
+  if (!b.seeded) {
+    b.tiers = { easy: tierReward('easy'), medium: tierReward('medium'), hard: tierReward('hard') };
+    b.bonus = Math.max(0, metaCfg().bonus | 0);
+    b.seeded = true;
+  }
+  state.habits.forEach(h => [h, ...(h.tiers || [])].forEach(o => {
+    if (!Number.isFinite(o.stMin)) o.stMin = clamp(Math.round(Number(o.reward) || 0), 0, 999);
+  }));
+}
+function setStMode(on) {
+  on = !!on;
+  if (on === stModeOn()) return;
+  // Both ways: a habit made in either mode is given its minutes before the numbers part ways.
+  stSeed();
+  state.stBank.on = on;
+  // An Undo still on screen would bring back the mode it was taken in.
+  clearTimeout(undoHideTimer); lastUndo = null; $('#undoBar')?.classList.remove('show');
+  logEvent('reward_mode', { mode: on ? 'screen_time' : 'casino' });
+  SFX.click(); save(); fullRender();
+}
+function renderStSetting() {
+  const t = $('#stModeOn'); if (!t) return;
+  t.checked = stModeOn();
+  const b = state.stBank;
+  $('#stModeState').textContent = stModeOn()
+    ? `On. Casino Mode is kept as you left it, with ${state.tokens} token${state.tokens === 1 ? '' : 's'}.`
+    : b.seeded ? `Off. Your ${stTime(b.bal)} and every minute value are kept for when you switch it on.` : '';
+}
+// 105 → "1 hr 45 min", as text and as the big-number markup.
+function stTime(n) {
+  const h = Math.floor(n / 60), m = n % 60;
+  return [h ? `${h} hr` : '', m || !h ? `${m} min` : ''].filter(Boolean).join(' ');
+}
+function stTimeHTML(n) { return stTime(n).replace(/(\d+) (hr|min)/g, '<b>$1</b><small>$2</small>'); }
+function stLog(k, n, name) {
+  const b = state.stBank;
+  b.log = [{ ts: Date.now(), k, n, name: String(name || '').slice(0, 80) }, ...(b.log || [])].slice(0, 60);
+}
+function stEarn(n, what) {
+  n = Math.max(0, Math.round(n) || 0);
+  const w = what || {};
+  if (n) { state.stBank.bal += n; stLog(w.k || 'habit', n, w.name); }
+  save();
+  stPop(n, w);
+  renderStRewards();
+}
+// Minutes taken out today, less any handed back.
+function stUsedToday() { const b = state.stBank; return b.usedOn === todayStr() ? b.used : 0; }
+function stCountUsed(n) { const b = state.stBank; b.used = Math.max(0, stUsedToday() + n); b.usedOn = todayStr(); }
+function stRunLeftMs(at) {
+  const r = state.stBank.run; if (!r) return 0;
+  return r.pausedAt ? r.pausedRemainingMs || 0 : Math.max(0, (r.activeUntil || 0) - (Number.isFinite(at) ? at : Date.now()));
+}
+/* Take `n` minutes out and start them. With a session already going they're added to it — on
+   hold, to what it's holding — so it is always one countdown. */
+function stWithdraw(n) {
+  stSweep(Date.now());                                   // one that just ran out isn't there to add to
+  const b = state.stBank, now = Date.now();
+  n = Math.floor(Number(n) || 0);
+  if (!(n > 0) || n > b.bal) return false;
+  const room = Math.floor(ST_MAX_RUN - stRunLeftMs(now) / 60000);
+  if (room < 1) { toast('That’s as long as one session can be', 'var(--pink)'); SFX.lose(); return false; }
+  n = Math.min(n, room);
+  const snap = undoSnapshot(), r = b.run;
+  b.bal -= n;
+  stCountUsed(n);
+  if (r) {
+    if (r.pausedAt) r.pausedRemainingMs += n * 60000; else r.activeUntil += n * 60000;
+    r.activeMinutes += n;
+  } else {
+    b.run = { id: 'st' + uid(), bank: true, name: 'Screen time', emoji: '📱', tier: 'common', redeemed: true, screenTime: true,
+              redeemedAt: now, actualStartedAt: now, activeMinutes: n, activeUntil: now + n * 60000, pausedAt: null, pausedRemainingMs: null };
+  }
+  stLog('out', n);
+  // The Schedule draws it as a reward in use, like a claimed prize.
+  state.rewardLog = (Array.isArray(state.rewardLog) ? state.rewardLog : []).concat({ ts: now, name: 'Screen time', emoji: '📱', tier: 'common', minutes: n, qty: 1 });
+  if (state.rewardLog.length > 600) state.rewardLog = state.rewardLog.slice(-400);
+  logEvent('screen_time_withdrawn', { minutes: n, balance: b.bal, added: !!r });
+  SFX.win(); save(); renderTopbar(); renderPrizes();
+  offerUndo(snap, `📱 −${stTime(n)}`);
+  return true;
+}
+// End now. The whole minutes not used go back in the bank; the one under way counts as used.
+function stEndRun(at) {
+  const b = state.stBank, r = b.run; if (!r) return;
+  const endedAt = Number.isFinite(at) ? at : Date.now();
+  const back = Math.min(r.activeMinutes, Math.floor(stRunLeftMs(endedAt) / 60000));
+  b.run = null;
+  if (back > 0) { b.bal += back; stCountUsed(-back); stLog('back', back); stTrimSchedule(r, r.activeMinutes - back); }
+  logEvent('screen_time_ended', { minutes: r.activeMinutes, returned: back, startedAt: r.actualStartedAt, endedAt, finishReason: 'ended_early' });
+  SFX.click(); save(); renderTopbar(); renderPrizes();
+  toast(back > 0 ? `${stTime(back)} put back` : 'Screen time ended', 'var(--cyan)');
+}
+// The session's blocks on the Schedule come down to the minutes really used.
+function stTrimSchedule(r, used) {
+  state.rewardLog = (state.rewardLog || []).filter(e => {
+    if (e.name !== r.name || e.ts < r.redeemedAt) return true;
+    e.minutes = Math.min(e.minutes, used); used -= e.minutes;
+    return e.minutes > 0;
+  });
+}
+// The 1s tick's look at a session that has run its length — also how one that ended with the
+// app closed gets cleared at the next launch.
+function stSweep(now) {
+  const b = state.stBank, r = b && b.run;
+  if (!r || r.pausedAt || r.activeUntil > now) return;
+  b.run = null;
+  logEvent('screen_time_ended', { minutes: r.activeMinutes, returned: 0, startedAt: r.actualStartedAt, endedAt: r.activeUntil, finishReason: 'timer_done' });
+  SFX.win(); toast('⌛ Screen time is up', 'var(--gold)');
+  save(); renderPrizes();
+}
+
+/* ---- the Rewards screen ---- */
+// Line icons, drawn in the colour of the text around them.
+function stIc(name) {
+  const d = {
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+    down: '<path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/>',
+    history: '<path d="M4.6 9A8.4 8.4 0 1 1 3.7 13M3.5 5v4.4h4.4"/><path d="M12 8v4.4l3 1.8"/>',
+    phone: '<rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M10.8 18h2.4"/>',
+    check: '<path d="m5.5 12.5 4.2 4.2 8.8-9"/>',
+    tray: '<path d="M12 4v10M8 10.5l4 4 4-4M4.5 15v3.2A1.8 1.8 0 0 0 6.300 20h11.4a1.800 1.800 0 0 0 1.800-1.800V15"/>',
+    back: '<path d="M8.500 5 4.500 9l4 4M5 9h9a5 5 0 0 1 0 10h-4"/>',
+  }[name] || '';
+  return `<svg class="st-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+}
+function renderStTopbar() {
+  const el = $('#stBal'); if (!el) return;
+  const target = state.stBank.bal;
+  $('#stCasinoTok').textContent = state.tokens;
+  $('#balance').setAttribute('aria-label', `${stTime(target)} of screen time. Open Rewards`);
+  cancelAnimationFrame(renderStTopbar._raf);
+  const show = n => { el.innerHTML = stIc('clock') + stTimeHTML(Math.round(n)); el.classList.toggle('long', target >= 600); };
+  if (displayMins === null || state.settings.reducedMotion) displayMins = target;
+  const t0 = Date.now();                    // a slow frame rate mustn't leave a stale number up
+  const step = () => {
+    const diff = target - displayMins;
+    if (Math.abs(diff) < 1 || Date.now() - t0 > 700) { displayMins = target; show(target); return; }
+    displayMins += diff * 0.25; show(displayMins);
+    renderStTopbar._raf = requestAnimationFrame(step);
+  };
+  step();
+}
+function renderStRewards() {
+  const top = $('#stTop'), logEl = $('#stLog'); if (!top || !logEl) return;
+  // Only when something changed: this runs on every tick that repaints Winnings.
+  const paint = (el, html) => { if (el._st !== html) { el._st = html; el.innerHTML = html; } };
+  if (!stModeOn()) { paint(top, ''); paint(logEl, ''); return; }
+  const b = state.stBank, r = b.run && isActiveWin(b.run) ? b.run : null;
+  const had = b.bal + stUsedToday(), pct = had ? Math.round(b.bal / had * 100) : 0;
+  const cell = (n, label) => `<button class="st-out${n === 'all' ? ' all' : ''}" data-st="out" data-n="${n}"${(n === 'all' ? b.bal : n) > 0 && (n === 'all' || n <= b.bal) ? '' : ' disabled'}
+        aria-label="Withdraw ${n === 'all' ? 'all of it' : `${n} minutes`}">${label}</button>`;
+  const noBlock = HCBridge.present && !(state.screenTime && state.screenTime.on && state.screenTime.pickedCount);
+  const held = !!(r && r.pausedAt);
+  paint(top, `
+      <div class="panel st-card st-main">
+        <div class="section-title t1 st-t">⚡ Screen Time</div>
+        <div class="subtle">Habits and tasks add to it, and withdrawing takes it out. The bar is how much of today’s time is left: what you had plus what you earned, less what you’ve taken out.</div>
+        <div class="st-big">${stTimeHTML(b.bal)}</div>
+        <div class="st-meter" role="progressbar" aria-label="Screen time left of today’s" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>
+        <div class="st-cap">Available screen time</div>
+      </div>
+      <div class="panel st-card">
+        <div class="section-title t1 st-t">${stIc('down')} Withdraw Time</div>
+        <div class="subtle">One tap takes the time out and starts it. In the iPhone app your blocked apps open until it runs out, then block again by themselves. End early and the minutes you didn’t use go back.</div>
+        <div class="st-grid">${ST_AMOUNTS.map(n => cell(n, `<b>${n}</b> min`)).join('')}${cell('all', 'All')}</div>
+        ${noBlock ? '<div class="st-warn">App blocking isn’t set up, so this only runs a timer. <button class="cl-link" data-st="setup">Set it up</button></div>' : ''}
+      </div>
+      ${r ? `<div class="panel st-card">
+        <div class="section-title t1 st-t">${stIc('clock')}<span class="st-dot${held ? ' held' : ''}" aria-hidden="true"></span> Active Session</div>
+        <div class="st-run">
+          ${stIc('phone')}
+          <div class="st-run-m"><b>${held ? 'Screen time paused' : 'Screen time active'}</b>
+            <small><span${held ? '' : ` data-win-timer="${r.id}"`}>${fmtTimerSec(Math.round(stRunLeftMs() / 1000))}</span> remaining</small></div>
+          <button class="btn ghost sm" data-st="${held ? 'resume' : 'pause'}" aria-label="${held ? 'Resume' : 'Pause'}">${held ? '▶' : '⏸'}</button>
+          <button class="btn ghost sm" data-st="end">⏹ End</button>
+        </div>
+      </div>` : ''}`);
+  const TITLE = { habit: 'Habit completed', task: 'Task completed', goal: 'Goal completed', checkin: 'Check-in answered',
+                  out: 'Screen time withdrawal', back: 'Unused time returned' };
+  const rows = (b.log || []).slice(0, ST_LOG_ROWS).map(e => {
+    const inn = e.k !== 'out', earned = inn && e.k !== 'back';
+    return `<div class="st-row"><span class="st-row-i${earned ? ' in' : ''}">${stIc(earned ? 'check' : inn ? 'back' : 'tray')}</span>
+          <span class="st-row-m"><b>${TITLE[e.k]}</b><small>${escapeHtml(e.name || stTime(e.n))}</small></span>
+          <span class="st-row-n${earned ? ' in' : ''}">${inn ? '+' : '−'}${e.n} min</span></div>`;
+  }).join('');
+  paint(logEl, `
+      <div class="panel st-card">
+        <div class="section-title t1 st-t">${stIc('history')} Recent Activity</div>
+        <div class="subtle">The last few minutes earned and withdrawn.</div>
+        ${rows || '<div class="st-none">Finish a habit or a task and its minutes land here.</div>'}
+      </div>`);
+}
+
+/* ---- the reward card ----
+   "+15 min" over what earned it: in, a beat to read it, then up into the balance, which
+   counts up as it lands. Nothing to dismiss, and taps go straight through it. A second one
+   earned meanwhile waits its turn, and several waiting are added into one card. */
+let stPopWait = null, stPopBusy = false;
+function stPop(n, w) {
+  const line = (w && w.name || 'Done') + (w && w.note || '');
+  if (stPopBusy) {
+    stPopWait = stPopWait ? { n: stPopWait.n + n, count: stPopWait.count + 1, line: `${stPopWait.count + 1} more finished` } : { n, count: 1, line };
+    return;
+  }
+  stPopBusy = true;
+  const still = !!state.settings.reducedMotion;
+  const el = document.createElement('div');
+  el.className = 'st-pop' + (still ? ' still' : '');
+  el.setAttribute('role', 'status');
+  el.innerHTML = `<span class="st-pop-i">${stIc(n ? 'clock' : 'check')}</span><b>${n ? `+${stTime(n)}` : 'Done'}</b><small>${escapeHtml(line)}</small>`;
+  document.body.appendChild(el);
+  const bal = $('#balance').getBoundingClientRect(), at = el.getBoundingClientRect();
+  el.style.setProperty('--dx', `${bal.left + bal.width / 2 - (at.left + at.width / 2)}px`);
+  el.style.setProperty('--dy', `${bal.top + bal.height / 2 - (at.top + at.height / 2)}px`);
+  el.classList.add('go');
+  setTimeout(() => {                                  // it lands
+    renderTopbar();
+    if (n && !still) { const p = $('#balance'); p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); }
+  }, still ? 0 : 1250);
+  setTimeout(() => {
+    el.remove(); stPopBusy = false;
+    if (stPopWait) { const x = stPopWait; stPopWait = null; stPop(x.n, { name: x.line }); }
+  }, 1500);
+}
 
 // Which loadout handed this item out as a bonus, or '' if it was genuinely won.
 // Legacy saves wrote `fromStock: true` before the name was recorded; load() upgrades
@@ -19558,6 +20057,7 @@ function useOneRep(id) {
 }
 // End early — stops a countdown or discards remaining reps.
 function endActiveWin(id, at) {
+  if (state.stBank && state.stBank.run && state.stBank.run.id === id) { stEndRun(at); return; }
   const item = state.inventory.find(x => x.id === id); if (!item) return;
   const endedAt = Number.isFinite(at) ? at : Date.now();
   logEvent('reward_finished', { entityType: 'reward', entityId: item.rewardId || item.id, inventoryId: item.id, name: item.name,
@@ -19573,7 +20073,7 @@ function endActiveWin(id, at) {
 function renderActiveWins() {
   const panel = $('#activeWinsPanel'), box = $('#activeWins');
   if (!panel || !box) return;
-  const act = activeWinnings();
+  const act = activeWinnings().filter(w => !(w.bank && stModeOn()));   // the Rewards screen has its own card for it
   panel.style.display = act.length ? '' : 'none';
   if (!act.length) { box.innerHTML = ''; return; }
   box.innerHTML = act.map(w => {
@@ -19631,6 +20131,8 @@ function renderPrizes() {
   syncShield();
   syncEditorSheet();
   renderActiveWins();
+  renderStRewards();
+  if (stModeOn()) return;      // the Prize Pool isn't on screen; it's drawn again on the way back
   const lock = $('#redeemLock'), win = redeemWindow();
   if (lock) {
     if (win.open) lock.style.display = 'none';
@@ -20967,6 +21469,7 @@ function renderSettings() {
   renderCategories();
   renderPassSettings();
   renderFocusSetting();
+  renderStSetting();
   renderGameConfigs();
   $('#soundToggle').checked = state.settings.sound;
   $('#motionToggle').checked = state.settings.reducedMotion;
@@ -21000,7 +21503,7 @@ function renderHappyHours() {
 // Settings → One-Off Quests: only the per-tier token payouts live here now
 // (quests themselves are added/edited on the Tasks tab).
 function renderTierRewards() {
-  $$('#tierRewards [data-tier-reward]').forEach(inp => { inp.value = tierReward(inp.dataset.tierReward); });
+  $$('#tierRewards [data-tier-reward]').forEach(inp => { inp.value = questPay(inp.dataset.tierReward); });
 }
 /* Same-named habits that are STILL separate objects. The merge on load folds only copies
    whose definitions match exactly; these are the ones that disagree somewhere, and folding
@@ -21015,10 +21518,12 @@ function habitDupGroups() {
   });
   return [...by.values()].filter(g => g.length > 1);
 }
-const HABIT_LADDER_KEY = h => JSON.stringify(h.tiers || []) + '|' + h.baseIdx;
+// The rungs, not what they pay in minutes: that alone doesn't make it a different ladder.
+const HABIT_LADDER_KEY = h => JSON.stringify((h.tiers || []).map(({ stMin, ...t }) => t)) + '|' + h.baseIdx;
 // What differs, named the way the user would name it rather than by field.
 const HABIT_DIFF_FIELDS = [
-  [h => h.reward, 'tokens'], [h => h.timedMinutes || 0, 'duration'],
+  [h => h.reward, 'tokens'], [h => [h.stMin, ...(h.tiers || []).map(t => t.stMin)].filter(Number.isFinite).join(), 'screen time'],
+  [h => h.timedMinutes || 0, 'duration'],
   [h => h.section, 'section'], [h => (h.repeatable ? h.cap : 1), 'repeats'],
   [HABIT_LADDER_KEY, 'tier ladder'], [h => (h.days || []).join(''), 'weekdays'],
   [h => h.category, 'category'], [h => h.emoji, 'icon'],
@@ -21073,7 +21578,7 @@ function renderHabitDupes() {
           <span class="subtle">· ${g.length} copies · differ on ${escapeHtml(habitGroupDiffs(g).join(', ') || 'nothing visible')}</span></div>
         ${g.map(h => `
           <div class="dup-row">
-            <span class="dup-meta"><b>${escapeHtml(habitLoadoutLabel(h))}</b> · +${h.reward}<i class="tok"></i>${
+            <span class="dup-meta"><b>${escapeHtml(habitLoadoutLabel(h))}</b> · ${payHTML(payOf(h))}${
               h.timedMinutes ? ` · ${h.timedMinutes}m` : ''}${
               (h.tiers || []).length ? ` · ${h.tiers.length + 1} tiers` : ''} · ${h.section === 'extra' ? 'extra' : 'daily'}</span>
             <button class="btn ${dupArmedId === h.id ? 'gold' : 'ghost'} sm" data-act="dupKeep" data-id="${h.id}">${
@@ -21100,7 +21605,7 @@ function renderHabitEditor() {
       <select class="sect-in" data-f="category" title="Category (drives Habit Pass goals)">
         ${(state.categories || ['Unsorted']).map(c => `<option value="${escapeHtml(c)}" ${h.category === c ? 'selected' : ''}>🏷️ ${escapeHtml(c)}</option>`).join('')}
       </select>
-      <span class="pill"><i class="tok"></i> <input class="num-in" data-f="reward" type="number" min="0" max="999" value="${h.reward}"> ${h.repeatable ? 'each' : 'tokens'}</span>
+      <span class="pill">${stModeOn() ? '' : '<i class="tok"></i> '}<input class="num-in" data-f="reward" type="number" min="0" max="999" value="${payOf(h)}"> ${stModeOn() ? (h.repeatable ? 'min each' : 'min') : h.repeatable ? 'each' : 'tokens'}</span>
       <label class="pill rep-toggle" title="Allow completing this multiple times per day">
         <input type="checkbox" data-f="repeatable" ${h.repeatable ? 'checked' : ''}> ↻ repeatable
       </label>
@@ -21234,7 +21739,7 @@ function renderScreenTime() {
       <button class="btn ghost sm" id="stPick">${st.pickedCount ? `Blocking ${st.pickedCount} app${st.pickedCount === 1 ? '' : 's'} — change` : 'Choose apps to block'}</button>
     </div>
     ${status}
-    <div class="hint">${marked ? `${marked} reward${marked === 1 ? '' : 's'} connected.` : 'No rewards connected yet — open 🎁 Rewards above and tap “Connect to Screen Time” on a timed reward to make claiming it unlock your apps.'} Apple never tells this app which apps you picked, only how many. Deleting the app removes every block instantly.</div>`;
+    <div class="hint">${stModeOn() ? 'Withdrawing time on the Rewards screen unlocks them.' : marked ? `${marked} reward${marked === 1 ? '' : 's'} connected.` : 'No rewards connected yet — open 🎁 Rewards above and tap “Connect to Screen Time” on a timed reward to make claiming it unlock your apps.'} Apple never tells this app which apps you picked, only how many. Deleting the app removes every block instantly.</div>`;
 }
 const OUTCOME_ORDER = ['blank', 'tokens', 'common', 'rare', 'epic', 'legendary'];
 function renderGameConfigs() {
@@ -21599,6 +22104,9 @@ $('#assignPickApply').addEventListener('click', () => { SFX.click(); applyAssign
 function appContext() {
   const L = [];
   const now = Date.now();
+  if (stModeOn()) {
+    L.push(`SCREEN TIME MODE IS ON: habits and quests currently pay MINUTES of screen time instead of tokens (balance: ${state.stBank.bal} min). Every payout listed below is in minutes, and so is every "reward" number in your proposals (habit, addTier, tierChange, settings.tierRewards.*). Token payouts are stored separately and can't be changed until the user switches back to Casino Mode in Settings; casino games, prizes and the Habit Pass still use tokens.`, '');
+  }
   const hist = (state.history || []).filter(e => e && Number.isFinite(e.ts));
   const daysAgo = ts => ts ? Math.floor((now - ts) / 86400000) : null;
   // earliest / latest logged completion per item name → age + days-since-last
@@ -21625,7 +22133,7 @@ function appContext() {
     const age = daysAgo(firstSeen[h.name]), last = daysAgo(lastSeen[h.name]);
     const tmins = habitCurrentMinutes(h);
     const fr = focusActive() ? habitRole(h) : null;
-    L.push(`  - id=${h.id} "${h.name}" [${h.section}]${fr ? ` [${fr}${fr !== 'other' ? `, pays +${habitFocusReward(h, lvl ? lvl.reward : h.reward)}🪙` : ''}]` : ''} cat=${h.category || 'Unsorted'} +${lvl ? lvl.reward : h.reward}🪙${lvl ? ` on tier ${lvl.idx + 1}/${lvl.n}` : ''}${tmins ? ` ⏱${tmins}m timed` : ''}${h.repeatable ? ` (repeatable ×${h.cap}/day)` : ''}, ${sched}d/wk${age != null ? `, ~${age}d old` : ', new'}${last != null ? `, last done ${last}d ago` : ', never done'}`);
+    L.push(`  - id=${h.id} "${h.name}" [${h.section}]${fr ? ` [${fr}${fr !== 'other' ? `, pays ${payTxt(habitFocusReward(h, lvl ? lvl.reward : payOf(h)))}` : ''}]` : ''} cat=${h.category || 'Unsorted'} ${payTxt(lvl ? lvl.reward : payOf(h))}${lvl ? ` on tier ${lvl.idx + 1}/${lvl.n}` : ''}${tmins ? ` ⏱${tmins}m timed` : ''}${h.repeatable ? ` (repeatable ×${h.cap}/day)` : ''}, ${sched}d/wk${age != null ? `, ~${age}d old` : ', new'}${last != null ? `, last done ${last}d ago` : ', never done'}`);
   });
   if (archived.length) {
     L.push('RECENTLY GRADUATED (archived — history intact, can be restored):');
@@ -21803,7 +22311,7 @@ function appContext() {
     .map(([c, e]) => `${c} ${e.start}-${e.end} ×${e.mult}`).join('; ') || 'none enabled';
   const rewards = (state.rewards || []).map(r => `id=${r.id} ${r.emoji} "${r.name}" [${r.tier}${r.minutes ? `, ${r.minutes}m` : ''}]`).join('; ') || 'none';
   L.push('', 'EDITABLE ECONOMY (current values — change these with settingsChange / rewardEdit):');
-  L.push(`  - settings.tierRewards: easy=${tierReward('easy')}, medium=${tierReward('medium')}, hard=${tierReward('hard')} (one-off quest payouts)`);
+  L.push(`  - settings.tierRewards: easy=${questPay('easy')}, medium=${questPay('medium')}, hard=${questPay('hard')} (one-off quest payouts${stModeOn() ? ', in minutes' : ''})`);
   L.push(`  - Happy hours (settings.happyHours.<Category>.{start,end,mult,enabled}): ${hh}`);
   L.push(`  - Habit Pass (state.pass): xpPerLevel=${state.pass.xpPerLevel}, proCost=${state.pass.proCost}, perXP.daily=${state.pass.perXP.daily}, perXP.task=${state.pass.perXP.task}, xpSources={dailies:${state.pass.xpSources.dailies !== false}, tasks:${state.pass.xpSources.tasks !== false}, goals:${state.pass.xpSources.goals !== false}}`);
   L.push(`  - Wheel game (state.games.wheel): cost=${g.cost}, tokenWin=[${g.tokenWin[0]},${g.tokenWin[1]}], weights=${JSON.stringify(g.weights)}`);
@@ -21885,14 +22393,12 @@ let aiBusy = false;
 // somewhere unintended (there is no dynamic state[...] access from model output).
 // Each numeric entry: clamp range [lo,hi] + explicit read()/write(v).
 function tierRewardWrite(tier) {
-  return v => { state.settings.tierRewards = state.settings.tierRewards || {};
-    state.settings.tierRewards[tier] = v;
-    state.oneoffs.forEach(t => { if ((t.tier || 'medium') === tier) t.reward = v; }); };
+  return v => setQuestPay(tier, v);
 }
 const SETTINGS_PATHS = {
-  'settings.tierRewards.easy':   { num: [0, 999], read: () => tierReward('easy'),   write: tierRewardWrite('easy') },
-  'settings.tierRewards.medium': { num: [0, 999], read: () => tierReward('medium'), write: tierRewardWrite('medium') },
-  'settings.tierRewards.hard':   { num: [0, 999], read: () => tierReward('hard'),   write: tierRewardWrite('hard') },
+  'settings.tierRewards.easy':   { num: [0, 999], read: () => questPay('easy'),   write: tierRewardWrite('easy') },
+  'settings.tierRewards.medium': { num: [0, 999], read: () => questPay('medium'), write: tierRewardWrite('medium') },
+  'settings.tierRewards.hard':   { num: [0, 999], read: () => questPay('hard'),   write: tierRewardWrite('hard') },
   'pass.xpPerLevel': { num: [1, 999],   read: () => state.pass.xpPerLevel, write: v => state.pass.xpPerLevel = v },
   'pass.proCost':    { num: [0, 99999], read: () => state.pass.proCost,    write: v => state.pass.proCost = v },
   'pass.perXP.daily': { num: [0, 99], read: () => state.pass.perXP.daily, write: v => state.pass.perXP.daily = v },
@@ -21944,8 +22450,8 @@ function applySettingsChange(p) {
 
 function describeProposal(p) {
   const t = p.type;
-  if (t === 'habit') return { kind: 'New habit', title: `${p.emoji || '⭐'} ${p.name}`, detail: `${p.section === 'extra' ? 'Extra' : 'Daily'} · +${p.reward || 1} 🪙${p.category ? ` · 🏷️ ${p.category}` : ''}` };
-  if (t === 'quest') return { kind: 'New quest', title: `${p.emoji || '🎯'} ${p.name}`, detail: `${(TASK_TIERS[p.tier] || TASK_TIERS.medium).label} +${tierReward(TASK_TIERS[p.tier] ? p.tier : 'medium')} 🪙 · ×${Math.max(1, parseInt(p.iterations) || 1)}` };
+  if (t === 'habit') return { kind: 'New habit', title: `${p.emoji || '⭐'} ${p.name}`, detail: `${p.section === 'extra' ? 'Extra' : 'Daily'} · ${payTxt(p.reward || 1)}${p.category ? ` · 🏷️ ${p.category}` : ''}` };
+  if (t === 'quest') return { kind: 'New quest', title: `${p.emoji || '🎯'} ${p.name}`, detail: `${(TASK_TIERS[p.tier] || TASK_TIERS.medium).label} ${payTxt(questPay(TASK_TIERS[p.tier] ? p.tier : 'medium'))} · ×${Math.max(1, parseInt(p.iterations) || 1)}` };
   if (t === 'category') return { kind: 'New category', title: `🏷️ ${p.name}`, detail: '' };
   if (t === 'reward') return { kind: 'New reward', title: `${p.emoji || '🎁'} ${p.name}`, detail: `${(TIERS[p.tier] || TIERS.common).label}${p.minutes > 0 ? ` · ⏱ ${p.minutes}m` : ''}` };
   if (t === 'tierChange') {
@@ -22011,7 +22517,7 @@ function describeProposal(p) {
   if (t === 'addTier') {
     const h = state.habits.find(x => x.id === p.habitId);
     const easier = p.side !== 'harder';
-    const bits = [`+${clamp(parseInt(p.reward) || 0, 0, 999)} 🪙`];
+    const bits = [payTxt(clamp(parseInt(p.reward) || 0, 0, 999))];
     if (parseInt(p.minutes) > 0) bits.push(`⏱ ${fmtMins(clamp(parseInt(p.minutes), 0, 999))}`);
     if (p.reason) bits.push(p.reason);
     return { kind: `New ${easier ? 'easier' : 'harder'} tier`, title: h ? `${easier ? '⬇' : '⬆'} ${h.name} → "${p.name}"` : '(habit gone)', detail: bits.join(' · ') };
@@ -22069,7 +22575,8 @@ function applyProposal(p) {
   if (t === 'habit') {
     const h = { id: uid(), emoji: p.emoji || '⭐', name: String(p.name || 'Habit'),
       section: p.section === 'extra' ? 'extra' : 'daily',
-      reward: clamp(parseInt(p.reward) || 1, 0, 999),
+      reward: stModeOn() ? 1 : clamp(parseInt(p.reward) || 1, 0, 999),
+      ...(stModeOn() ? { stMin: clamp(parseInt(p.reward) || 1, 0, 999) } : {}),
       repeatable: !!p.repeatable, cap: clamp(parseInt(p.cap) || 1, 1, 99),
       lastDone: '', streak: 0, best: 0, dayDate: '', dayCount: 0,
       days: (Array.isArray(p.days) && p.days.length === 7) ? p.days.map(Boolean) : [true, true, true, true, true, true, true],
@@ -22125,7 +22632,7 @@ function applyProposal(p) {
       setHabitTier(h, i); return true;
     }
     const n = parseInt(p.to); if (!Number.isFinite(n)) return false;
-    h.reward = clamp(n, 0, 999); return true;
+    setPay(h, clamp(n, 0, 999)); return true;
   }
   if (t === 'dropHabit') { const h = state.habits.find(x => x.id === p.id); if (!h) return false; h.archived = true; return true; }
   if (t === 'scheduleChange') {
@@ -22198,6 +22705,10 @@ function applyProposal(p) {
     const harder = p.side === 'harder';
     const nt = { name, reward: clamp(parseInt(p.reward) || (harder ? (h.reward || 1) + 1 : Math.max(1, Math.round((h.reward || 1) * 0.5))), 0, 999),
                  minutes: clamp(parseInt(p.minutes) || 0, 0, 999) };
+    // The other currency's payout for it comes from that currency's own base value.
+    const own = newTierPay(h, harder);
+    if (stModeOn()) { nt.reward = own.reward; nt.stMin = clamp(parseInt(p.reward) || own.stMin || own.reward, 0, 999); }
+    else if (Number.isFinite(own.stMin)) nt.stMin = own.stMin;
     if (harder) { h.tiers.push(nt); h.baseIdx = curBase; }        // new hardest → base keeps its slot
     else { h.tiers.unshift(nt); h.baseIdx = curBase + 1; }        // new easiest → base shifts up a label
     clearHabitTiers(h);                                          // every remembered rung moved
@@ -22596,9 +23107,9 @@ function habitPlanSummary() {
     const lvls = habitLevels(h);
     const easiest = lvls ? lvls[0] : null;
     const bits = [];
-    if (easiest) bits.push(`easiest difficulty tier: "${easiest.name || h.name}" (+${easiest.reward}\u{1F5D9}${easiest.minutes ? `, ${easiest.minutes}m` : ''})`);
+    if (easiest) bits.push(`easiest difficulty tier: "${easiest.name || h.name}" (${payTxt(easiest.reward)}${easiest.minutes ? `, ${easiest.minutes}m` : ''})`);
     bits.push(...habitContextLines(h));
-    return `  - id=${h.id} "${h.name}" (+${h.reward}\u{1F5D9}${h.timedMinutes ? `, ${h.timedMinutes}m` : ''})${bits.length ? ` \u2014 ${bits.join(' \u00b7 ')}` : ''}`;
+    return `  - id=${h.id} "${h.name}" (${payTxt(payOf(h))}${h.timedMinutes ? `, ${h.timedMinutes}m` : ''})${bits.length ? ` \u2014 ${bits.join(' \u00b7 ')}` : ''}`;
   });
   return rows.join('\n') || '  (no active habits)';
 }
@@ -22641,7 +23152,7 @@ ${appContext()}`;
 }
 function tierFillSystemPrompt(h, side) {
   const lvls = habitLevels(h);
-  const ladder = lvls ? lvls.map(l => `${l.label}: "${l.name || h.name}" +${l.reward}🪙${l.minutes ? `, ${l.minutes}m` : ''}${l.base ? ' (the original)' : ''}`).join(' | ') : `(only the original: "${h.name}" +${h.reward}🪙${h.timedMinutes ? `, ${h.timedMinutes}m` : ''})`;
+  const ladder = lvls ? lvls.map(l => `${l.label}: "${l.name || h.name}" ${payTxt(l.reward)}${l.minutes ? `, ${l.minutes}m` : ''}${l.base ? ' (the original)' : ''}`).join(' | ') : `(only the original: "${h.name}" ${payTxt(payOf(h))}${h.timedMinutes ? `, ${h.timedMinutes}m` : ''})`;
   return `You are the planning assistant inside HabitCasinoAI, a gamified habit tracker. Philosophy: CONSISTENCY OVER INTENSITY.
 
 The user wants ONE new DIFFICULTY tier on a habit. Difficulty tiers are the energy axis: the same habit at a size that matches how much they've got today. Completing any tier counts as one completion; only the payout differs.
@@ -23101,7 +23612,7 @@ function renderCheckinBody() {
           ${total ? `<span class="subtle">Question ${mcIndex + 1} of ${total}</span>` : ''}
         </div>
         <div class="pass-sub">${checkinKind === 'gap'
-          ? `Nothing was logged here. Tap the closest answer, or <b>Other</b> to say it in your own words${state.settings.gapCheckinToken !== false ? ' — either way it\'s worth <b>1 <i class="tok"></i></b>' : ''}.`
+          ? `Nothing was logged here. Tap the closest answer, or <b>Other</b> to say it in your own words${state.settings.gapCheckinToken !== false ? ' — either way it\'s worth ' + (stModeOn() ? '<b>1 min</b> of screen time' : '<b>1 <i class="tok"></i></b>') : ''}.`
           : 'Tap the closest answer — or tap <b>Other</b> to say it in your own words.'}</div>
       </div>
       <div class="pass-scroll">
@@ -23415,8 +23926,8 @@ function finishGapCheckin(answer, wasTyped) {
     if (g.replacing) {
       toast('✓ Updated', 'var(--green)');         // a correction isn't a second check-in — no token
     } else if (state.settings.gapCheckinToken !== false) {
-      addTokens(1);
-      toast(`✓ Logged — +1 <i class="tok"></i>`, 'var(--gold)');
+      payOut(1, null, { k: 'checkin', name: answer });
+      if (!stModeOn()) toast(`✓ Logged — +1 <i class="tok"></i>`, 'var(--gold)');
     } else {
       toast('✓ Logged — thanks!', 'var(--green)');
     }
@@ -23613,7 +24124,7 @@ function renderNav() {
   const tab = id => {
     const v = viewMeta(id); if (!v) return '';
     return `<div class="tab${id === currentView ? ' active' : ''}" data-view="${v.id}">
-      <span class="ti">${viewIcon(v)}</span><span class="tl">${escapeHtml(v.label)}</span></div>`;
+      <span class="ti">${viewIcon(v)}</span><span class="tl">${escapeHtml(viewLabel(v))}</span></div>`;
   };
   nav.innerHTML = `
     <!-- Anchored bottom:100% against the nav, so it always sits exactly on top of the
@@ -23621,7 +24132,7 @@ function renderNav() {
     <div class="more-sheet${moreIsOpen() ? ' show' : ''}" id="moreSheet" role="menu" aria-hidden="${moreIsOpen() ? 'false' : 'true'}">
       ${more.map(id => { const v = viewMeta(id); return `
       <div class="more-row${id === currentView ? ' active' : ''}" data-view="${v.id}" role="menuitem">
-        <span class="mr-ico">${viewIcon(v)}</span><span class="mr-label">${escapeHtml(v.label)}</span>
+        <span class="mr-ico">${viewIcon(v)}</span><span class="mr-label">${escapeHtml(viewLabel(v))}</span>
       </div>`; }).join('')}
     </div>
     ${bar.map(tab).join('')}
@@ -23646,7 +24157,7 @@ function renderTabEditor() {
     return (i === BAR_SLOTS ? `<div class="tabedit-split">More</div>` : '')
       + `<div class="tabedit-row" data-view="${v.id}">
            <span class="te-ico">${viewIcon(v)}</span>
-           <span class="te-label">${escapeHtml(v.label)}</span>
+           <span class="te-label">${escapeHtml(viewLabel(v))}</span>
            <span class="te-grip">⠿</span>
          </div>`;
   }).join('');
@@ -23822,6 +24333,23 @@ $('#wildGrid').addEventListener('click', e => { const b = e.target.closest('[dat
 // Habit Pass settings (bound once — elements persist)
 $('#passEnabled').addEventListener('change', e => { state.pass.enabled = e.target.checked; save(); updatePassFab(); });
 $('#focusOn').addEventListener('change', e => setFocusFeature(e.target.checked));
+$('#stModeOn').addEventListener('change', e => setStMode(e.target.checked));
+// Screen Time Mode: the minutes in the header are the way to Rewards, wherever that tab is.
+$('#balance').addEventListener('click', () => { if (stModeOn()) { SFX.click(); closeMore(); switchView('prizes'); } });
+// Clicks on the Rewards screen: withdraw, pause / resume / end, and the way to app blocking.
+$('#stTop').addEventListener('click', e => {
+  const b = e.target.closest('[data-st]'); if (!b || b.disabled) return;
+  const run = state.stBank.run, act = b.dataset.st;
+  if (act === 'out') stWithdraw(b.dataset.n === 'all' ? state.stBank.bal : +b.dataset.n);
+  else if (act === 'pause' && run) pauseActiveWin(run.id);
+  else if (act === 'resume' && run) resumeActiveWin(run.id);
+  else if (act === 'end' && run) stEndRun();
+  else if (act === 'setup') {
+    SFX.click(); switchView('settings');
+    const p = $('#screenTimeBody')?.closest('.panel');
+    if (p) { p.classList.remove('collapsed'); p.scrollIntoView({ block: 'start' }); }
+  }
+});
 $('#passWeekly').addEventListener('change', e => { state.pass.weeklyReset = e.target.checked; save(); refreshPassUI(); });
 $('#passSrcDailies').addEventListener('change', e => { state.pass.xpSources.dailies = e.target.checked; save(); });
 $('#passSrcTasks').addEventListener('change', e => { state.pass.xpSources.tasks = e.target.checked; save(); });
@@ -24153,7 +24681,7 @@ function onInlineHabitField(e) {
     const lvl = lvls[page];
     const t = lvl.base ? null : (h.tiers || [])[lvl.tIdx];
     if (!t) return;
-    if (tf === 'reward') t.reward = clamp(parseInt(e.target.value) || 0, 0, 999);
+    if (tf === 'reward') setPay(t, clamp(parseInt(e.target.value) || 0, 0, 999));
     else if (tf === 'minutes') t.minutes = clamp(parseInt(e.target.value) || 0, 0, 999);
     else {
       t.name = e.target.value;
@@ -24169,7 +24697,7 @@ function onInlineHabitField(e) {
   if (e.type === 'change' && !isToggleOrSelect) return;
   const box = e.target.closest('.hedit'); if (!box) return;
   const h = state.habits.find(x => x.id === box.dataset.id); if (!h) return;
-  if (f === 'reward') h.reward = clamp(parseInt(e.target.value) || 0, 0, 999);
+  if (f === 'reward') setPay(h, clamp(parseInt(e.target.value) || 0, 0, 999));
   else if (f === 'cap') h.cap = clamp(parseInt(e.target.value) || 1, 1, 99);
   else if (f === 'timedMinutes') { h.timedMinutes = clamp(parseInt(e.target.value) || 0, 0, 999); h.timedAuto = false; }   // a real number — stop guessing
   else if (f === 'category') { if (!pickCategoryInto(h, e.target)) return; }
@@ -24630,13 +25158,15 @@ function copyHabitDefinition(from, into) {
   into.name = from.name;
   into.category = from.category || 'Unsorted';
   into.reward = from.reward;
+  if (Number.isFinite(from.stMin)) into.stMin = from.stMin; else delete into.stMin;
   into.repeatable = !!from.repeatable;
   into.cap = Math.max(1, parseInt(from.cap) || 1);
   into.why = from.why || '';
   into.timedMinutes = from.timedMinutes || 0;
   into.scheduledMin = Number.isFinite(from.scheduledMin) ? from.scheduledMin : null;
   // Deep-copied so editing a tier on the copy never reaches back into the original.
-  into.tiers = Array.isArray(from.tiers) ? from.tiers.map(t => ({ name: t.name, reward: t.reward, minutes: t.minutes || 0, children: cloneChildren(t.children) })) : [];
+  into.tiers = Array.isArray(from.tiers) ? from.tiers.map(t => ({ name: t.name, reward: t.reward, minutes: t.minutes || 0, children: cloneChildren(t.children),
+    ...(Number.isFinite(t.stMin) ? { stMin: t.stMin } : {}) })) : [];
   into.children = cloneChildren(from.children);  // the parts come along — their progress doesn't
   into.baseIdx = Number.isFinite(from.baseIdx) ? from.baseIdx : null;
   if (from.partTiers === true) into.partTiers = true; else delete into.partTiers;
@@ -24681,7 +25211,7 @@ function renderCopyPicker() {
             <span class="pick-check${copyPicked.has(h.id) ? ' on' : ''}">${copyPicked.has(h.id) ? '✓' : ''}</span>
             <span class="pick-e">${escapeHtml(h.emoji || '⭐')}</span>
             <span class="pick-n">${escapeHtml(h.name)}</span>
-            <span class="subtle">${h.archived ? 'graduated' : (h.section === 'extra' ? 'extra' : 'daily')} · +${h.reward}<i class="tok"></i></span>
+            <span class="subtle">${h.archived ? 'graduated' : (h.section === 'extra' ? 'extra' : 'daily')} · ${payHTML(payOf(h))}</span>
           </button>`).join('')}</div>
       </div>`;
   }).join('');
@@ -24770,14 +25300,14 @@ function renderTierLadder() {
       <div class="ladder-box${l.base ? ' base' : ''}" data-page="${l.idx}">
         <div class="lb-tier" style="color:${l.color}">${l.label}</div>
         <div class="lb-name">${escapeHtml(l.name || h.name || 'Untitled')}</div>
-        <div class="lb-reward">+${l.reward} <i class="tok"></i></div>
+        <div class="lb-reward">${payHTML(l.reward)}</div>
         ${l.base ? `<span class="lb-star" title="The habit itself">★</span>`
                  : `<button class="lb-del" data-act="ladderDel" data-page="${l.idx}" title="Remove this tier">🗑</button>`}
       </div>`).join('')
     : `<div class="ladder-box base" data-page="0">
          <div class="lb-tier" style="color:var(--ink-dim)">no tiers</div>
          <div class="lb-name">${escapeHtml(h.name || 'Untitled')}</div>
-         <div class="lb-reward">+${h.reward} <i class="tok"></i></div>
+         <div class="lb-reward">${payHTML(payOf(h))}</div>
          <span class="lb-star" title="The habit itself">★</span>
        </div>`;
   body.innerHTML = `
@@ -24805,9 +25335,7 @@ function addTierSide(h, side) {
   const n = h.tiers.length + 1;                                                  // level count BEFORE adding
   const curBase = clamp(Number.isFinite(h.baseIdx) ? h.baseIdx : n - 1, 0, n - 1);
   const harder = side === 'harder';
-  const nt = { name: '', minutes: 0, reward: harder
-    ? Math.max((h.reward || 1) + 1, Math.round((h.reward || 1) * 1.5))
-    : Math.max(1, Math.round((h.reward || 1) * 0.5)) };
+  const nt = { name: '', minutes: 0, ...newTierPay(h, harder) };
   if (harder) { h.tiers.push(nt); h.baseIdx = curBase; editTierPage = n; }
   else { h.tiers.unshift(nt); h.baseIdx = curBase + 1; editTierPage = 0; }
   clearHabitTiers(h);
@@ -24834,8 +25362,10 @@ function reorderTiers(h, order) {
   // Each tier's subtasks travel with it: they belong to that version of the habit, not to
   // whichever slot it lands in.
   const oldTiers = h.tiers || [];
-  h.tiers = items.filter(l => !l.base).map(l => ({ name: l.name, reward: l.reward, minutes: l.minutes || 0,
-    children: (oldTiers[l.tIdx] && oldTiers[l.tIdx].children) || [] }));
+  // Both payouts travel too, read off the old tier: l.reward is only the current mode's.
+  h.tiers = items.filter(l => !l.base).map(l => { const o = oldTiers[l.tIdx] || {};
+    return { name: l.name, reward: o.reward, minutes: l.minutes || 0, children: o.children || [],
+             ...(Number.isFinite(o.stMin) ? { stMin: o.stMin } : {}) }; });
   h.baseIdx = items.findIndex(l => l.base);
   // Both "which tier am I on" and "which page is open" point at positions whose meaning
   // just changed, so neither survives the shuffle.
@@ -25703,7 +26233,7 @@ function onHabitField(e) {
   if (e.type === 'change' && !isToggleOrSelect) return;
   const row = e.target.closest('.editrow'); if (!row) return;
   const h = state.habits.find(x => x.id === row.dataset.id); if (!h) return;
-  if (f === 'reward') h.reward = clamp(parseInt(e.target.value) || 0, 0, 999);
+  if (f === 'reward') setPay(h, clamp(parseInt(e.target.value) || 0, 0, 999));
   else if (f === 'cap') h.cap = clamp(parseInt(e.target.value) || 1, 1, 99);
   else if (f === 'section') h.section = (e.target.value === 'extra' ? 'extra' : 'daily');
   else if (f === 'repeatable') { h.repeatable = e.target.checked; renderHabitEditor(); } // toggles cap field + label
@@ -25918,9 +26448,7 @@ $('#stbScrim').addEventListener('click', () => { SFX.click(); closeScreenBreak()
 $('#tierRewards').addEventListener('input', e => {
   const tier = e.target.dataset.tierReward; if (!tier || !TASK_TIERS[tier]) return;
   const v = clamp(parseInt(e.target.value) || 0, 0, 999);
-  state.settings.tierRewards = state.settings.tierRewards || {};
-  state.settings.tierRewards[tier] = v;
-  state.oneoffs.forEach(t => { if ((t.tier || 'medium') === tier) t.reward = v; }); // keep back-compat field in sync
+  setQuestPay(tier, v);
   save(); renderOneoffs(); renderQuestAdd();
 });
 
@@ -26621,7 +27149,7 @@ function schedPickOpen() {
     <button class="pick-row" data-pick="${o.id}" data-pickkind="${kind}">
       <span class="pick-e">${escapeHtml(o.emoji || (kind === 'task' ? '🎯' : '⭐'))}</span>
       <span class="pick-n">${escapeHtml(o.name)}</span>
-      <span class="subtle">${kind === 'task' ? 'quest' : `+${o.reward}<i class="tok"></i>`}</span>
+      <span class="subtle">${kind === 'task' ? 'quest' : payHTML(payOf(o))}</span>
     </button>`;
   // Loadout is the OUTER grouping: a habit belongs to a loadout first and a section
   // second, so "Default → Daily / Extra" is the way the list is actually shaped. The
@@ -26846,6 +27374,7 @@ const SIZE_LABELS = {
   habits:         ['Habits', 'Including archived ones and their subtasks.'],
   rewardLog:      ['Reward log', 'What the games have paid out.'],
   plannedBlocks:  ['Schedule', 'Blocks you placed on the day planner.'],
+  stBank:         ['Screen time', 'Your minutes, what each habit pays in them, and recent activity.'],
   dayPlans:       ['Day plans', 'The planner notes you type for a day.'],
   paceLog:        ['Daily pace', 'One row a day. Feeds Weekly Comparison.'],
   archivedOneoffs:['Finished quests', 'The archive of completed one-offs.'],
@@ -27135,7 +27664,9 @@ $('#recoverOverlay').addEventListener('click', e => {
    ================================================================= */
 function fullRender() {
   document.body.classList.toggle('reduced', state.settings.reducedMotion);
+  document.body.classList.toggle('st-mode', stModeOn());     // which currency's words and panels show
   displayTokens = state.tokens;
+  displayMins = null;
   goalsTick();      // stamp today's Mode and judge any week that has closed, before anything reads them
   renderTopbar();
   renderNav();      // the bar is markup-free — this is what puts tabs on screen at all
