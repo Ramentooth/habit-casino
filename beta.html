@@ -3969,6 +3969,9 @@
     }
     /* A row: the name with its length, then (only when the pick was unusual) why, then pay and tier. */
     .mq-nl { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+    /* The week's goal in place of the name: orange, and wrapped rather than cut. */
+    .mq-nl b.mq-goal { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; overflow-wrap: break-word; color: var(--cyan); }
+    .mq-row.done .mq-nl b.mq-goal { color: #c08a4c; }
     .mq-len { flex: 0 0 auto; font-size: 15px; font-weight: 700; color: var(--cyan); white-space: nowrap; }
     .mq-len.est { color: #c9a27a; font-weight: 600; }
     .mq-sd { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: #a39a90; }   /* HABIT SCHEDULES: "Mon / Wed / Fri" */
@@ -4045,14 +4048,25 @@
       text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--gs-edge-hi); background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
     .hg-row { display: flex; gap: 8px; margin: 0 0 22px; overflow-x: auto; scrollbar-width: none; }
     .hg-row::-webkit-scrollbar { display: none; }
-    .hg-mini { flex: 1 0 74px; max-width: 170px; display: flex; flex-direction: column; gap: 5px; padding: 9px 10px 10px; border-radius: 14px;
+    /* Four across, all one width: a quarter of the row (three 8px gaps), less a little so that
+       with five or more the next one shows at the edge. min-width 0: a long word hyphenates
+       rather than widening its card and squeezing the rest. */
+    .hg-mini { flex: 1 0 max(80px, calc((100% - 24px) / 4 - 4px)); min-width: 0; max-width: 170px; display: flex; flex-direction: column; gap: 5px; padding: 9px 9px 10px; border-radius: 14px;
       cursor: pointer; text-align: left; font: inherit; color: var(--ink); border: 1px solid var(--gs-edge-hi); background: var(--gs-card); }
     .hg-mini:active { transform: scale(.98); }
     .hg-mini-top { display: flex; align-items: center; gap: 6px; }
     .hg-mini-e { flex: 0 0 auto; font-size: 20px; line-height: 1; }
     .hg-mini-top small { flex: 1; text-align: right; font-size: 12.5px; color: var(--ink-dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .hg-mini > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 700; }
-    .hg-mini-bar { display: block; height: 5px; border-radius: 3px; background: var(--gs-ctl); overflow: hidden; }
+    /* Only a word too long for a card may hyphenate (miniWords): Safari would split "opening" too. */
+    .hg-mini > b, .hg-wg { overflow-wrap: break-word; }
+    .hg-hy { -webkit-hyphens: auto; hyphens: auto; }
+    .hg-mini > b { flex: 0 0 auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+      font-size: 14px; font-weight: 700; line-height: 1.15; }
+    /* The week's goal (A GOAL FOR THE WEEK) wraps under the name, up to six lines; the sheet has the rest. */
+    .hg-wg { flex: 0 0 auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
+      min-height: 51px; margin: 2px 0 4px; font-size: 13.5px; line-height: 17px; }
+    .hg-wg.none { color: var(--ink-dim); }
+    .hg-mini-bar { display: block; flex: 0 0 auto; margin-top: auto; height: 5px; border-radius: 3px; background: var(--gs-ctl); overflow: hidden; }
     .hg-mini-bar i { display: block; height: 100%; border-radius: 3px; background: var(--cyan); }
     .hg-mini.met .hg-mini-top small { color: var(--green); }
     .hg-mini.off { opacity: .45; }
@@ -4155,6 +4169,10 @@
       border: 1px solid var(--gs-edge-hi); background: var(--gs-card); color: var(--ink); font: inherit; font-size: 22px;
       -webkit-user-select: text; user-select: text; }
     .gm-namerow .stk-ed-in { flex: 1; min-width: 0; }
+    .wg-l { display: block; margin: 12px 0 14px; }
+    .wg-l ~ .sch-wide { margin-top: 12px; }
+    .wg-l > span { display: block; margin: 0 2px 7px; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+    .stk-ed-in.wg-in { height: auto; min-height: 84px; padding: 10px 14px; resize: none; line-height: 1.4; font-weight: 600; }
     .gm-tg { display: flex; align-items: center; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--gs-edge); }
     .gm-tg.dim { opacity: .5; }
     .gm-level { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--gs-edge-hi); }
@@ -5375,6 +5393,7 @@ function defaultState() {
     metaWork: defaultMetaWork(),   // { mode: 'slots' | 'workload', level, since, start, inc, max, up, down } — see WORKLOAD
     metaDays: {},         // 'YYYY-MM-DD' → { level, show, need, picks, extras, metAt, result, … } — 60 kept
     goalRest: {},         // { [habitId]: 1–6 } — days Today's Goal leaves a goal's habit alone after it's done
+    weekGoals: { week: '', text: {} }, // the week's Monday, and { [habitId]: 'Polish opening passage' } — blank again every week (A GOAL FOR THE WEEK)
     goalLocks: [],        // [{ id, at, days: [Sun … Sat], set }] — when Today's Goal closes, by weekday (THE LOCK). None = no lock
     habitTasks: {},       // { [habitId]: [questId…] } — quests filed inside a habit, in the list's order (HABIT FOLDERS)
     habitSched: {},       // { [habitId]: { kind, n, spacing, makeup, since, off?, within?, prio? } } — how often, for Today's Goal (HABIT SCHEDULES, DAY PLANNER)
@@ -6390,6 +6409,7 @@ function remapHabitIds(st, remap) {
   rekey(st.stackSlots);
   // A goal habit's rest days are keyed by habit id too (a flat map, so it rides in a wrapper).
   if (st.goalRest && typeof st.goalRest === 'object') { const w = { r: st.goalRest }; rekey(w); st.goalRest = w.r; }
+  if (st.weekGoals && typeof st.weekGoals === 'object') { const w = { r: st.weekGoals.text }; rekey(w); st.weekGoals.text = w.r; }   // A GOAL FOR THE WEEK
   if (st.habitSched && typeof st.habitSched === 'object') { const w = { r: st.habitSched }; rekey(w); st.habitSched = w.r; }   // HABIT SCHEDULES
   (Array.isArray(st.classes) ? st.classes : []).forEach(c => { if (c && c.hid) c.hid = fix(c.hid); });   // CLASSROOM PROFILES: its homework habit
   [st.canvasInbox, st.capInbox].forEach(b => { if (b && b.hid) b.hid = fix(b.hid); });      // the inboxes' "Add to" habits
@@ -6711,6 +6731,7 @@ function load(raw) {
     // Goals before modes: a mode's hidden goals are checked against them.
     merged.goals = sanitizeGoals(merged.goals, merged);
     merged.goalRest = sanitizeGoalRest(merged.goalRest, merged);
+    merged.weekGoals = sanitizeWeekGoals(merged.weekGoals, merged);
     merged.habitTasks = sanitizeHabitTasks(merged.habitTasks, merged);
     merged.habitSched = sanitizeHabitSched(merged.habitSched, merged);
     merged.modes = sanitizeModes(merged.modes, merged);
@@ -13613,7 +13634,7 @@ function renderStackSheet() {
 }
 // A field still holding focus would block the repaint (see renderStackSheet) — and a tap
 // on a button doesn't always take focus on iOS. Tapping a control is the end of typing.
-function blurSheetInput(sh) { const a = document.activeElement; if (a && sh.contains(a) && a.matches('input')) a.blur(); }
+function blurSheetInput(sh) { const a = document.activeElement; if (a && sh.contains(a) && a.matches('input, textarea')) a.blur(); }
 function onStackSheetClick(e) {
   const b = e.target.closest('[data-stk]'); if (!b || !stkSheet) return;
   blurSheetInput($('#stkSheet'));
@@ -13963,6 +13984,57 @@ function sanitizeGoalRest(src, st) {
 }
 function goalRestOf(hid) { const m = state.goalRest; return m && Number.isInteger(m[hid]) ? clamp(m[hid], 0, 6) : 0; }
 
+/* ---- A GOAL FOR THE WEEK (2026-12-27, the user's request and mockup) ----
+   What they want to get done with a habit THIS week, in their own words: "Polish opening
+   passage". Home's Your Goals cards show it (tap one to write it), and Today's Goal shows it
+   in place of the habit's name, in orange. Words only: it never changes the habit, its quota
+   or what counts as done.
+
+   state.weekGoals = { week: the Monday it was written for, text: { [habitId]: '…' } }. It is
+   only read while that Monday is this week's, so a new week starts blank with nothing having
+   to run at midnight, and nothing stale can show. The first one written in a new week
+   replaces the old week's. Top-level, so an older build keeps it untouched. The first two
+   are hoisted and self-contained: load() calls them (see the boot dead-zone note). */
+function weekGoalClean(v) { return typeof v === 'string' ? [...v.replace(/\s+/g, ' ').trim()].slice(0, 200).join('').trim() : ''; }
+function sanitizeWeekGoals(src, st) {
+  const out = { week: '', text: {} }, known = new Set((st.habits || []).map(h => h.id));
+  if (!src || typeof src !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(String(src.week || ''))) return out;
+  out.week = src.week;
+  Object.keys(src.text && typeof src.text === 'object' ? src.text : {}).forEach(hid => {
+    const t = weekGoalClean(src.text[hid]);
+    if (t && known.has(hid)) out.text[hid] = t;
+  });
+  return out;
+}
+function weekGoalOf(hid) {
+  const w = state.weekGoals;
+  return (w && w.text && w.week === wcWeekStart(todayStr()) && w.text[hid]) || '';
+}
+// Returns whether anything changed; the caller saves.
+function setWeekGoal(hid, v) {
+  const mon = wcWeekStart(todayStr()), t = weekGoalClean(v);
+  if (weekGoalOf(hid) === t) return false;
+  if (!state.weekGoals || state.weekGoals.week !== mon || !state.weekGoals.text) state.weekGoals = { week: mon, text: {} };
+  if (t) state.weekGoals.text[hid] = t; else delete state.weekGoals.text[hid];
+  return true;
+}
+function weekGoalFieldHTML(h, label) {
+  return `<label class="wg-l"><span>${label}</span>
+      <textarea class="stk-ed-in wg-in" data-wg="${h.id}" rows="3" maxlength="200" enterkeyhint="done" placeholder="e.g. Polish opening passage">${escapeHtml(weekGoalOf(h.id))}</textarea></label>`;
+}
+function weekGoalNote() {
+  return todayStr() === addDays(wcWeekStart(todayStr()), 6) ? 'A new week starts tomorrow, so this goes blank tonight.' : 'It goes blank on Monday, so every week starts fresh.';
+}
+// The sheet a Your Goals card opens: one field per habit in the goal, and the way to the
+// goal itself (its habits, quotas and level).
+function weekGoalSheetHTML(g) {
+  const hs = goalQuotas(g).map(x => x.h);
+  return gmHead(`${escapeHtml(goalEmoji(g))} ${escapeHtml(goalName(g))}`)
+    + hs.map(h => weekGoalFieldHTML(h, hs.length > 1 ? `${escapeHtml(h.emoji || '⭐')} ${escapeHtml(h.name)}` : 'What do you want to get done this week?')).join('')
+    + `<p class="sch-note">Be as vague or specific as you like. ${weekGoalNote()}</p>
+      <button class="sch-wide" data-gm="goal" data-id="${g.id}">✎ Edit goal: habits, quotas, level</button>`;
+}
+
 /* ---- modes: what's possible right now ---- */
 function modeList() { return Array.isArray(state.modes) && state.modes.length ? state.modes : defaultModes(); }
 function modeById(id) { return modeList().find(m => m.id === id) || null; }
@@ -14298,9 +14370,12 @@ function renderGoals() {
     </div>
     ${body}`;
 }
+// Text for a card a quarter of the screen wide: words over ten letters may be hyphenated.
+function miniWords(t) { return String(t).split(' ').map(w => [...w].length > 10 ? `<span class="hg-hy">${escapeHtml(w)}</span>` : escapeHtml(w)).join(' '); }
 // Home: the week at a glance, under Today's Goal and deliberately quieter — one small
 // card per goal, its days done against its days asked. Informational: Today's Goal has
-// already done the deciding. Tap one to edit it. Last week's receipt sits above until seen.
+// already done the deciding. Each also carries the week's goal in the user's own words; a tap
+// writes it (weekGoalSheetHTML). Last week's receipt sits above until seen.
 function renderHomeGoals() {
   const box = $('#homeGoals'); if (!box) return;
   let note = '';
@@ -14323,11 +14398,15 @@ function renderHomeGoals() {
     const off = goalHiddenNow(g), asked = goalQuotas(g).map(({ q, h }) => quotaNow(g, q, h)).filter(n => !n.excused);
     const done = asked.reduce((t, n) => t + n.done, 0), need = asked.reduce((t, n) => t + n.freq, 0);
     const met = asked.length > 0 && asked.every(n => n.met);
-    return `<button class="hg-mini${off ? ' off' : ''}${met ? ' met' : ''}" data-gm="goal" data-id="${g.id}"
-        aria-label="${escapeHtml(goalName(g))}: ${off ? 'paused in this mode' : `${done} of ${need} this week`}">
+    // The week's goal in the user's words (A GOAL FOR THE WEEK), one per habit that has one.
+    const hs = goalQuotas(g).map(x => x.h), wrote = hs.map(h => ({ h, t: weekGoalOf(h.id) })).filter(x => x.t);
+    const words = wrote.map(x => `${hs.length > 1 ? `${x.h.emoji || '⭐'} ` : ''}${x.t}`);
+    const wg = words.length ? `<span class="hg-wg">${words.map(miniWords).join('<br>')}</span>` : `<span class="hg-wg none">${hs.length ? 'Add weekly goal' : 'Add a habit'}</span>`;
+    return `<button class="hg-mini${off ? ' off' : ''}${met ? ' met' : ''}" data-gm="${hs.length ? 'weekGoal' : 'goal'}" data-id="${g.id}"
+        aria-label="${escapeHtml(goalName(g))}: ${off ? 'paused in this mode' : `${done} of ${need} this week`}. ${words.length ? `This week: ${escapeHtml(words.join('; '))}` : hs.length ? 'Add weekly goal' : 'Add a habit'}">
         <span class="hg-mini-top"><span class="hg-mini-e" aria-hidden="true">${escapeHtml(goalEmoji(g))}</span>
           <small>${off ? 'paused' : need ? `${done} / ${need}${met ? ' ✓' : ''}` : '—'}</small></span>
-        <b>${escapeHtml(goalName(g))}</b>
+        <b>${miniWords(goalName(g))}</b>${wg}
         <span class="hg-mini-bar" aria-hidden="true"><i style="width:${need ? Math.round(done / need * 100) : 0}%"></i></span></button>`;
   }).join('');
   box.innerHTML = `${note}<div class="hx-head"><span class="hx-title">Your Goals</span>
@@ -14337,7 +14416,7 @@ function renderHomeGoals() {
 }
 
 /* ---- the sheet: choosing a mode, editing one, editing a goal, a receipt ---- */
-let gmSheet = null;       // null, or { view: 'modes' | 'mode' | 'goal' | 'receipt' | 'metaPick' | 'metaLock' | 'metaSettings', id, adding, week, back }
+let gmSheet = null;       // null, or { view: 'modes' | 'mode' | 'goal' | 'receipt' | 'weekGoal' | 'metaPick' | 'metaLock' | 'metaSettings', id, adding, week, back }
 let gmDirty = false;      // something behind the sheet changed: repaint everything on close
 let gmInputSave = null;
 function openGm(view, id) { gmSheet = { view, id: id || null }; renderGmSheet(); }
@@ -14450,14 +14529,15 @@ function renderGmSheet() {
     sh.dataset.view = ''; return;
   }
   // Never repaint under someone typing: it would close the keyboard mid-word.
-  if (document.activeElement && sh.contains(document.activeElement) && document.activeElement.matches('input')) return;
-  const m = gmSheet.view === 'mode' ? modeById(gmSheet.id) : null, g = gmSheet.view === 'goal' ? goalById(gmSheet.id) : null;
-  if ((gmSheet.view === 'mode' && !m) || (gmSheet.view === 'goal' && !g)) { gmSheet = gmSheet.view === 'mode' ? { view: 'modes' } : null; return renderGmSheet(); }
+  if (document.activeElement && sh.contains(document.activeElement) && document.activeElement.matches('input, textarea')) return;
+  const onGoal = gmSheet.view === 'goal' || gmSheet.view === 'weekGoal';
+  const m = gmSheet.view === 'mode' ? modeById(gmSheet.id) : null, g = onGoal ? goalById(gmSheet.id) : null;
+  if ((gmSheet.view === 'mode' && !m) || (onGoal && !g)) { gmSheet = gmSheet.view === 'mode' ? { view: 'modes' } : null; return renderGmSheet(); }
   const week = gmSheet.view === 'receipt' ? (state.goalWeeks || []).find(w => w.week === gmSheet.week) : null;
   if (gmSheet.view === 'receipt' && !week) { gmSheet = null; return renderGmSheet(); }
   if (gmSheet.view === 'metaPick' && !metaPickOpen(gmSheet.id)) { gmSheet = null; return renderGmSheet(); }
   const key = gmSheet.view + ':' + (gmSheet.id || gmSheet.week || ''), keep = sh.dataset.view === key ? sh.scrollTop : 0;
-  sh.innerHTML = '<div class="sch-grab"></div>' + (gmSheet.view === 'metaLock' ? metaLockSheetHTML() : gmSheet.view === 'metaSettings' ? metaSettingsHTML() : gmSheet.view === 'metaPick' ? metaPickSheetHTML(gmSheet.id) : gmSheet.view === 'modes' ? modeListHTML() : m ? modeEditHTML(m) : g ? goalEditHTML(g)
+  sh.innerHTML = '<div class="sch-grab"></div>' + (gmSheet.view === 'metaLock' ? metaLockSheetHTML() : gmSheet.view === 'metaSettings' ? metaSettingsHTML() : gmSheet.view === 'metaPick' ? metaPickSheetHTML(gmSheet.id) : gmSheet.view === 'modes' ? modeListHTML() : m ? modeEditHTML(m) : gmSheet.view === 'weekGoal' ? weekGoalSheetHTML(g) : g ? goalEditHTML(g)
     : gmHead(`🧾 ${goalWeekRange(week.week)}`) + receiptHTML(week));
   sh.dataset.view = key;
   sh.classList.add('show'); scrim.classList.add('show'); sh.setAttribute('aria-hidden', 'false');
@@ -14560,6 +14640,12 @@ function onGmClick(e) {
       break;
     }
     case 'goal': goalsWeekBack = 0; gmSheet = { view: 'goal', id: b.dataset.id }; break;
+    case 'weekGoal': {
+      // Nothing written yet: "Add weekly goal" goes straight to typing it.
+      const wg = goalById(b.dataset.id); if (!wg) return;
+      gmSheet = { view: 'weekGoal', id: wg.id, focusName: !goalQuotas(wg).some(x => weekGoalOf(x.h.id)) };
+      break;
+    }
     case 'newGoal': { const ng = newGoal(); gmSheet = { view: 'goal', id: ng.id, focusName: true, adding: true }; break; }
     case 'level': if (!g || !setGoalLevel(g, parseInt(b.dataset.v, 10))) return; gmDirty = true; break;
     case 'q': {
@@ -14620,6 +14706,10 @@ function commitMetaTyped(inp) {
 }
 $('#gmSheet').addEventListener('input', e => {
   if (e.target.dataset.metaIn) { const c = e.target.value.replace(/\D/g, ''); if (c !== e.target.value) e.target.value = c; return; }
+  if (e.target.dataset.wg) {        // the week's goal: closeGm repaints the cards behind it
+    if (setWeekGoal(e.target.dataset.wg, e.target.value)) { clearTimeout(gmInputSave); gmInputSave = setTimeout(() => { gmInputSave = null; save(); }, 500); }
+    return;
+  }
   const k = e.target.dataset.gmIn; if (!k || !gmSheet) return;
   const obj = k.startsWith('goal') ? goalById(gmSheet.id) : modeById(gmSheet.id); if (!obj) return;
   const v = e.target.value;
@@ -14644,7 +14734,8 @@ $('#gmSheet').addEventListener('change', e => {
   g[k] = parseInt(e.target.value, 10) || g[k];
   save(); gmDirty = true; renderGmSheet();
 });
-$('#gmSheet').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.dataset.gmIn || e.target.dataset.metaIn || e.target.dataset.lkTime)) e.target.blur(); });
+$('#gmSheet').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.dataset.wg) { e.preventDefault(); e.target.blur(); }
+  else if (e.key === 'Enter' && (e.target.dataset.gmIn || e.target.dataset.metaIn || e.target.dataset.lkTime)) e.target.blur(); });
 // Leaving a name or emoji field is when the rest of the sheet catches up with it.
 $('#gmSheet').addEventListener('focusout', e => { if (e.target.dataset && (e.target.dataset.gmIn || e.target.dataset.metaIn || e.target.dataset.lkTime)) setTimeout(renderGmSheet, 0); });
 $('#gmScrim').addEventListener('click', () => { SFX.click(); closeGm(); });
@@ -15898,6 +15989,8 @@ function metaRowHTML(p) {
   // Done, a row is named for the tier that counted; otherwise for the rung ▶ / ✓ will do.
   const nameAt = i => { const l = lv && !done ? lv[i] : null; return l ? { name: l.name || h.name, mins: l.minutes || 0 } : metaName(p, h); };
   const { name } = nameAt(idx), label = escapeHtml(name);
+  // The week's goal, while it has one, stands where the habit's name does (A GOAL FOR THE WEEK).
+  const goal = weekGoalOf(h.id);
   // The same buttons the habit has on the Habits tab: ▶ starts its stopwatch and ✓ completes
   // it untimed; while it runs, ⏸/▶ holds, ↺ un-starts and ⏹ finishes. The clock replaces the
   // length and tier notes, which is what makes room for the extra buttons.
@@ -15928,7 +16021,8 @@ function metaRowHTML(p) {
   const role = habitRole(h), pillCls = role === 'other' ? '' : ` r-${role}`;
   const why = done || restLeft || t ? null : metaRowWhy(p, h, metaToday());
   // How often it's wanted (HABIT SCHEDULES, the user's mockup): "Mon / Wed / Fri", "4× per week".
-  const sdText = t || restLeft ? '' : metaRowSched(h), sd = sdText ? `<small class="mq-sd">${escapeHtml(sdText)}</small>` : '';
+  // Under a weekly goal it's "Weekly 1/3", as in the user's mockup: the length is on that line too.
+  const sdFull = t || restLeft ? '' : metaRowSched(h), sdText = goal ? sdFull.replace(/^(Weekly|Monthly) · (\S+) this \w+$/, '$1 $2') : sdFull, sd = sdText ? `<small class="mq-sd">${escapeHtml(sdText)}</small>` : '';
   // Running on a Workload day, a pick gets a line the 1s tick fills once it passes its minutes
   // (WORKLOAD PROGRESS): its own clock carries on, today's goal doesn't.
   const recNow = metaToday(), otLine = t && recNow && metaRecMode(recNow) === 'workload' && (recNow.picks || []).some(x => x.hid === h.id)
@@ -15937,7 +16031,7 @@ function metaRowHTML(p) {
   const payAt = i => { const l = lv ? lv[clamp(done || t ? (idx ?? want) : i, 0, lv.length - 1)] : null;
     return `<span class="hrow-reward${pillCls}">${payHTML(habitFocusReward(h, l ? l.reward : payOf(h)))}</span>`; };
   const pane = (i, chevs) => {
-    const { name: nm, mins } = nameAt(i), low = !!lv && !done && i < want;
+    const { name: nm } = nameAt(i), low = !!lv && !done && i < want;
     const tag = t ? '' : lv && !done ? `<small class="mq-tier${low ? ' low' : ''}"${low ? '' : ` style="color:${lv[i].color}"`}>${low ? 'won’t count' : `Tier ${i + 1}`}</small>`
       : lv && p.tier > 1 ? `<small class="mq-tier">Tier ${p.tier}+</small>` : '';
     const ch = chevs ? `<span class="lvl-chevs" aria-hidden="true">${i > 0 ? '<span class="lvl-chev">‹</span>' : ''}${i < lv.length - 1 ? '<span class="lvl-chev">›</span>' : ''}</span>` : '';
@@ -15949,7 +16043,11 @@ function metaRowHTML(p) {
     // — unless the name already says it, and a line under it says why, when the pick was unusual.
     const len = metaMinsAt(h, done ? metaPickTier(p, h) : i + 1), lenTxt = len.mins && !detectMinutes(nm)
       ? `<span class="mq-len${len.est ? ' est' : ''}"${len.est ? ` title="No length set — counted as ${len.mins} min"` : ''}>— ${len.est ? '~' : ''}${metaMins(len.mins)}</span>` : '';
-    const meta = payAt(i) + (due || tag + clock) + sd + folder;
+    // The goal takes the name's place, so the length moves down — and shows even when it was
+    // only in the name ("30 min concepts"), which isn't on screen now.
+    const mins = goal && !t && !due && len.mins ? `<small>${len.est ? '~' : ''}${metaMins(len.mins)}</small>` : '';
+    const meta = payAt(i) + (due || tag + clock) + mins + sd + folder;
+    if (goal) return `<span class="mq-n"><span class="mq-nl"><b class="mq-goal" title="This week's goal for ${escapeHtml(nm)}">${escapeHtml(goal)}</b></span>${whyLine}<span class="mq-meta">${meta}</span></span>${ch}`;
     return `<span class="mq-n"><span class="mq-nl"><b>${escapeHtml(nm)}</b>${lenTxt}</span>${whyLine}<span class="mq-meta">${meta}</span></span>${ch}`;
   };
   // Swipeable while it's still to do. Done or running, the row shows the one rung that matters.
@@ -16104,6 +16202,7 @@ function metaPickSheetHTML(hid) {
     : !next ? 'Nothing else is wanted today, so there\'s nothing to swap in.' : '';
   return gmHead(`${escapeHtml(h.emoji || '⭐')} ${escapeHtml(metaName(p, h).name)}`)
     + `${p.why ? `<p class="mq-pick-why">${escapeHtml(p.why.text)}</p>` : ''}
+      ${weekGoalFieldHTML(h, 'This week\'s goal')}
       <button class="mq-swap" data-gm="metaSub" data-hid="${h.id}" ${can ? '' : 'disabled'}>
         <span class="mq-swap-t">🔁 Substitute this task</span>${next ? `<small>Swaps in ${swapIn} — ${escapeHtml(next.why.text)}</small>` : ''}</button>
       ${why ? `<div class="gm-next">${why}</div>` : ''}
@@ -17544,8 +17643,9 @@ function syncLive() {
    A widget can't run this page, so the page hands the app a snapshot of the card each time
    it changes, and the app keeps it where the widget can read it (the App Group) and asks
    iOS to redraw. Same rule as the Lock Screen: one derivation, sent whole, deduped here.
-   Each row is named as the card names it: the tier the quota asks for while it's still to
-   do, the tier that counted once done. Nothing in it ticks, so the 1s tick sends nothing
+   Each row is named for its habit: the tier the quota asks for while it's still to do, the
+   tier that counted once done. (The card shows a week's goal there instead, in orange. The
+   widget draws every name the same colour, so it keeps the habit's.) Nothing in it ticks, so the 1s tick sends nothing
    new until something really changes. Only an app built with the widget says so
    (onStatus `goalWidget`); an older one would log every message as an unknown op. */
 let goalWidgetSupported = false;
