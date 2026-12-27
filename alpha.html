@@ -17174,6 +17174,8 @@ window.HCNative = {
     liveSupported = s.liveEnabled !== undefined;
     // Likewise Canvas: only a build that can fetch it says so.
     canvasSupported = s.canvas === true;
+    // And files (Export save, a backup's ⬇): only a build that can save one says so.
+    fileSupported = s.files === true;
     // And alarms (AlarmKit): a build that can ring says so, with iOS's answer about them.
     alarmSupported = s.alarm === true;
     const aAuth = alarmSupported ? String(s.alarmAuth || 'notDetermined') : '';
@@ -17200,6 +17202,39 @@ window.HCNative = {
     try { await window.HCCloud.signInWithGoogleIdToken(idToken); }
     catch (e) { authFail((e && e.message) || 'Google sign-in failed'); }
   },
+};
+
+/* ---- SAVING A FILE ------------------------------------------------------
+   Export save, a backup's ⬇, the recovery screen's copy. A browser catches an
+   <a download> and saves it. The iPhone app is a bare web view with nothing to catch it: the
+   click did nothing there, and "Save exported" showed anyway (found 2026-12-27). So the app
+   gets the text itself (op `saveFile`), opens the share sheet with it, and answers through
+   onFile. `saved` is what to say once it's really been handed over: never before. */
+let fileSupported = false;     // the iPhone app reported a build that can save a file
+let filePending = null;        // { id, saved }: the file the share sheet is open for
+let fileSeq = 0;
+function saveFile(text, filename, saved) {
+  if (HCBridge.present) {
+    if (!fileSupported) { toast('This iPhone app is too old to save files. Rebuild it from Xcode, or export from the website', 'var(--pink)'); return; }
+    filePending = { id: 'file' + (++fileSeq), saved };
+    HCBridge.send({ op: 'saveFile', id: filePending.id, name: filename, text });
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);   // Safari may still be asking whether to allow it
+  toast(saved, 'var(--cyan)');
+}
+// { done: true } once a share-sheet action finished, { error } if it couldn't. Closing the
+// sheet says nothing — and backing out of Save to Files can leave the sheet up for another
+// try, so a cancel doesn't end the wait either.
+window.HCNative.onFile = (id, r) => {
+  if (!filePending || filePending.id !== id || !r) return;
+  if (!r.done && !r.error) return;
+  const f = filePending; filePending = null;
+  if (r.done) toast(f.saved, 'var(--cyan)');
+  else toast(`Couldn't save the file: ${r.error}`, 'var(--pink)');
 };
 // Whether a won item unlocks blocked apps. Read from the live reward definition so ticking
 // the box takes effect on copies already sitting in the Prize Pool; the stamped flag is the
@@ -26539,10 +26574,7 @@ $('#happyHoursList').addEventListener('change', onHappyHourField);
 
 // ---- Settings: data ----
 $('#exportBtn').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `habit-casino-save-${todayStr()}.json`; a.click();
-  toast('Save exported ⬇', 'var(--cyan)');
+  saveFile(JSON.stringify(state, null, 2), `habit-casino-save-${todayStr()}.json`, 'Save exported ⬇');
 });
 $('#importBtn').addEventListener('click', () => $('#importFile').click());
 $('#importFile').addEventListener('change', e => {
@@ -27266,12 +27298,6 @@ function backupLine(b) {
   bits.push(fmtBytes(b.bytes || 0));
   return bits.join(' · ');
 }
-function downloadJSON(text, filename) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url; a.download = filename; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 // Adopt a backup as the live save. The CURRENT save is itself backed up first, so a
 // restore is never a one-way door.
 async function restoreBackup(key) {
@@ -27586,7 +27612,7 @@ async function onBackupAction(e) {
     const raw = b.remoteOnly
       ? await window.HCCloud.backups.get(b.id).catch(() => null)
       : await readBackup(b.key);
-    if (raw) downloadJSON(raw, `habitcasino-backup-${b.id}.json`);
+    if (raw) saveFile(raw, `habitcasino-backup-${b.id}.json`, 'Backup exported ⬇');
     else toast('Could not fetch that copy', 'var(--pink)');
     return;
   }
@@ -27643,8 +27669,7 @@ $('#recoverOverlay').addEventListener('click', e => {
     // In the database, habitCasino.v1 is only a pointer: the save itself is over there.
     (storeMode === 'db' ? idbGet(SAVE_DB_KEY).catch(() => null) : Promise.resolve(readLocal())).then(raw => {
       if (!raw) { toast('Nothing could be read to download', 'var(--pink)'); return; }
-      downloadJSON(raw, 'habitcasino-unreadable-save.json');
-      toast('Downloaded — keep this file', 'var(--cyan)');
+      saveFile(raw, 'habitcasino-unreadable-save.json', 'Exported. Keep this file');
     });
     return;
   }
