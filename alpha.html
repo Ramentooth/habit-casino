@@ -5396,6 +5396,7 @@ function defaultState() {
     weekGoals: { week: '', text: {} }, // the week's Monday, and { [habitId]: 'Polish opening passage' } — blank again every week (A GOAL FOR THE WEEK)
     goalLocks: [],        // [{ id, at, days: [Sun … Sat], set }] — when Today's Goal closes, by weekday (THE LOCK). None = no lock
     habitTasks: {},       // { [habitId]: [questId…] } — quests filed inside a habit, in the list's order (HABIT FOLDERS)
+    habitEnds: {},        // { [habitId]: { from, weeks, gap? } } — a temporary habit's run: off the schedule after its weeks (ENDS)
     habitSched: {},       // { [habitId]: { kind, n, spacing, makeup, since, off?, within?, prio? } } — how often, for Today's Goal (HABIT SCHEDULES, DAY PLANNER)
     // Canvas Inbox: assignments waiting to be imported or dismissed, and what was decided.
     // The token is NOT here — see CANVAS INBOX.
@@ -6411,6 +6412,7 @@ function remapHabitIds(st, remap) {
   if (st.goalRest && typeof st.goalRest === 'object') { const w = { r: st.goalRest }; rekey(w); st.goalRest = w.r; }
   if (st.weekGoals && typeof st.weekGoals === 'object') { const w = { r: st.weekGoals.text }; rekey(w); st.weekGoals.text = w.r; }   // A GOAL FOR THE WEEK
   if (st.habitSched && typeof st.habitSched === 'object') { const w = { r: st.habitSched }; rekey(w); st.habitSched = w.r; }   // HABIT SCHEDULES
+  if (st.habitEnds && typeof st.habitEnds === 'object') { const w = { r: st.habitEnds }; rekey(w); st.habitEnds = w.r; }   // ENDS
   (Array.isArray(st.classes) ? st.classes : []).forEach(c => { if (c && c.hid) c.hid = fix(c.hid); });   // CLASSROOM PROFILES: its homework habit
   [st.canvasInbox, st.capInbox].forEach(b => { if (b && b.hid) b.hid = fix(b.hid); });      // the inboxes' "Add to" habits
   if (st.settings && st.settings.classesHid) st.settings.classesHid = fix(st.settings.classesHid);   // and the Classes card's
@@ -6734,6 +6736,7 @@ function load(raw) {
     merged.weekGoals = sanitizeWeekGoals(merged.weekGoals, merged);
     merged.habitTasks = sanitizeHabitTasks(merged.habitTasks, merged);
     merged.habitSched = sanitizeHabitSched(merged.habitSched, merged);
+    merged.habitEnds = sanitizeHabitEnds(merged.habitEnds, merged);
     merged.modes = sanitizeModes(merged.modes, merged);
     if (!merged.modes.some(m => m.id === merged.activeMode)) merged.activeMode = 'normal';
     merged.modeDays = sanitizeModeDays(merged.modeDays);
@@ -7046,10 +7049,11 @@ function dateStrFromTs(ts) {
 }
 // Was this habit on the schedule / actually completed on an arbitrary (usually past) date?
 // Same weekday rule as isScheduledToday, just parameterized to a date string.
-// A habit the day's Mode hid is off that day too (see GOALS & MODES).
+// A habit the day's Mode hid is off that day too (see GOALS & MODES), and so is a temporary
+// one whose weeks are up (ENDS).
 function isScheduledOn(h, dateStr) {
   const dow = new Date(dateStr + 'T00:00:00').getDay();
-  return (!Array.isArray(h.days) || h.days[dow] !== false) && !hiddenByMode(h, dateStr);
+  return (!Array.isArray(h.days) || h.days[dow] !== false) && !hiddenByMode(h, dateStr) && !habitEndedOn(h, dateStr);
 }
 function habitCompletedOn(h, dateStr) {
   return (state.history || []).some(e => e && e.kind === 'habit' && e.id === h.id && dateStrFromTs(e.ts) === dateStr);
@@ -7505,7 +7509,7 @@ function isComplete(h) { return doneCount(h) >= capOf(h); }
 // A habit shows today only if its weekday is enabled (default: every day).
 function isScheduledToday(h) {
   const dow = new Date().getDay(); // 0=Sun … 6=Sat
-  return (!Array.isArray(h.days) || h.days[dow] !== false) && !hiddenByMode(h, todayStr());
+  return (!Array.isArray(h.days) || h.days[dow] !== false) && !hiddenByMode(h, todayStr()) && !habitEndedOn(h, todayStr());
 }
 function sectionStats(section) {
   let list = state.habits.filter(h => h.section === section && !h.archived && isScheduledToday(h));
@@ -7892,7 +7896,7 @@ function heTasksPanelHTML(h) {
 // ⋯: four settings groups, then a divider before the ones that manage the habit itself.
 function heMenuHTML(h, lvls, page) {
   const pin = Number.isFinite(h.scheduledMin) ? h.scheduledMin : null;
-  const sched = schedSummaryText(h) + (pin != null ? ` · ${fmtMinOfDay(pin)}` : '') + (h.repeatable ? ` · ${h.cap}/day` : '');
+  const sched = schedSummaryText(h) + habitEndWords(h, ' · ') + (pin != null ? ` · ${fmtMinOfDay(pin)}` : '') + (h.repeatable ? ` · ${h.cap}/day` : '');
   const mins = lvls ? lvls[page].minutes : (h.timedMinutes || 0);
   const timing = (mins ? fmtMins(mins) : 'not set') + (h.alarm === true && alarmsOn() ? ' · alarm' : '');
   const org = `${h.section === 'extra' ? 'Extra' : 'Daily'} · ${h.category || 'Unsorted'}`;
@@ -7922,9 +7926,10 @@ function schedSummaryText(h) {
 // Where an n-a-week / n-a-month habit stands in the period holding `dateStr`, today included.
 function schedQuotaNow(h, dateStr) {
   const e = habitSchedOf(h), P = schedPeriod(e.kind, dateStr), from = e.since > P.from ? e.since : P.from;
-  const open = schedOpenDays(h, from, P.to), full = schedOpenDays(h, P.from, P.to);
-  const quota = Math.min(open, from > P.from ? Math.round(e.n * open / Math.max(1, full)) : e.n);
-  return { quota, done: quotaDoneDays(h, 1, from, dateStr), open, full, from, to: P.to, part: from > P.from };
+  const open = schedOpenDays(h, from, P.to), full = schedFullDays(h, P.from, P.to), end = habitEndDay(h);
+  // Set partway through the period, or ending partway through it (ENDS): its share.
+  const quota = Math.min(open, open < full ? Math.round(e.n * open / full) : e.n);
+  return { quota, done: quotaDoneDays(h, 1, from, dateStr), open, full, from, to: P.to, part: from > P.from, cut: !!end && end < P.to };
 }
 // Set a habit's schedule. A new one, a new kind, or a days schedule turned back on owes
 // nothing from before today (`since`). A goal's habit is the goal's to plan.
@@ -8020,7 +8025,7 @@ function schedPreviewHTML(h) {
   }
   const Q = schedQuotaNow(h, today), per = e.kind === 'month' ? new Date(today + 'T00:00:00').toLocaleDateString(undefined, { month: 'long' }) : 'this week';
   const short = Q.full < e.n ? ` Only ${Q.full} day${Q.full === 1 ? ' is' : 's are'} open${e.kind === 'month' ? ' this month' : ' a week'}, so it asks ${Q.full}.` : '';
-  const line = `${Math.min(Q.done, Q.quota)} of ${Q.quota} done ${e.kind === 'month' ? `in ${per}` : per}${Q.part ? ' (started partway through)' : ''}.${short}`;
+  const line = `${Math.min(Q.done, Q.quota)} of ${Q.quota} done ${e.kind === 'month' ? `in ${per}` : per}${Q.cut ? ' (it ends partway through)' : Q.part ? ' (started partway through)' : ''}.${short}`;
   const plan = e.spacing ? schedPlanDays(h, today) : new Set();
   return box(`Scheduled: <b>${e.n}× per ${e.kind}</b>${each}`, line + (e.spacing ? ' Dots mark an even spread.' : ''), schedWeekHTML(h, d => plan.has(d)));
 }
@@ -8035,13 +8040,13 @@ function schedPrioHTML(h) {
 // the next one missed together. Each is made up on the first day that can take it, oldest first.
 function schedMissLines(h, within, today) {
   const mon = wcWeekStart(today), own = [0, 1, 2, 3, 4, 5, 6].map(k => addDays(mon, k)).filter(d => isScheduledOn(h, d));
-  const spots = d => { const out = []; for (let k = 1; k <= within; k++) { const x = addDays(d, k); if (!isScheduledOn(h, x) && !hiddenByMode(h, x)) out.push(x); } return out; };
+  const spots = d => { const out = []; for (let k = 1; k <= within; k++) { const x = addDays(d, k); if (schedFreeOn(h, x)) out.push(x); } return out; };
   const sim = miss => {
     const q = [], got = [];
     for (let d = miss[0]; d <= addDays(miss[miss.length - 1], within); d = addDays(d, 1)) {
       while (q.length && addDays(q[0], within) < d) q.shift();
       if (isScheduledOn(h, d)) { if (miss.includes(d)) q.push(d); }
-      else if (q.length && !hiddenByMode(h, d)) { q.shift(); got.push(d); }
+      else if (q.length && schedFreeOn(h, d)) { q.shift(); got.push(d); }
     }
     return got;
   };
@@ -8058,6 +8063,22 @@ function schedMissHTML(h, within) {
   const L = schedMissLines(h, within, todayStr()); if (!L.length) return '';
   return `<div class="sd-miss"><b>If you miss a day…</b>${L.map(x => `<span>Miss ${x.miss} <i>→</i> ${x.to}</span>`).join('')}</div>`;
 }
+// Ends (ENDS, the user's sketch): Never, or After a number of weeks, with the last day in words.
+// Once it's over, the way to start it again.
+function schedEndsHTML(h) {
+  const end = habitEndDay(h), today = todayStr(), over = !!end && end < today;
+  const seg = `<div class="he-field"><span class="he-lbl">Ends</span><span class="sd-seg" role="radiogroup" aria-label="Ends">${
+    [[0, 'Never'], [1, 'After']].map(([v, t]) => `<button class="${!!v === !!end ? 'on' : ''}" data-act="schedEnds" data-v="${v}" role="radio" aria-checked="${!!v === !!end}">${t}</button>`).join('')}</span></div>`;
+  if (!end) return seg;
+  const n = state.habitEnds[h.id].weeks, wks = `${n} week${n === 1 ? '' : 's'}`;
+  if (over) return `${seg}
+          <div class="he-panel-row"><span class="he-note" aria-live="polite">Ended ${fmtPlanDate(end)}, so it’s not scheduled anymore. Its history is kept.</span>
+            <button class="he-pill" data-act="schedEndAgain">Start again for ${wks}</button></div>`;
+  const at = habitEndWeek(h);
+  return `${seg}
+          <div class="he-field"><span class="he-lbl">Duration</span><span class="sd-n"><button data-act="schedEndN" data-d="-1" aria-label="Fewer weeks"${n <= at ? ' disabled' : ''}>−</button><b>${n}</b><button data-act="schedEndN" data-d="1" aria-label="More weeks"${n >= 52 ? ' disabled' : ''}>+</button></span><span class="he-lbl">week${n === 1 ? '' : 's'}</span></div>
+          <div class="he-note" aria-live="polite">Stops scheduling after ${wks}${at > 1 ? ` (this is week ${at})` : ''}. Last day: ${end === today ? 'today' : fmtPlanDate(end)}.</div>`;
+}
 // The Frequency part of ⋯ → Schedule.
 function schedEditorHTML(h) {
   const days = (Array.isArray(h.days) && h.days.length === 7) ? h.days : [true, true, true, true, true, true, true];
@@ -8071,6 +8092,7 @@ function schedEditorHTML(h) {
     return `
           <div class="he-field"><span class="he-lbl">Frequency</span><span class="sd-fixed">${n}× per week</span></div>
           <div class="he-field col sd-col"><span class="he-lbl">Days it can happen on</span>${chips}</div>
+          ${schedEndsHTML(h)}
           ${schedPrioHTML(h)}
           <div class="he-note">It’s in “${escapeHtml(goalName(g))}”, so that goal’s weekly quota plans it into Today’s Goal.</div>`;
   }
@@ -8082,12 +8104,13 @@ function schedEditorHTML(h) {
           <div class="he-field"><span class="he-lbl">Frequency</span>${sel}</div>
           ${counted ? `<div class="he-field"><span class="he-lbl">How many</span>${step}<span class="he-lbl">per ${kind}</span></div>` : ''}
           <div class="he-field col sd-col"><span class="he-lbl">${kind === 'days' ? 'Repeat on' : 'Can happen on'}</span>${chips}</div>
+          ${schedEndsHTML(h)}
           ${kind === 'days' ? tog('schedPlan', planned, 'Today’s Goal', 'Plan it into my day on these days') : ''}
           ${counted ? tog('schedSpacing', e.spacing, 'Spacing (optional)', `Prefer even spacing across the ${kind}`) : ''}
           ${kind === 'days' && planned ? tog('schedMakeup', e.makeup, 'Makeup sessions', 'Allow automatic rescheduling if missed') : ''}
           ${kind === 'days' && planned && e.makeup ? `<div class="he-field"><span class="he-lbl">Make up within</span><span class="sd-n"><button data-act="schedWithin" data-d="-1" aria-label="Fewer days"${schedWithin(e) <= 1 ? ' disabled' : ''}>−</button><b>${schedWithin(e)}</b><button data-act="schedWithin" data-d="1" aria-label="More days"${schedWithin(e) >= 6 ? ' disabled' : ''}>+</button></span><span class="he-lbl">day${schedWithin(e) === 1 ? '' : 's'}</span></div>` : ''}
           ${schedPrioHTML(h)}
-          ${schedPreviewHTML(h)}`;
+          ${habitEndedOn(h, todayStr()) ? '' : schedPreviewHTML(h)}`;
 }
 // The four ⋯ sections. Every input here writes through onInlineHabitField, as before.
 function heTrayHTML(h, page, lvls) {
@@ -8221,8 +8244,12 @@ function renderInactivePicker() {
     : `Not scheduled today \u00b7 ${inactivePickSection === 'extra' ? 'Extra' : 'Daily'}`;
   if (!list.length) { body.innerHTML = `<div class="subtle" style="padding:14px 16px">Everything in this section is running today.</div>`; return; }
   const md = currentMode(), byMode = list.filter(h => hiddenByMode(h, todayStr())).length;
+  const over = h => !hiddenByMode(h, todayStr()) && habitEndedOn(h, todayStr()), byEnd = list.filter(over).length;   // ENDS
   const dayName = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'][new Date().getDay()];
-  body.innerHTML = `<div class="subtle" style="padding:10px 16px">${byMode
+  body.innerHTML = `<div class="subtle" style="padding:10px 16px">${byEnd
+      ? `These are off today's board: ${[`${byEnd} ended`, byMode ? `${byMode} hidden in ${escapeHtml(md.emoji)} ${escapeHtml(md.name)} mode` : '',
+          list.length > byEnd + byMode ? `${list.length - byEnd - byMode} not on ${dayName}` : ''].filter(Boolean).join(', ')}. Tap one to edit it, or to start an ended one again from its Schedule.`
+      : byMode
       ? `${byMode === list.length ? 'These are' : `${byMode} of these are`} hidden in ${escapeHtml(md.emoji)} ${escapeHtml(md.name)} mode${byMode < list.length ? ` and the rest don't run on ${dayName}` : ''}, so they're off today's board. Tap one to edit it.`
       : `These don't run on ${dayName}, so they're off today's board. Tap one to edit it \u2014 including the days it runs.`}</div>`
     + list.map(h => {
@@ -8231,6 +8258,12 @@ function renderInactivePicker() {
         <span class="pick-e">${escapeHtml(h.emoji || '\u2B50')}</span>
         <span class="pick-n">${escapeHtml(h.name)}</span>
         <span class="pick-days">${escapeHtml(md.emoji)} hidden</span>
+      </button>`;
+      if (over(h)) return `
+      <button class="pick-row" data-inactive="${h.id}">
+        <span class="pick-e">${escapeHtml(h.emoji || '\u2B50')}</span>
+        <span class="pick-n">${escapeHtml(h.name)}</span>
+        <span class="pick-days">${habitEndWords(h)}</span>
       </button>`;
       const days = (Array.isArray(h.days) && h.days.length === 7) ? h.days : [true, true, true, true, true, true, true];
       return `
@@ -14126,6 +14159,15 @@ function quotaAt(q, level, h) {
   for (let L = q.at; L > level; L--) v = quotaDown(v);
   return v;
 }
+// What a quota asks in the week of `mon`: quotaAt, or its share of it in a week the habit's end
+// cuts into (ENDS). `none`: a share too small to ask for even one.
+function quotaIn(q, level, h, mon) {
+  const v = quotaAt(q, level, h); if (!(state.habitEnds || {})[h.id]) return v;
+  const sun = addDays(mon, 6), full = schedFullDays(h, mon, sun), open = schedOpenDays(h, mon, sun);
+  if (open >= full) return v;
+  const f = Math.round(v.freq * open / full);
+  return { ...v, freq: Math.max(1, f), none: f < 1 };
+}
 // The level past which this quota can't climb: each level adds one to frequency or tier.
 function quotaTop(q, h) {
   const v = quotaAt(q, q.at, h);
@@ -14160,16 +14202,16 @@ function quotaOpenDays(g, q, h, from, to) {
 }
 // A closed week, one quota. Excused = the week left fewer open days than it asks for.
 function quotaWeek(g, q, h, mon, level) {
-  const sun = addDays(mon, 6), need = quotaAt(q, level, h);
+  const sun = addDays(mon, 6), need = quotaIn(q, level, h, mon);
   const done = quotaDoneDays(h, need.tier, mon, sun), open = quotaOpenDays(g, q, h, mon, sun);
   return { hid: h.id, name: h.name, emoji: h.emoji || '⭐', freq: need.freq, tier: need.tier, done, open,
-           status: done >= need.freq ? 'met' : open < need.freq ? 'excused' : 'missed' };
+           status: done >= need.freq ? 'met' : open < need.freq || need.none ? 'excused' : 'missed' };
 }
 // This week so far, for the screens. Nothing is judged here.
 function quotaNow(g, q, h) {
-  const today = todayStr(), mon = wcWeekStart(today), need = quotaAt(q, g.level, h);
+  const today = todayStr(), mon = wcWeekStart(today), need = quotaIn(q, g.level, h, mon);
   const done = quotaDoneDays(h, need.tier, mon, today);
-  const excused = done < need.freq && quotaOpenDays(g, q, h, mon, addDays(mon, 6)) < need.freq;
+  const excused = done < need.freq && (!!need.none || quotaOpenDays(g, q, h, mon, addDays(mon, 6)) < need.freq);
   return { ...need, done: Math.min(done, need.freq), met: done >= need.freq, left: Math.max(0, need.freq - done), excused };
 }
 function quotaLeftText(n) {
@@ -14189,7 +14231,9 @@ function habitQuotaText(h) {
    logged anywhere in the app) changes nothing. */
 function judgeGoalWeek(g, mon, idle) {
   const level = g.level;
-  const rows = goalQuotas(g).map(({ q, h }) => quotaWeek(g, q, h, mon, level));
+  // A temporary habit that was over all week (ENDS) isn't part of it: excused every week from
+  // then on, it would keep the goal from ever levelling up.
+  const rows = goalQuotas(g).filter(({ h }) => !(habitEndedOn(h, mon) && habitEndedOn(h, addDays(mon, 6)))).map(({ q, h }) => quotaWeek(g, q, h, mon, level));
   const asked = rows.filter(r => r.status !== 'excused');
   const result = idle || !asked.length ? 'paused' : asked.every(r => r.status === 'met') ? 'met' : 'missed';
   const partial = result === 'met' && asked.length < rows.length;
@@ -14203,7 +14247,7 @@ function judgeGoalWeek(g, mon, idle) {
   }
   return { id: g.id, name: goalName(g), emoji: goalEmoji(g), result, partial, level, newLevel: g.level,
            wins: g.wins, promoteAfter: g.promoteAfter, misses: g.misses, demoteAfter: g.demoteAfter, quotas: rows,
-           next: goalQuotas(g).map(({ q, h }) => ({ hid: h.id, name: h.name, emoji: h.emoji || '⭐', ...quotaAt(q, g.level, h) })) };
+           next: goalQuotas(g).filter(({ h }) => !habitEndedOn(h, addDays(mon, 7))).map(({ q, h }) => ({ hid: h.id, name: h.name, emoji: h.emoji || '⭐', ...quotaAt(q, g.level, h) })) };
 }
 function weekWasIdle(mon) {
   const sun = addDays(mon, 6);
@@ -14300,7 +14344,7 @@ function quotaRowsHTML(g) {
     const n = quotaNow(g, q, h);
     return `<div class="gl-q${n.met ? ' met' : ''}${n.excused ? ' exc' : ''}">
         <span class="gl-q-e" aria-hidden="true">${escapeHtml(h.emoji || '⭐')}</span>
-        <span class="gl-q-n"><b>${escapeHtml(h.name)}</b><small>${n.done}/${n.freq} at Tier ${n.tier}+ · ${quotaLeftText(n)}</small>
+        <span class="gl-q-n"><b>${escapeHtml(h.name)}</b><small>${n.done}/${n.freq} at Tier ${n.tier}+ · ${habitEndedOn(h, todayStr()) ? habitEndWords(h) : quotaLeftText(n)}</small>
           <span class="gl-bar"><i style="width:${Math.round(n.done / n.freq * 100)}%"></i></span></span>
       </div>`;
   }).join('');
@@ -15137,6 +15181,65 @@ function sanitizeHabitSched(src, st) {
   });
   return out;
 }
+/* ---- ENDS (2026-12-27, the user's request and sketch) ----
+   Some habits are temporary: "clean the house Monday, Tuesday and Wednesday, for a week".
+   ⋯ → Schedule → Ends: Never, or After so many weeks. A week is 7 days counted from the day
+   it's set, that day included, so each of its days comes round exactly once a week whatever
+   day it was set on. After the last day it's simply not on: isScheduledOn says no, and the
+   Habits tab, Today's Goal, the Schedule and the day's log all go by that. Nothing is
+   deleted; it waits under "inactive", where it can be started again.
+     · A period the end cuts into (its Mon–Sun week, or the month) asks for its share: 3 a
+       week with 3 of 7 days left asks 1. A goal's quota does the same (quotaIn), and a goal
+       isn't judged on a habit that was over for the whole week.
+     · state.habitEnds { [habitId]: { from, weeks, gap? } }, weeks 0 = never. gap = the days
+       it was off before being started again, so those are never owed as missed. Its own
+       top-level key: an older build's schedule clean-up would drop a field it doesn't know. */
+// load()'s pass. Self-contained, like the other sanitizers (see the boot dead-zone note).
+function sanitizeHabitEnds(src, st) {
+  const out = {}, habits = new Set((Array.isArray(st.habits) ? st.habits : []).map(h => h && h.id));
+  const day = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  if (!src || typeof src !== 'object' || Array.isArray(src)) return out;
+  Object.keys(src).forEach(hid => {
+    const e = src[hid]; if (!habits.has(hid) || !e || typeof e !== 'object') return;
+    const r = Number.isInteger(e.weeks) && e.weeks >= 1 && day(e.from) ? { from: e.from, weeks: Math.min(52, e.weeks) } : { from: '', weeks: 0 };
+    if (Array.isArray(e.gap) && day(e.gap[0]) && day(e.gap[1]) && e.gap[0] <= e.gap[1]) r.gap = [e.gap[0], e.gap[1]];
+    if (r.weeks || r.gap) out[hid] = r;
+  });
+  return out;
+}
+// The last day a temporary habit is on, or '' when it never ends.
+function habitEndDay(h) {
+  const e = h && (state.habitEnds || {})[h.id];
+  return e && e.weeks ? addDays(e.from, 7 * e.weeks - 1) : '';
+}
+function habitEndedOn(h, dateStr) {
+  const e = h && (state.habitEnds || {})[h.id]; if (!e) return false;
+  return (!!e.gap && dateStr >= e.gap[0] && dateStr <= e.gap[1]) || (e.weeks > 0 && dateStr > habitEndDay(h));
+}
+// Never (0), or n weeks. A run under way keeps its first day and can't be cut to before
+// today; one that's over starts again today.
+function setHabitEnds(h, weeks) {
+  if (!h) return false;
+  if (!state.habitEnds || typeof state.habitEnds !== 'object' || Array.isArray(state.habitEnds)) state.habitEnds = {};
+  const m = state.habitEnds, was = m[h.id], end = habitEndDay(h), today = todayStr(), over = !!end && end < today;
+  if (!weeks && !end) return false;
+  const run = !!end && !over, n = weeks ? clamp(weeks, run ? habitEndWeek(h) : 1, 52) : 0;
+  if (run && n === was.weeks) return false;
+  const e = n ? { from: run ? was.from : today, weeks: n } : { from: '', weeks: 0 };
+  const off = over ? [addDays(end, 1), addDays(today, -1)] : was && was.gap;
+  if (off && off[0] <= off[1]) e.gap = off;
+  if (e.weeks || e.gap) m[h.id] = e; else delete m[h.id];
+  logEvent('habit_end_set', { entityType: 'habit', entityId: h.id, name: h.name, weeks: n, lastDay: habitEndDay(h) || null });
+  save();
+  return true;
+}
+// Which week of its run today is in: 1 is the first.
+function habitEndWeek(h) { return Math.floor(daysBetween(state.habitEnds[h.id].from, todayStr()) / 7) + 1; }
+// "until Sat Jan 2" / "ended Sat Jan 2", or nothing.
+function habitEndWords(h, before) {
+  const end = habitEndDay(h);
+  return end ? `${before || ''}${end < todayStr() ? 'ended' : 'until'} ${fmtPlanDate(end)}` : '';
+}
 function habitSchedMap() {
   if (!state.habitSched || typeof state.habitSched !== 'object' || Array.isArray(state.habitSched)) state.habitSched = {};
   return state.habitSched;
@@ -15180,13 +15283,21 @@ function schedOpenDays(h, from, to) {
   for (let d = from; d <= to; d = addDays(d, 1)) if (isScheduledOn(h, d)) n++;
   return n;
 }
+// The same days if it never ended (ENDS): what a period cut short is a share of.
+function schedFullDays(h, from, to) {
+  let n = 0;
+  for (let d = from; d <= to; d = addDays(d, 1)) if ((!Array.isArray(h.days) || h.days[new Date(d + 'T00:00:00').getDay()] !== false) && !hiddenByMode(h, d)) n++;
+  return n;
+}
+// A day that isn't one of its own but could take a makeup.
+function schedFreeOn(h, d) { return !isScheduledOn(h, d) && !hiddenByMode(h, d) && !habitEndedOn(h, d); }
 // The tier a habit is on now, 1-based — what a planned habit is done at, since any counts.
 function metaCurTier(h) { return habitLevels(h) ? curLevelIndex(h) + 1 : 1; }
 // One planned habit's standing on `dateStr`, in metaCandidates' shape — or null when the day
 // doesn't want it. `tier` is the least that counts (any: 1); `planTier` is where it's left,
 // what Workload counts its minutes at.
 function schedCandidate(h, dateStr) {
-  if (!h || h.archived || !schedPlanned(h) || hiddenByMode(h, dateStr)) return null;
+  if (!h || h.archived || !schedPlanned(h) || hiddenByMode(h, dateStr) || habitEndedOn(h, dateStr)) return null;
   const e = habitSchedOf(h), on = isScheduledOn(h, dateStr), yest = addDays(dateStr, -1);
   const doneToday = quotaDoneDays(h, 1, dateStr, dateStr) > 0;
   const last = metaLastDone(h, dateStr), lastGap = last ? daysBetween(last, dateStr) : 99;
@@ -15203,7 +15314,7 @@ function schedCandidate(h, dateStr) {
     // have their own session.
     const within = schedWithin(e), end = addDays(owed[owed.length - 1], within);
     let room = 0;
-    for (let d = dateStr; d <= end; d = addDays(d, 1)) if (!isScheduledOn(h, d) && !hiddenByMode(h, d)) room++;
+    for (let d = dateStr; d <= end; d = addDays(d, 1)) if (schedFreeOn(h, d)) room++;
     return { ...base, makeup: true, missed: owed[0], by: addDays(owed[0], within), freq: owed.length, before: 0,
              left: owed.length - (doneToday ? 1 : 0), ahead: room, all: room, room };
   }
@@ -15314,7 +15425,7 @@ function metaRowSched(h) {
   const g = goalOfHabit(h.id), today = todayStr();
   if (g) {
     const q = g.quotas.find(x => x.hid === h.id); if (!q) return '';
-    const need = quotaAt(q, g.level, h);
+    const need = quotaIn(q, g.level, h, wcWeekStart(today)); if (need.none) return '';
     return `Weekly · ${Math.min(need.freq, quotaDoneDays(h, need.tier, wcWeekStart(today), today))}/${need.freq} this week`;
   }
   if (!schedPlanned(h)) return '';
@@ -15330,7 +15441,7 @@ function metaCandidates(dateStr) {
   const mon = wcWeekStart(dateStr), sun = addDays(mon, 6), out = [];
   goalList().forEach(g => goalQuotas(g).forEach(({ q, h }) => {
     if (h.archived || !isScheduledOn(h, dateStr)) return;      // off today: its weekdays, or the Mode
-    const need = quotaAt(q, g.level, h);
+    const need = quotaIn(q, g.level, h, mon); if (need.none) return;      // its last few days (ENDS)
     const before = dateStr > mon ? quotaDoneDays(h, need.tier, mon, addDays(dateStr, -1)) : 0;
     const doneToday = quotaDoneDays(h, need.tier, dateStr, dateStr) > 0;
     const left = need.freq - before - (doneToday ? 1 : 0), ahead = quotaOpenDays(g, q, h, dateStr, sun);
@@ -22268,7 +22379,7 @@ function appContext() {
     const age = daysAgo(firstSeen[h.name]), last = daysAgo(lastSeen[h.name]);
     const tmins = habitCurrentMinutes(h);
     const fr = focusActive() ? habitRole(h) : null;
-    L.push(`  - id=${h.id} "${h.name}" [${h.section}]${fr ? ` [${fr}${fr !== 'other' ? `, pays ${payTxt(habitFocusReward(h, lvl ? lvl.reward : payOf(h)))}` : ''}]` : ''} cat=${h.category || 'Unsorted'} ${payTxt(lvl ? lvl.reward : payOf(h))}${lvl ? ` on tier ${lvl.idx + 1}/${lvl.n}` : ''}${tmins ? ` ⏱${tmins}m timed` : ''}${h.repeatable ? ` (repeatable ×${h.cap}/day)` : ''}, ${sched}d/wk${age != null ? `, ~${age}d old` : ', new'}${last != null ? `, last done ${last}d ago` : ', never done'}`);
+    L.push(`  - id=${h.id} "${h.name}" [${h.section}]${fr ? ` [${fr}${fr !== 'other' ? `, pays ${payTxt(habitFocusReward(h, lvl ? lvl.reward : payOf(h)))}` : ''}]` : ''} cat=${h.category || 'Unsorted'} ${payTxt(lvl ? lvl.reward : payOf(h))}${lvl ? ` on tier ${lvl.idx + 1}/${lvl.n}` : ''}${tmins ? ` ⏱${tmins}m timed` : ''}${h.repeatable ? ` (repeatable ×${h.cap}/day)` : ''}, ${sched}d/wk${habitEndWords(h, ', ')}${age != null ? `, ~${age}d old` : ', new'}${last != null ? `, last done ${last}d ago` : ', never done'}`);
   });
   if (archived.length) {
     L.push('RECENTLY GRADUATED (archived — history intact, can be restored):');
@@ -22294,7 +22405,7 @@ function appContext() {
     });
   }
   // HABIT SCHEDULES: how often each planned habit is wanted. The user's own settings, like the goals.
-  const planCtx = state.habits.filter(h => !h.archived && schedPlanned(h));
+  const planCtx = state.habits.filter(h => !h.archived && schedPlanned(h) && !habitEndedOn(h, todayStr()));
   if (planCtx.length) L.push('', `HABIT SCHEDULES (set by the user in each habit's Schedule; Today's Goal plans these on one list with the goals' habits — a missed routine day can be made up within a few days (each routine's own setting), n a week / n a month spread evenly, nothing carried into the next period): ${planCtx.map(h => `${h.name}: ${metaRowSched(h) || `when it has open tasks (${habitTasksOf(h.id).length} now)`}${habitPrio(h) ? (habitPrio(h) > 0 ? ', high priority' : ', low priority') : ''}`).join('; ')}`);
   const metaCtx = metaToday();
   if (metaCtx && metaCtx.picks.length) {
@@ -22334,6 +22445,7 @@ function appContext() {
     L.push(`  - Busiest weekday: ${busiestDay}. Most activity around the ${busiestBlock} time block.`);
     const consistent = [], drifting = [], quiet = [];
     active.forEach(h => {
+      if (habitEndedOn(h, todayStr())) return;         // over, not slipping (ENDS)
       const es = hist.filter(e => e.kind === 'habit' && historyMatchesHabit(e, h));
       const last7 = es.filter(e => e.ts >= weekAgo).length;
       const last30 = es.filter(e => e.ts >= monthAgo).length;
@@ -24742,6 +24854,7 @@ function onHabitsClick(e) {
     const h = state.habits.find(x => x.id === e.target.closest('.hrow').dataset.id);
     if (h) {
       h.archived = false;
+      if (habitEndedOn(h, todayStr())) setHabitEnds(h, 0);      // "back in the rotation" has to be true
       SFX.coin();
       toast(`↩ ${h.name} is back in the rotation`, 'var(--cyan)');
       save(); renderHabits();
@@ -25051,6 +25164,13 @@ function onHeClick(e) {
     case 'schedDay': if (schedToggleDay(h, parseInt(b.dataset.day, 10))) { SFX.click(); renderEditSheet(); renderHabits(); renderHomeExtras(); } return true;
     case 'schedN': if (schedStepN(h, parseInt(b.dataset.d, 10) || 0)) { SFX.click(); renderEditSheet(); renderHomeExtras(); } return true;
     case 'schedWithin': if (schedStepWithin(h, parseInt(b.dataset.d, 10) || 0)) { SFX.click(); renderEditSheet(); renderHomeExtras(); } return true;
+    case 'schedEnds': case 'schedEndN': case 'schedEndAgain': {      // ENDS. After, when it's already After, changes nothing.
+      const cur = habitEndDay(h) ? state.habitEnds[h.id].weeks : 0, act = b.dataset.act;
+      const to = act === 'schedEndN' ? cur + (parseInt(b.dataset.d, 10) || 0) : act === 'schedEndAgain' ? cur : b.dataset.v === '1' ? 1 : 0;
+      if (act === 'schedEnds' && !!to === !!cur) return true;
+      if (setHabitEnds(h, to)) { SFX.click(); renderEditSheet(); renderHabits(); renderHomeExtras(); }
+      return true;
+    }
     case 'schedPrio': if (setHabitPrio(h, parseInt(b.dataset.v, 10) || 0)) { SFX.click(); renderEditSheet(); renderHomeExtras(); } return true;
     case 'heEmoji': {
       flushNameSettle();
