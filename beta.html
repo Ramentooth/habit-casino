@@ -7961,6 +7961,9 @@ function schedToggleDay(h, i) {
   h.days[i] = !h.days[i];
   const e = (state.habitSched || {})[h.id];
   if (e && e.kind === 'days') e.since = todayStr();
+  // Ends set earlier today: the same end as if its days had been picked first (ENDS).
+  const end = (state.habitEnds || {})[h.id];
+  if (end && end.weeks && end.set === todayStr()) end.from = habitEndStart(h);
   save();
   return true;
 }
@@ -15183,16 +15186,20 @@ function sanitizeHabitSched(src, st) {
 }
 /* ---- ENDS (2026-12-27, the user's request and sketch) ----
    Some habits are temporary: "clean the house Monday, Tuesday and Wednesday, for a week".
-   ⋯ → Schedule → Ends: Never, or After so many weeks. A week is 7 days counted from the day
-   it's set, that day included, so each of its days comes round exactly once a week whatever
-   day it was set on. After the last day it's simply not on: isScheduledOn says no, and the
+   ⋯ → Schedule → Ends: Never, or After so many weeks. Weeks are the app's own, Monday to
+   Sunday, so the last day is always a Sunday (the user's change, the same day; it was 7 days
+   from the day it was set). The week it's set in is week 1 — unless that's a Sunday, or none
+   of its days are left in it: then week 1 starts on the next Monday (habitEndStart), so "1
+   week" is never over before it began. After the last day it's simply not on: isScheduledOn says no, and the
    Habits tab, Today's Goal, the Schedule and the day's log all go by that. Nothing is
    deleted; it waits under "inactive", where it can be started again.
-     · A period the end cuts into (its Mon–Sun week, or the month) asks for its share: 3 a
-       week with 3 of 7 days left asks 1. A goal's quota does the same (quotaIn), and a goal
-       isn't judged on a habit that was over for the whole week.
-     · state.habitEnds { [habitId]: { from, weeks, gap? } }, weeks 0 = never. gap = the days
-       it was off before being started again, so those are never owed as missed. Its own
+     · A period it's only on for part of (the month it ends in, or the week it's started again
+       partway through) asks for its share: 8 a month, over halfway through, asks 4. A goal's
+       quota does the same (quotaIn), and a goal isn't judged on a habit that was over for the
+       whole week.
+     · state.habitEnds { [habitId]: { from, weeks, set, gap? } }: from = week 1's Monday, weeks
+       0 = never, set = the day it was set (its days can still move week 1 that day). gap = the
+       days it was off before being started again, so those are never owed as missed. Its own
        top-level key: an older build's schedule clean-up would drop a field it doesn't know. */
 // load()'s pass. Self-contained, like the other sanitizers (see the boot dead-zone note).
 function sanitizeHabitEnds(src, st) {
@@ -15202,12 +15209,15 @@ function sanitizeHabitEnds(src, st) {
   Object.keys(src).forEach(hid => {
     const e = src[hid]; if (!habits.has(hid) || !e || typeof e !== 'object') return;
     const r = Number.isInteger(e.weeks) && e.weeks >= 1 && day(e.from) ? { from: e.from, weeks: Math.min(52, e.weeks) } : { from: '', weeks: 0 };
+    // Set while a week still meant 7 days from that day: on to the next Monday, never shorter.
+    if (r.from && wcWeekStart(r.from) !== r.from) r.from = addDays(wcWeekStart(r.from), 7);
+    if (r.weeks && day(e.set)) r.set = e.set;
     if (Array.isArray(e.gap) && day(e.gap[0]) && day(e.gap[1]) && e.gap[0] <= e.gap[1]) r.gap = [e.gap[0], e.gap[1]];
     if (r.weeks || r.gap) out[hid] = r;
   });
   return out;
 }
-// The last day a temporary habit is on, or '' when it never ends.
+// The last day a temporary habit is on (a Sunday), or '' when it never ends.
 function habitEndDay(h) {
   const e = h && (state.habitEnds || {})[h.id];
   return e && e.weeks ? addDays(e.from, 7 * e.weeks - 1) : '';
@@ -15216,8 +15226,14 @@ function habitEndedOn(h, dateStr) {
   const e = h && (state.habitEnds || {})[h.id]; if (!e) return false;
   return (!!e.gap && dateStr >= e.gap[0] && dateStr <= e.gap[1]) || (e.weeks > 0 && dateStr > habitEndDay(h));
 }
-// Never (0), or n weeks. A run under way keeps its first day and can't be cut to before
-// today; one that's over starts again today.
+// Week 1's Monday for a run set today: this week's, or the next when there's nothing left of
+// this one for it.
+function habitEndStart(h) {
+  const today = todayStr(), mon = wcWeekStart(today), sun = addDays(mon, 6);
+  return today === sun || !schedFullDays(h, today, sun) ? addDays(mon, 7) : mon;
+}
+// Never (0), or n weeks. A run under way keeps its first week and can't be cut to before
+// today; one that's over starts again now.
 function setHabitEnds(h, weeks) {
   if (!h) return false;
   if (!state.habitEnds || typeof state.habitEnds !== 'object' || Array.isArray(state.habitEnds)) state.habitEnds = {};
@@ -15225,7 +15241,7 @@ function setHabitEnds(h, weeks) {
   if (!weeks && !end) return false;
   const run = !!end && !over, n = weeks ? clamp(weeks, run ? habitEndWeek(h) : 1, 52) : 0;
   if (run && n === was.weeks) return false;
-  const e = n ? { from: run ? was.from : today, weeks: n } : { from: '', weeks: 0 };
+  const e = n ? { from: run ? was.from : habitEndStart(h), weeks: n, set: run ? was.set || '' : today } : { from: '', weeks: 0 };
   const off = over ? [addDays(end, 1), addDays(today, -1)] : was && was.gap;
   if (off && off[0] <= off[1]) e.gap = off;
   if (e.weeks || e.gap) m[h.id] = e; else delete m[h.id];
@@ -15233,8 +15249,8 @@ function setHabitEnds(h, weeks) {
   save();
   return true;
 }
-// Which week of its run today is in: 1 is the first.
-function habitEndWeek(h) { return Math.floor(daysBetween(state.habitEnds[h.id].from, todayStr()) / 7) + 1; }
+// Which week of its run today is in: 1 is the first (and the days before it starts).
+function habitEndWeek(h) { return Math.max(1, Math.floor(daysBetween(state.habitEnds[h.id].from, todayStr()) / 7) + 1); }
 // "until Sat Jan 2" / "ended Sat Jan 2", or nothing.
 function habitEndWords(h, before) {
   const end = habitEndDay(h);
