@@ -2553,7 +2553,9 @@
        over them, instead of the list it sits on showing through. */
     .edit-overlay.kb .edit-sheet.he-fixed { padding-bottom: 4px; box-shadow: 0 -14px 40px rgba(0,0,0,.65), 0 360px 0 0 var(--gs-panel); }
     .edit-sheet.he-fixed .edit-grab { flex: 0 0 auto; }
-    .edit-sheet.he-fixed #editSheetBody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; }
+    /* 8px a side for the header, whose buttons overhang the content (.he-head): scrolling down
+       makes a box scroll sideways too, and that overhang let the whole editor slide. */
+    .edit-sheet.he-fixed #editSheetBody { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0 -8px; padding: 0 8px; overflow: hidden auto; }
     .edit-sheet.he-fixed #editSheetBody > .kid-edit { flex: 0 0 auto; }
     .edit-sheet .he2 {
       --he-mute: #8e8e96; --he-line: rgba(255,255,255,.07); --he-acc: var(--cyan);
@@ -4062,7 +4064,7 @@
     .hg-hy { -webkit-hyphens: auto; hyphens: auto; }
     .hg-mini > b { flex: 0 0 auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
       font-size: 14px; font-weight: 700; line-height: 1.15; }
-    /* The week's goal (A GOAL FOR THE WEEK) wraps under the name, up to six lines; the sheet has the rest. */
+    /* The weekly goal (A WEEKLY GOAL) wraps under the name, up to six lines; the sheet has the rest. */
     .hg-wg { flex: 0 0 auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden;
       min-height: 51px; margin: 2px 0 4px; font-size: 13.5px; line-height: 17px; }
     .hg-wg.none { color: var(--ink-dim); }
@@ -4170,7 +4172,13 @@
       -webkit-user-select: text; user-select: text; }
     .gm-namerow .stk-ed-in { flex: 1; min-width: 0; }
     .wg-l { display: block; margin: 12px 0 14px; }
-    .wg-l ~ .sch-wide { margin-top: 12px; }
+    .wg-l > .wg-by { display: block; margin: 7px 2px 0; font-size: 12.5px; line-height: 1.4; color: var(--ink-dim); }
+    .wg-l > .wg-by:empty { display: none; }
+    .wg-past { font-weight: 600; overflow-wrap: break-word; }
+    .wg-past small { font-size: 12px; font-weight: 400; }
+    #wgHist .sch-wide { margin-top: 4px; }
+    .wg-l + #wgHist { margin-bottom: 14px; }
+    .wg-edit { margin-top: 18px; }
     .wg-l > span { display: block; margin: 0 2px 7px; font-size: 14.5px; font-weight: 600; color: var(--ink); }
     .stk-ed-in.wg-in { height: auto; min-height: 84px; padding: 10px 14px; resize: none; line-height: 1.4; font-weight: 600; }
     .gm-tg { display: flex; align-items: center; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--gs-edge); }
@@ -5393,7 +5401,7 @@ function defaultState() {
     metaWork: defaultMetaWork(),   // { mode: 'slots' | 'workload', level, since, start, inc, max, up, down } — see WORKLOAD
     metaDays: {},         // 'YYYY-MM-DD' → { level, show, need, picks, extras, metAt, result, … } — 60 kept
     goalRest: {},         // { [habitId]: 1–6 } — days Today's Goal leaves a goal's habit alone after it's done
-    weekGoals: { week: '', text: {} }, // the week's Monday, and { [habitId]: 'Polish opening passage' } — blank again every week (A GOAL FOR THE WEEK)
+    habitGoals: { now: {}, past: {} }, // now: { [habitId]: { t: 'Polish opening passage', from } }, past: { [habitId]: [{ t, from, to }] } (A WEEKLY GOAL)
     goalLocks: [],        // [{ id, at, days: [Sun … Sat], set }] — when Today's Goal closes, by weekday (THE LOCK). None = no lock
     habitTasks: {},       // { [habitId]: [questId…] } — quests filed inside a habit, in the list's order (HABIT FOLDERS)
     habitEnds: {},        // { [habitId]: { from, weeks, gap? } } — a temporary habit's run: off the schedule after its weeks (ENDS)
@@ -6410,7 +6418,13 @@ function remapHabitIds(st, remap) {
   rekey(st.stackSlots);
   // A goal habit's rest days are keyed by habit id too (a flat map, so it rides in a wrapper).
   if (st.goalRest && typeof st.goalRest === 'object') { const w = { r: st.goalRest }; rekey(w); st.goalRest = w.r; }
-  if (st.weekGoals && typeof st.weekGoals === 'object') { const w = { r: st.weekGoals.text }; rekey(w); st.weekGoals.text = w.r; }   // A GOAL FOR THE WEEK
+  // A WEEKLY GOAL: the kept habit's own, and both histories. weekGoals is the shape before 2026-12-29.
+  if (st.weekGoals && typeof st.weekGoals === 'object') { const w = { r: st.weekGoals.text }; rekey(w); st.weekGoals.text = w.r; }
+  if (st.habitGoals && typeof st.habitGoals === 'object') {
+    const w = { r: st.habitGoals.now }, past = st.habitGoals.past, all = {}; rekey(w); st.habitGoals.now = w.r;
+    Object.keys(past && typeof past === 'object' ? past : {}).forEach(id => { if (Array.isArray(past[id])) all[fix(id)] = (all[fix(id)] || []).concat(past[id]); });
+    st.habitGoals.past = all;
+  }
   if (st.habitSched && typeof st.habitSched === 'object') { const w = { r: st.habitSched }; rekey(w); st.habitSched = w.r; }   // HABIT SCHEDULES
   if (st.habitEnds && typeof st.habitEnds === 'object') { const w = { r: st.habitEnds }; rekey(w); st.habitEnds = w.r; }   // ENDS
   (Array.isArray(st.classes) ? st.classes : []).forEach(c => { if (c && c.hid) c.hid = fix(c.hid); });   // CLASSROOM PROFILES: its homework habit
@@ -6733,7 +6747,7 @@ function load(raw) {
     // Goals before modes: a mode's hidden goals are checked against them.
     merged.goals = sanitizeGoals(merged.goals, merged);
     merged.goalRest = sanitizeGoalRest(merged.goalRest, merged);
-    merged.weekGoals = sanitizeWeekGoals(merged.weekGoals, merged);
+    merged.habitGoals = sanitizeHabitGoals(merged.habitGoals, merged);
     merged.habitTasks = sanitizeHabitTasks(merged.habitTasks, merged);
     merged.habitSched = sanitizeHabitSched(merged.habitSched, merged);
     merged.habitEnds = sanitizeHabitEnds(merged.habitEnds, merged);
@@ -8804,6 +8818,7 @@ function completeHabit(id, timing) {
   const today = todayStr();
   if (h.dayDate !== today) { h.dayDate = today; h.dayCount = 0; } // new day resets the counter
   if (h.dayCount >= cap) return; // already maxed for today
+  weekGoalLapse(h.id);                        // before lastDone moves: a goal already gone stays gone
   if (h.dayCount === 0) h.lastDone = today;   // first rep of the day
   h.dayCount += 1;
   h.doneAt = finishedAt; h.doneMin = nowMinutes();   // for auto-sort: completed sink to bottom; routine order persists
@@ -14020,55 +14035,134 @@ function sanitizeGoalRest(src, st) {
 }
 function goalRestOf(hid) { const m = state.goalRest; return m && Number.isInteger(m[hid]) ? clamp(m[hid], 0, 6) : 0; }
 
-/* ---- A GOAL FOR THE WEEK (2026-12-27, the user's request and mockup) ----
-   What they want to get done with a habit THIS week, in their own words: "Polish opening
-   passage". Home's Your Goals cards show it (tap one to write it), and Today's Goal shows it
-   in place of the habit's name, in orange. Words only: it never changes the habit, its quota
-   or what counts as done.
+/* ---- A WEEKLY GOAL (2026-12-27, the user's request and mockup) ----
+   What they want to get done with a habit, in their own words: "Polish opening passage".
+   Home's Your Goals cards show it (tap one to write it), and Today's Goal shows it in place
+   of the habit's name, in orange. Words only: it never changes the habit, its quota or what
+   counts as done.
 
-   state.weekGoals = { week: the Monday it was written for, text: { [habitId]: '…' } }. It is
-   only read while that Monday is this week's, so a new week starts blank with nothing having
-   to run at midnight, and nothing stale can show. The first one written in a new week
-   replaces the old week's. Top-level, so an older build keeps it untouched. The first two
-   are hoisted and self-contained: load() calls them (see the boot dead-zone note). */
+   It stays for as long as the habit is being done (2026-12-29, the user's call; before that
+   every Monday blanked them all). The week without it is counted from the day the goal was
+   written or the habit was last done, whichever is later, and seven whole days have to pass:
+   a habit done every Monday still has its goal the next Monday. Then it's history.
+
+   state.habitGoals = { now: { [habitId]: { t, from } }, past: { [habitId]: [{ t, from, to }] } },
+   newest first. Being over is worked out when it's read (weekGoalOf), so nothing has to run
+   at midnight; it's filed away for good (weekGoalLapse) before anything that would bring it
+   back. A new top-level key, so an older build keeps it untouched. weekGoalClean and
+   sanitizeHabitGoals are hoisted and self-contained: load() calls them (see the boot
+   dead-zone note). */
 function weekGoalClean(v) { return typeof v === 'string' ? [...v.replace(/\s+/g, ' ').trim()].slice(0, 200).join('').trim() : ''; }
-function sanitizeWeekGoals(src, st) {
-  const out = { week: '', text: {} }, known = new Set((st.habits || []).map(h => h.id));
-  if (!src || typeof src !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(String(src.week || ''))) return out;
-  out.week = src.week;
-  Object.keys(src.text && typeof src.text === 'object' ? src.text : {}).forEach(hid => {
-    const t = weekGoalClean(src.text[hid]);
-    if (t && known.has(hid)) out.text[hid] = t;
+function sanitizeHabitGoals(src, st) {
+  const out = { now: {}, past: {} }, known = new Set((st.habits || []).map(h => h.id)), today = todayStr();
+  const day = (v, or) => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? v : or;
+  const each = (m, fn) => Object.keys(m && typeof m === 'object' ? m : {}).forEach(hid => { if (known.has(hid)) fn(hid, m[hid]); });
+  each(src && src.now, (hid, e) => { const t = weekGoalClean(e && e.t); if (t) out.now[hid] = { t, from: day(e.from, today) }; });
+  each(src && src.past, (hid, l) => {
+    const a = (Array.isArray(l) ? l : []).map(e => ({ t: weekGoalClean(e && e.t), from: day(e && e.from, ''), to: day(e && e.to, '') }))
+      .filter(e => e.t && e.from && e.to).sort((x, y) => x.to < y.to ? 1 : x.to > y.to ? -1 : 0).slice(0, 200);
+    if (a.length) out.past[hid] = a;
   });
+  // The shape before 2026-12-29: one week's goals under its Monday. No day was kept, so each
+  // counts from the end of its week (or today). An older build may still write it, after
+  // anything here, so its words win.
+  const old = st.weekGoals, mon = day(old && old.week, '');
+  if (mon) each(old.text, (hid, v) => {
+    const t = weekGoalClean(v), was = out.now[hid], sun = addDays(mon, 6), from = sun < today ? sun : today;
+    if (!t || (was && was.t === t)) return;
+    if (was) out.past[hid] = [{ t: was.t, from: was.from, to: from }, ...(out.past[hid] || [])];
+    out.now[hid] = { t, from };
+  });
+  delete st.weekGoals;
   return out;
 }
-function weekGoalOf(hid) {
-  const w = state.weekGoals;
-  return (w && w.text && w.week === wcWeekStart(todayStr()) && w.text[hid]) || '';
+function weekGoalStore() {
+  if (!state.habitGoals || !state.habitGoals.now || !state.habitGoals.past) state.habitGoals = { now: {}, past: {} };
+  return state.habitGoals;
 }
-// Returns whether anything changed; the caller saves.
+// The last day a goal written on `from` is kept without the habit being done again.
+function weekGoalBy(hid, from) {
+  const h = state.habits.find(x => x.id === hid), done = (h && h.lastDone) || '';
+  return addDays(done > from ? done : from, 7);
+}
+function weekGoalOf(hid) {
+  const e = weekGoalStore().now[hid];
+  return e && todayStr() <= weekGoalBy(hid, e.from) ? e.t : '';
+}
+// A goal whose week without the habit is up, moved to its history. The caller saves.
+function weekGoalLapse(hid) {
+  const G = weekGoalStore(), e = G.now[hid];
+  if (!e || weekGoalOf(hid)) return;
+  G.past[hid] = [{ t: e.t, from: e.from, to: weekGoalBy(hid, e.from) }, ...(G.past[hid] || [])].slice(0, 200);
+  delete G.now[hid];
+}
+// Whether new words are the same goal, added to or with a slip fixed ("opning"), rather than
+// a different one. A number that changed is a different goal: "measures 1-20", then 21-40.
+function weekGoalSame(a, b) {
+  const words = t => t.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [], A = words(a), B = words(b);
+  if (!A.length || !B.length) return a === b;
+  let i = 0; B.forEach(w => { if (w === A[i]) i++; });
+  if (i === A.length) return true;
+  // One letter missed, added, wrong or swapped with the next, in a word long enough to tell.
+  const slip = (x, y) => {
+    if (x === y) return true;
+    if (Math.max(x.length, y.length) < 5 || /\d/.test(x + y)) return false;
+    let n = 0; while (n < x.length && x[n] === y[n]) n++;
+    x = x.slice(n); y = y.slice(n);
+    return x.slice(1) === y.slice(1) || x.slice(1) === y || x === y.slice(1) || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+  };
+  return A.length === B.length && A.every((w, k) => slip(w, B[k]));
+}
+/* Called as it's typed. Everything is worked out against what was there when the sheet opened
+   (wgWas), so typing over a goal files the old one once, whatever was typed on the way, and
+   putting its words back takes it out of the history again. Returns whether anything changed;
+   the caller saves. */
+let wgWas = {};           // { [habitId]: { G, now, past } }, emptied when the sheet closes
 function setWeekGoal(hid, v) {
-  const mon = wcWeekStart(todayStr()), t = weekGoalClean(v);
+  weekGoalLapse(hid);
+  const G = weekGoalStore(), t = weekGoalClean(v), today = todayStr();
   if (weekGoalOf(hid) === t) return false;
-  if (!state.weekGoals || state.weekGoals.week !== mon || !state.weekGoals.text) state.weekGoals = { week: mon, text: {} };
-  if (t) state.weekGoals.text[hid] = t; else delete state.weekGoals.text[hid];
+  if (!wgWas[hid] || wgWas[hid].G !== G) wgWas[hid] = { G, now: G.now[hid] || null, past: G.past[hid] || [] };
+  const was = wgWas[hid], same = !!was.now && weekGoalSame(was.now.t, t);
+  if (t) G.now[hid] = { t, from: same ? was.now.from : today }; else delete G.now[hid];
+  const past = was.now && !same ? [{ t: was.now.t, from: was.now.from, to: today }, ...was.past].slice(0, 200) : was.past;
+  if (past.length) G.past[hid] = past; else delete G.past[hid];
   return true;
+}
+function weekGoalKeep(hid) {
+  if (!weekGoalOf(hid)) return '';
+  const by = weekGoalBy(hid, weekGoalStore().now[hid].from);
+  return `Do it ${by === todayStr() ? 'today' : `by ${fmtPlanDate(by)}`} to keep this goal.`;
 }
 function weekGoalFieldHTML(h, label) {
   return `<label class="wg-l"><span>${label}</span>
-      <textarea class="stk-ed-in wg-in" data-wg="${h.id}" rows="3" maxlength="200" enterkeyhint="done" placeholder="e.g. Polish opening passage">${escapeHtml(weekGoalOf(h.id))}</textarea></label>`;
+      <textarea class="stk-ed-in wg-in" data-wg="${h.id}" rows="3" maxlength="200" enterkeyhint="done" placeholder="e.g. Polish opening passage">${escapeHtml(weekGoalOf(h.id))}</textarea><small class="wg-by">${weekGoalKeep(h.id)}</small></label>`;
 }
-function weekGoalNote() {
-  return todayStr() === addDays(wcWeekStart(todayStr()), 6) ? 'A new week starts tomorrow, so this goes blank tonight.' : 'It goes blank on Monday, so every week starts fresh.';
+// The days a past goal was up: "Dec 21 – Jan 3", with the year once it isn't this one.
+function weekGoalWhen(e) {
+  const f = s => `${PLAN_MON[+s.slice(5, 7) - 1]} ${+s.slice(8)}`, y = e.to.slice(0, 4);
+  return `${f(e.from)}${e.to === e.from ? '' : ` – ${f(e.to)}`}${y === todayStr().slice(0, 4) ? '' : `, ${y}`}`;
 }
-// The sheet a Your Goals card opens: one field per habit in the goal, and the way to the
-// goal itself (its habits, quotas and level).
+// Past goals under the field they were written in, newest first: `n` of them until "Show all"
+// is tapped (0: only the button, for a sheet that's mostly about something else).
+function weekGoalHistHTML(hs, n) {
+  hs.forEach(h => weekGoalLapse(h.id));
+  const l = hs.flatMap(h => (weekGoalStore().past[h.id] || []).map(e => ({ ...e, h }))).sort((a, b) => a.to < b.to ? 1 : a.to > b.to ? -1 : 0);
+  const show = gmSheet && gmSheet.histAll ? l : l.slice(0, n);
+  const rows = show.map(e => `<div class="sch-noteitem wg-past"><small>${hs.length > 1 ? `${escapeHtml(e.h.emoji || '⭐')} ${escapeHtml(e.h.name)} · ` : ''}${weekGoalWhen(e)}</small>${escapeHtml(e.t)}</div>`).join('');
+  const more = l.length > show.length ? `<button class="sch-wide ghost" data-gm="wgAll">${n ? `Show all ${l.length}` : `Past goals (${l.length})`}</button>` : '';
+  const head = show.length || n ? `<div class="stk-ed-h">History</div>${l.length ? '' : '<p class="sch-note">No past goals yet. They\'re kept here.</p>'}` : '';
+  return `<div id="wgHist" data-h="${hs.map(h => h.id).join(' ')}" data-n="${n}">${head}${rows}${more}</div>`;
+}
+// The sheet a Your Goals card opens: one field per habit in the goal, what was written there
+// before, and the way to the goal itself (its habits, quotas and level).
 function weekGoalSheetHTML(g) {
   const hs = goalQuotas(g).map(x => x.h);
   return gmHead(`${escapeHtml(goalEmoji(g))} ${escapeHtml(goalName(g))}`)
-    + hs.map(h => weekGoalFieldHTML(h, hs.length > 1 ? `${escapeHtml(h.emoji || '⭐')} ${escapeHtml(h.name)}` : 'What do you want to get done this week?')).join('')
-    + `<p class="sch-note">Be as vague or specific as you like. ${weekGoalNote()}</p>
-      <button class="sch-wide" data-gm="goal" data-id="${g.id}">✎ Edit goal: habits, quotas, level</button>`;
+    + hs.map(h => weekGoalFieldHTML(h, hs.length > 1 ? `${escapeHtml(h.emoji || '⭐')} ${escapeHtml(h.name)}` : 'What do you want to get done?')).join('')
+    + `<p class="sch-note">Be as vague or specific as you like. A goal stays for as long as you keep doing the habit. After a week without it, it moves to History.</p>
+      ${weekGoalHistHTML(hs, 5)}
+      <button class="sch-wide wg-edit" data-gm="goal" data-id="${g.id}">✎ Edit goal: habits, quotas, level</button>`;
 }
 
 /* ---- modes: what's possible right now ---- */
@@ -14421,7 +14515,7 @@ function renderGoals() {
 function miniWords(t) { return String(t).split(' ').map(w => [...w].length > 10 ? `<span class="hg-hy">${escapeHtml(w)}</span>` : escapeHtml(w)).join(' '); }
 // Home: the week at a glance, under Today's Goal and deliberately quieter — one small
 // card per goal, its days done against its days asked. Informational: Today's Goal has
-// already done the deciding. Each also carries the week's goal in the user's own words; a tap
+// already done the deciding. Each also carries the weekly goal in the user's own words; a tap
 // writes it (weekGoalSheetHTML). Last week's receipt sits above until seen.
 function renderHomeGoals() {
   const box = $('#homeGoals'); if (!box) return;
@@ -14445,12 +14539,12 @@ function renderHomeGoals() {
     const off = goalHiddenNow(g), asked = goalQuotas(g).map(({ q, h }) => quotaNow(g, q, h)).filter(n => !n.excused);
     const done = asked.reduce((t, n) => t + n.done, 0), need = asked.reduce((t, n) => t + n.freq, 0);
     const met = asked.length > 0 && asked.every(n => n.met);
-    // The week's goal in the user's words (A GOAL FOR THE WEEK), one per habit that has one.
+    // The goal in the user's words (A WEEKLY GOAL), one per habit that has one.
     const hs = goalQuotas(g).map(x => x.h), wrote = hs.map(h => ({ h, t: weekGoalOf(h.id) })).filter(x => x.t);
     const words = wrote.map(x => `${hs.length > 1 ? `${x.h.emoji || '⭐'} ` : ''}${x.t}`);
     const wg = words.length ? `<span class="hg-wg">${words.map(miniWords).join('<br>')}</span>` : `<span class="hg-wg none">${hs.length ? 'Add weekly goal' : 'Add a habit'}</span>`;
     return `<button class="hg-mini${off ? ' off' : ''}${met ? ' met' : ''}" data-gm="${hs.length ? 'weekGoal' : 'goal'}" data-id="${g.id}"
-        aria-label="${escapeHtml(goalName(g))}: ${off ? 'paused in this mode' : `${done} of ${need} this week`}. ${words.length ? `This week: ${escapeHtml(words.join('; '))}` : hs.length ? 'Add weekly goal' : 'Add a habit'}">
+        aria-label="${escapeHtml(goalName(g))}: ${off ? 'paused in this mode' : `${done} of ${need} this week`}. ${words.length ? `Weekly goal: ${escapeHtml(words.join('; '))}` : hs.length ? 'Add weekly goal' : 'Add a habit'}">
         <span class="hg-mini-top"><span class="hg-mini-e" aria-hidden="true">${escapeHtml(goalEmoji(g))}</span>
           <small>${off ? 'paused' : need ? `${done} / ${need}${met ? ' ✓' : ''}` : '—'}</small></span>
         <b>${miniWords(goalName(g))}</b>${wg}
@@ -14573,7 +14667,7 @@ function renderGmSheet() {
   const sh = $('#gmSheet'), scrim = $('#gmScrim'); if (!sh || !scrim) return;
   if (!gmSheet) {
     sh.classList.remove('show'); scrim.classList.remove('show'); sh.setAttribute('aria-hidden', 'true');
-    sh.dataset.view = ''; return;
+    sh.dataset.view = ''; wgWas = {}; return;
   }
   // Never repaint under someone typing: it would close the keyboard mid-word.
   if (document.activeElement && sh.contains(document.activeElement) && document.activeElement.matches('input, textarea')) return;
@@ -14693,6 +14787,7 @@ function onGmClick(e) {
       gmSheet = { view: 'weekGoal', id: wg.id, focusName: !goalQuotas(wg).some(x => weekGoalOf(x.h.id)) };
       break;
     }
+    case 'wgAll': gmSheet.histAll = true; break;
     case 'newGoal': { const ng = newGoal(); gmSheet = { view: 'goal', id: ng.id, focusName: true, adding: true }; break; }
     case 'level': if (!g || !setGoalLevel(g, parseInt(b.dataset.v, 10))) return; gmDirty = true; break;
     case 'q': {
@@ -14753,8 +14848,12 @@ function commitMetaTyped(inp) {
 }
 $('#gmSheet').addEventListener('input', e => {
   if (e.target.dataset.metaIn) { const c = e.target.value.replace(/\D/g, ''); if (c !== e.target.value) e.target.value = c; return; }
-  if (e.target.dataset.wg) {        // the week's goal: closeGm repaints the cards behind it
-    if (setWeekGoal(e.target.dataset.wg, e.target.value)) { clearTimeout(gmInputSave); gmInputSave = setTimeout(() => { gmInputSave = null; save(); }, 500); }
+  if (e.target.dataset.wg) {        // a weekly goal: closeGm repaints the cards behind it
+    const hid = e.target.dataset.wg, box = $('#wgHist');
+    if (!setWeekGoal(hid, e.target.value)) return;
+    clearTimeout(gmInputSave); gmInputSave = setTimeout(() => { gmInputSave = null; save(); }, 500);
+    e.target.nextElementSibling.textContent = weekGoalKeep(hid);
+    if (box) box.outerHTML = weekGoalHistHTML(box.dataset.h.split(' ').map(id => state.habits.find(h => h.id === id)).filter(Boolean), +box.dataset.n);
     return;
   }
   const k = e.target.dataset.gmIn; if (!k || !gmSheet) return;
@@ -16116,7 +16215,7 @@ function metaRowHTML(p) {
   // Done, a row is named for the tier that counted; otherwise for the rung ▶ / ✓ will do.
   const nameAt = i => { const l = lv && !done ? lv[i] : null; return l ? { name: l.name || h.name, mins: l.minutes || 0 } : metaName(p, h); };
   const { name } = nameAt(idx), label = escapeHtml(name);
-  // The week's goal, while it has one, stands where the habit's name does (A GOAL FOR THE WEEK).
+  // The weekly goal, while it has one, stands where the habit's name does (A WEEKLY GOAL).
   const goal = weekGoalOf(h.id);
   // The same buttons the habit has on the Habits tab: ▶ starts its stopwatch and ✓ completes
   // it untimed; while it runs, ⏸/▶ holds, ↺ un-starts and ⏹ finishes. The clock replaces the
@@ -16174,7 +16273,7 @@ function metaRowHTML(p) {
     // only in the name ("30 min concepts"), which isn't on screen now.
     const mins = goal && !t && !due && len.mins ? `<small>${len.est ? '~' : ''}${metaMins(len.mins)}</small>` : '';
     const meta = payAt(i) + (due || tag + clock) + mins + sd + folder;
-    if (goal) return `<span class="mq-n"><span class="mq-nl"><b class="mq-goal" title="This week's goal for ${escapeHtml(nm)}">${escapeHtml(goal)}</b></span>${whyLine}<span class="mq-meta">${meta}</span></span>${ch}`;
+    if (goal) return `<span class="mq-n"><span class="mq-nl"><b class="mq-goal" title="Weekly goal for ${escapeHtml(nm)}">${escapeHtml(goal)}</b></span>${whyLine}<span class="mq-meta">${meta}</span></span>${ch}`;
     return `<span class="mq-n"><span class="mq-nl"><b>${escapeHtml(nm)}</b>${lenTxt}</span>${whyLine}<span class="mq-meta">${meta}</span></span>${ch}`;
   };
   // Swipeable while it's still to do. Done or running, the row shows the one rung that matters.
@@ -16329,7 +16428,7 @@ function metaPickSheetHTML(hid) {
     : !next ? 'Nothing else is wanted today, so there\'s nothing to swap in.' : '';
   return gmHead(`${escapeHtml(h.emoji || '⭐')} ${escapeHtml(metaName(p, h).name)}`)
     + `${p.why ? `<p class="mq-pick-why">${escapeHtml(p.why.text)}</p>` : ''}
-      ${weekGoalFieldHTML(h, 'This week\'s goal')}
+      ${weekGoalFieldHTML(h, 'Weekly goal')}${weekGoalHistHTML([h], 0)}
       <button class="mq-swap" data-gm="metaSub" data-hid="${h.id}" ${can ? '' : 'disabled'}>
         <span class="mq-swap-t">🔁 Substitute this task</span>${next ? `<small>Swaps in ${swapIn} — ${escapeHtml(next.why.text)}</small>` : ''}</button>
       ${why ? `<div class="gm-next">${why}</div>` : ''}
@@ -27634,6 +27733,7 @@ const SIZE_LABELS = {
   reflections:    ['Reflections', 'Your notes and check-in answers.'],
   questionnaires: ['Check-ins', 'Questions the coach asked, and your answers.'],
   habits:         ['Habits', 'Including archived ones and their subtasks.'],
+  habitGoals:     ['Weekly goals', 'What you wrote for each habit, and past ones.'],
   rewardLog:      ['Reward log', 'What the games have paid out.'],
   plannedBlocks:  ['Schedule', 'Blocks you placed on the day planner.'],
   stBank:         ['Screen time', 'Your minutes, what each habit pays in them, and recent activity.'],
